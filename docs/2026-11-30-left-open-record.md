@@ -105,3 +105,16 @@ done?" -- "let's put that off until after all the fixes".
 - "When a player folds at hold'em, the cards he folded show with those he had before": not
   reproduced; the owner was asked where he saw it.
 - A takeover in mid-deal played to the end on the stand.
+
+## 6. Published
+
+The owner, after the report: "if everything is ready, push to the repo and to the Workshop".
+
+- GitHub: `82c9be9..648c1de` (`9e23a3d` this record's work, `648c1de` the release text).
+- Workshop 3845773524 from the `dayz` MCP: the build of `648c1de`, version 0.4, 24 025 189 B
+  in 15 s; the change note in English and Ukrainian; two pictures added to the strip (the
+  hold'em dealer's frame with the sleights, `shot17.en`, `shot18.uk`; eighteen in all); the
+  page 7 984 B of the 8 000 allowed (the dealer by the rules, the open hand, sleights at
+  every card game, every pot told). Read back through the API: the size, the update time
+  and the page as sent.
+- The VPP glue 3845883015 was not uploaded: its pbo did not change.
