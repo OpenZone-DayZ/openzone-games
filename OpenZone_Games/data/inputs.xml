@@ -17,19 +17,29 @@
 	on the floor)
 	while a deck's hologram is out. It defaults to J: unbound in the game, and
 	not a key of the other OpenZone mods.
+
+	UAOZGStand stands a seated player up from his game without its window, as
+	the window's "Stand up" does (the owner, 2026-12-01). It defaults to U:
+	bound in the game's presets only for the terrain editor, and not a key of
+	the other OpenZone mods (the radio has K and T).
 -->
 <modded_inputs>
 	<inputs>
 		<actions>
 			<input name="UAOZGMode" loc="STR_OZG_INPUT_MODE"/>
+			<input name="UAOZGStand" loc="STR_OZG_INPUT_STAND"/>
 		</actions>
 		<sorting name="openzone" loc="oz_input_group">
 			<input name="UAOZGMode"/>
+			<input name="UAOZGStand"/>
 		</sorting>
 	</inputs>
 	<preset>
 		<input name="UAOZGMode">
 			<btn name="kJ"/>
+		</input>
+		<input name="UAOZGStand">
+			<btn name="kU"/>
 		</input>
 	</preset>
 </modded_inputs>

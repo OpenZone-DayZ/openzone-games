@@ -151,6 +151,8 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   a die to load it on a face and a weight; the kit works a moment and a use is spent.
 - **A seat** is kept for a player who walks off; whoever leaves in mid-game discards his
   cards or leaves the seat with them for another to play on. The host's role passes on.
+  Seated at a game with its window closed, J opens the window and U stands up from the game
+  (both keys in Settings, Controls, under OpenZone).
 - **Everything survives a restart**: the place, the seats, the hands, whose move it is.
 - A player in a game holds **a fan of cards**, up before the chest with its faces to him, in every
   pose at a game: standing, sitting cross-legged, legs out or by the fire, and squatting. The
@@ -300,9 +302,11 @@ OpenZone), колоду тримають у долоні, одну карту �
 віялами сорочок, які рахують оком; колода лежить із козирем упоперек під нею, відбій —
 купою; рука розкладена дугою, карти, якими можна ходити, підсвічені; поруч журнал та
 інструменти господаря. Місце чекає на гравця, який відійшов; хто йде посеред партії,
-скидає карти або лишає місце з картами іншому. Усе переживає рестарт сервера. Гравець у
-партії тримає віяло карт перед грудьми, лицем до себе, у кожній позі: стоячи, по-турецьки,
-з витягнутими ногами, біля вогнища й навпочіпки (у віяла свої анімації, зроблені з ігрових
+скидає карти або лишає місце з картами іншому. Усе переживає рестарт сервера. За грою
+із закритим вікном J відкриває вікно, а U підводить із-за гри (обидві клавіші — у
+налаштуваннях керування, вкладка OpenZone). Гравець у партії тримає віяло карт перед
+грудьми, лицем до себе, у кожній позі: стоячи, по-турецьки, з витягнутими ногами,
+біля вогнища й навпочіпки (у віяла свої анімації, зроблені з ігрових
 інструментом `tools/make_fan_clips.py`); пози задаються в налаштуваннях. Віяло затиснуте між
 великим і вказівним пальцями, решта пальців стиснуті, на лицях віяла — карти (не ті, що в
 гравця). Дошка, кості, фігури й банка з костями теж мають свої хвати (`tools/make_grips.py`).

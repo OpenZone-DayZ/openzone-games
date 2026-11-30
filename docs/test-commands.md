@@ -88,7 +88,10 @@ a trump, and now and then takes instead of spending a dear trump.
    more than one move (beat one of two cards, or beat and move the attack on) the card is
    picked up first: click the card on the table it beats, or "Move on".
 8. Esc closes the window; the seat stays yours. Look at the mat and take "To the game" to
-   come back.
+   come back -- or press **J**: seated near your game, the panel at the bottom says
+   "[J] — open the game window · [U] — stand up from the game". **U** stands you up without
+   the window (2026-12-01): at once outside a deal; in a card deal the window opens on the
+   question what becomes of your cards; at a board or dice game in play its window opens.
 
 ## The deck is a box of cards
 
@@ -319,6 +322,7 @@ the moves, the longest deal, the rebuys it gave and the defects (0 expected). `p
 bridge's scores, preferans' pools and a closed pool's balance):
 
     oz_games {"op":"gfuzz","game":"poker","deals":"300","players":"8","chips":"1000","seed":"1","opt":"blinds=5-10"}
+    oz_games {"op":"gfuzz","game":"ochko","deals":"150","players":"4","drop":"40","away":"60"}    players stand up (drop) and walk away (away), per mille of moves
     oz_games {"op":"gfuzz","game":"preferans","deals":"1000","players":"3","opt":"pool=10"}
     oz_games {"op":"phands"}    {"op":"bscores"}    {"op":"pscores"}
 

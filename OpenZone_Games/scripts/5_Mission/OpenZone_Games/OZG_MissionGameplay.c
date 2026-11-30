@@ -94,6 +94,17 @@ modded class MissionGameplay
         GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(OZG_OpenGame, 100, false);
     }
 
+    protected void OZG_StandUp(string placeId)
+    {
+        OZG_WAsk ask = new OZG_WAsk();
+        ask.PlaceId = placeId;
+        ask.SeatNo = -1;
+        string json;
+        string err;
+        JsonFileLoader<OZG_WAsk>.MakeData(ask, json, err, false);
+        OZ_Rpc.ServiceRequest(OZG_Const.SERVICE, OZG_Const.OP_STAND, json);
+    }
+
     void OZG_OpenGame()
     {
         UIManager ui = GetGame().GetUIManager();
@@ -132,6 +143,16 @@ modded class MissionGameplay
 
         if (!ok)
         {
+            // The stand-up key at a deal (OZG_StandUp): the window opens on
+            // the question what becomes of the cards, as its own "Stand up"
+            // asks it.
+            if (op == OZG_Const.OP_STAND && error == OZG_Const.SAY_HOW && !menu && OZG_Mine.s_PlaceId != "")
+            {
+                OZG_GameMenu.AskStandNext();
+                m_OZG_OpenId = OZG_Mine.s_PlaceId;
+                OZG_OpenGame();
+                return;
+            }
             string text = error;
             if (error.IndexOf("STR_") == 0)
                 text = "#" + error;
@@ -323,6 +344,12 @@ modded class MissionGameplay
                 m_OZG_OpenId = OZG_Mine.s_PlaceId;
                 OZG_OpenGame();
             }
+            // The stand-up key: up from the game, as the window's "Stand up"
+            // asks it (the owner, 2026-12-01: a quick key instead of opening
+            // the window). At a deal the server wants to know what becomes of
+            // the cards, and the window opens on that question (OZG_SvcRes).
+            if (m_OZG_Aim.TakeStandAsk() && OZG_Mine.s_PlaceId != "")
+                OZG_StandUp(OZG_Mine.s_PlaceId);
         }
         if (m_OZG_Marks)
             m_OZG_Marks.Update();

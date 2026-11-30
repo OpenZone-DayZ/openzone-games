@@ -48,6 +48,15 @@ class OZG_GFuzz
         // every deal, and hold'em must deal them to him.
         int sleightRate = OZG_VerbOps.Arg(args, "sleights", "0").ToInt();
         bool picks = OZG_VerbOps.Arg(args, "picks", "0") == "1";
+        // Per mille of moves: a player stands up discarding his cards
+        // (DropSeat, as the session does), or walks away and comes back (the
+        // moves he may skip are skipped for him: SkipAbsent, as the session's
+        // Settle does). The owner's ask, 2026-12-01: what does standing up do
+        // in every game? A seat that stood up is never waited for again.
+        int dropRate = OZG_VerbOps.Arg(args, "drop", "0").ToInt();
+        int awayRate = OZG_VerbOps.Arg(args, "away", "0").ToInt();
+        int drops = 0;
+        int skips = 0;
         // twins=<n>: the deck of every deal holds n cards more, copies of faces
         // of the game's set by chance (the owner's ask, 2026-11-30: do the card
         // games bear a deck with cards alike?).
@@ -164,6 +173,8 @@ class OZG_GFuzz
                 return true;
             }
             int steps = 0;
+            array<int> gone = new array<int>();
+            array<int> absent = new array<int>();
             while (!game.IsOver())
             {
                 if (steps >= MOVE_LIMIT)
@@ -184,6 +195,38 @@ class OZG_GFuzz
                 {
                     detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " waits for nobody: " + game.Brief();
                     return true;
+                }
+                // A seat whose player stood up is free at a table: a game
+                // that waits for it waits for ever.
+                if (gone.Find(actor) >= 0)
+                {
+                    detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " seat " + actor.ToString() + " stood up and is waited for: " + game.Brief();
+                    return true;
+                }
+                if (dropRate > 0 && gone.Count() < dealt.Count() - 1 && chance.Below(1000) < dropRate)
+                {
+                    int leaver = dealt[chance.Below(dealt.Count())];
+                    if (gone.Find(leaver) < 0)
+                    {
+                        game.DropSeat(leaver);
+                        gone.Insert(leaver);
+                        drops++;
+                        defect = Check(game, dealt, total);
+                        if (defect != "")
+                        {
+                            detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after seat " + leaver.ToString() + " stood up: " + defect;
+                            return true;
+                        }
+                        // The deal may be over now, or the turn moved on.
+                        continue;
+                    }
+                }
+                if (awayRate > 0 && chance.Below(1000) < awayRate)
+                {
+                    absent.Clear();
+                    int away = chance.Below(dealt.Count() + 1);
+                    if (away < dealt.Count() && gone.Find(dealt[away]) < 0)
+                        absent.Insert(dealt[away]);
                 }
                 array<string> can = new array<string>();
                 game.Moves(actor, can);
@@ -238,6 +281,16 @@ class OZG_GFuzz
                     detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after " + actor.ToString() + " " + move + ": " + defect;
                     return true;
                 }
+                if (absent.Count() > 0 && !game.IsOver())
+                {
+                    skips = skips + game.SkipAbsent(absent);
+                    defect = Check(game, dealt, total);
+                    if (defect != "")
+                    {
+                        detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after the absent seat's moves were skipped: " + defect;
+                        return true;
+                    }
+                }
                 if (steps % every == 0)
                 {
                     defect = Reload(id, game);
@@ -280,6 +333,8 @@ class OZG_GFuzz
         detail = detail + ", " + moves.ToString() + " moves, longest " + longest.ToString();
         if (sample.UsesStakes())
             detail = detail + ", rebuys " + rebuys.ToString();
+        if (dropRate > 0 || awayRate > 0)
+            detail = detail + ", stood up " + drops.ToString() + ", skipped for the absent " + skips.ToString();
         if (id == OZG_PrefConst.GAME_ID)
             detail = detail + ", pools closed " + closed.ToString();
         if (showRate > 0)

@@ -272,6 +272,7 @@ class OZG_Const
 
     // The key that steps through the modes while aiming (data/inputs.xml).
     static const string INPUT_MODE = "UAOZGMode";
+    static const string INPUT_STAND = "UAOZGStand";
 
     // What the server says to players, as keys.
     static const string SAY_OTHER_SEAT  = "STR_OZG_SAY_OTHER_SEAT";

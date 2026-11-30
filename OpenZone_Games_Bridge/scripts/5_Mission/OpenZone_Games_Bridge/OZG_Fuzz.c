@@ -166,6 +166,8 @@ class OZG_Fuzz
             return "the deal for " + n.ToString() + " was refused with " + refusal;
 
         array<int> absent = new array<int>();
+        // The seats dropped: free at a table, never to be waited for again.
+        array<int> gone = new array<int>();
         array<int> movers = new array<int>();
         array<string> offered = new array<string>();
         array<string> can = new array<string>();
@@ -191,9 +193,14 @@ class OZG_Fuzz
                 if (game.Waits(i))
                 {
                     waited++;
+                    if (gone.Find(i) >= 0)
+                        return "seat " + i.ToString() + " was dropped and is waited for: " + game.Brief();
                     if (can.Count() == 0)
                         return "seat " + i.ToString() + " is waited for and has no move: " + game.Brief();
                 }
+                // Nobody sits at a dropped seat to play what it may.
+                if (gone.Find(i) >= 0)
+                    continue;
                 for (int m = 0; m < can.Count(); m++)
                 {
                     movers.Insert(i);
@@ -206,7 +213,10 @@ class OZG_Fuzz
             // Now and then a seat is dropped, or a player leaves or comes back.
             if (dropRate > 0 && chance.Below(1000) < dropRate)
             {
-                game.DropSeat(chance.Below(n));
+                int dropped = chance.Below(n);
+                game.DropSeat(dropped);
+                if (gone.Find(dropped) < 0)
+                    gone.Insert(dropped);
                 s_Drops++;
                 continue;
             }

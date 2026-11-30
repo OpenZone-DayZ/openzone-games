@@ -14,11 +14,14 @@ class OZG_AimHud
     protected string m_Shown;
     protected string m_KeyShown;
     protected bool m_WantsWindow;
+    protected bool m_WantsStand;
     protected float m_NearWait;
     protected bool m_Near;
     // No ref: the wrapper is a native object the script does not own (the
     // game keeps it the same way, radialmenu.c).
     protected UAIDWrapper m_Input;
+    // The stand-up key (UAOZGStand): heard only while seated near the game.
+    protected UAIDWrapper m_StandInput;
 
     void Init()
     {
@@ -40,6 +43,11 @@ class OZG_AimHud
             m_Input = input.GetPersistentWrapper();
         else
             OZG_Log.Error("the input " + OZG_Const.INPUT_MODE + " is not there: is data/inputs.xml loaded?");
+        UAInput stand = GetUApi().GetInputByName(OZG_Const.INPUT_STAND);
+        if (stand)
+            m_StandInput = stand.GetPersistentWrapper();
+        else
+            OZG_Log.Error("the input " + OZG_Const.INPUT_STAND + " is not there: is data/inputs.xml loaded?");
     }
 
     void Destroy()
@@ -50,13 +58,19 @@ class OZG_AimHud
         m_Line = null;
         m_Key = null;
         m_Input = null;
+        m_StandInput = null;
     }
 
     protected string KeyName()
     {
-        if (!m_Input)
+        return KeyNameOf(m_Input);
+    }
+
+    protected string KeyNameOf(UAIDWrapper wrapper)
+    {
+        if (!wrapper)
             return "";
-        UAInput input = m_Input.InputP();
+        UAInput input = wrapper.InputP();
         if (!input || input.BindKeyCount() < 1)
             return "";
         return GetUApi().GetButtonName(input.GetBindKey(0));
@@ -92,6 +106,15 @@ class OZG_AimHud
     {
         bool asked = m_WantsWindow;
         m_WantsWindow = false;
+        return asked;
+    }
+
+    // Did the seated player ask to stand up with the key since the last call.
+    // The mission asks the server, as the window's "Stand up" does.
+    bool TakeStandAsk()
+    {
+        bool asked = m_WantsStand;
+        m_WantsStand = false;
         return asked;
     }
 
@@ -146,6 +169,15 @@ class OZG_AimHud
         if (!show)
             return;
 
+        // A key is heard whatever holds the keyboard: not while a text box
+        // does.
+        Widget focused = GetFocus();
+        bool typing = false;
+        if (focused && EditBoxWidget.Cast(focused))
+            typing = true;
+        if (focused && MultilineEditBoxWidget.Cast(focused))
+            typing = true;
+
         // The key: while aiming it steps the mode, the placer's to change
         // then and at no other time; at a game it opens the window.
         if (m_Input)
@@ -153,19 +185,18 @@ class OZG_AimHud
             UAInput input = m_Input.InputP();
             if (input && input.LocalPress())
             {
-                // A key is heard whatever holds the keyboard: not while a
-                // text box does.
-                Widget focused = GetFocus();
-                bool typing = false;
-                if (focused && EditBoxWidget.Cast(focused))
-                    typing = true;
-                if (focused && MultilineEditBoxWidget.Cast(focused))
-                    typing = true;
                 if (!typing && live)
                     OZG_Aim.NextMode();
                 else if (!typing)
                     m_WantsWindow = true;
             }
+        }
+        // The stand-up key, at a game only.
+        if (m_StandInput && !live)
+        {
+            UAInput standInput = m_StandInput.InputP();
+            if (standInput && standInput.LocalPress() && !typing)
+                m_WantsStand = true;
         }
 
         if (!live)
@@ -177,12 +208,20 @@ class OZG_AimHud
                 m_Line.SetText(at);
                 m_Line.SetColor(ARGB(255, 255, 255, 255));
             }
-            string seatedKey = "seated:" + KeyName();
+            string standKey = KeyNameOf(m_StandInput);
+            string seatedKey = "seated:" + KeyName() + ":" + standKey;
             if (seatedKey != m_KeyShown)
             {
                 m_KeyShown = seatedKey;
                 string opens = Widget.TranslateString("#STR_OZG_SEATED_KEY");
                 opens.Replace("%1", "[" + KeyName() + "]");
+                // An unbound stand-up key is not offered.
+                if (standKey != "")
+                {
+                    string stands = Widget.TranslateString("#STR_OZG_SEATED_STAND");
+                    stands.Replace("%1", "[" + standKey + "]");
+                    opens = opens + "   ·   " + stands;
+                }
                 m_Key.SetText(opens);
             }
             return;

@@ -221,3 +221,63 @@ Not looked at: whether a quickbar item still comes into the hands while a player
 The game swaps what the hands hold for it only if the held thing can go somewhere
 (`PlayerBase.OnQuickBarSingleUse`: a swap, else a forced swap), and the squat's invisible item,
 like the fan, goes into no cargo.
+
+## 16. The quickbar on the squat, and a key to stand up (2026-12-01)
+
+The owner: "fix it right away". The first fix let the fan and the squat's invisible item into a
+pocket (the game's swap needs somewhere to put what the hands hold), where they delete themselves
+a moment later. The owner: "what if I put it into a chest?" -- and checked it on the stand with an
+OpenZone Storage box (the stand loaded Storage for this, with a bridge of its own on another port
+and a throwaway database, then went back as it was). The box took the invisible item out of his
+hands into its record twice; the item deleted itself inside the box; at the next turn Storage
+found the box and its record disagreeing ("the box holds 0 root(s), the record says 2"), logged
+an error and set the record to the box. Rolled back: both things refuse every pocket again, as
+published -- and so Storage refuses them too, for it asks the item's own `CanPutInCargo` before
+any move into a box (`OZS_Ops.Welcome`).
+
+Instead, the owner: "let's just make a quick key to stand up, on the panel you see when the
+window is closed". `UAOZGStand` (data/inputs.xml, default U: bound in the game's presets only for
+the terrain editor; K and T are the radio's), in the series' OpenZone tab as "Games: stand up from
+the game". Seated near his game a player reads "[J] — open the game window · [U] — stand up from
+the game" (`OZG_AimHud`). The key asks the server what the window's "Stand up" asks
+(`OZG_MissionGameplay.OZG_StandUp`, `OP_STAND` without a choice): outside a deal he stands up at
+once; at a deal the server wants to know what becomes of the cards (`SAY_HOW`; a game for stakes
+discards them by itself) and the window opens on that question (`OZG_GameMenu.AskStandNext`); a
+board's or dice game's window has no such question and opens as it is. Standing up takes the
+invisible item away, and the quickbar is the game's again.
+
+Seen on the stand on the way: folding a game put the gathered deck into the folder's hands
+from the server, and the diag client then took nothing into its hands until it reconnected
+(the game's diag-only inventory code; the same after folding a board on 2026-11-26).
+
+## 17. Standing up in mid-game, game by game (2026-12-01)
+
+The owner: "have we tested standing up in every kind of game -- preferans, ochko, bridge,
+draughts, chess, poker?" Live only durak had been (2026-11-24: standing up between games, leaving
+the seat with the cards and the same player taking it over, the host removing a seat). What
+standing up does is the game's `DropSeat` (the cards discarded) and, for a seat left with its
+cards or a player away, `SkipAbsent` (the moves he may skip are skipped for him; a move he must
+make waits for whoever sits down, or for the host to clear the seat or fold); a game for stakes
+always discards (the session).
+
+| Game | Standing up discarding |
+|---|---|
+| durak | his hand and the table to the discards, everyone draws, the next seat attacks; one seat left: no durak |
+| ochko | a player: his bet goes to the bank, the rest is his; the banker: the round is void, bets back, the bank passes on |
+| hold'em | he folds, what he put in stays in the pot; one left takes it |
+| preferans | the deal is thrown in unscored; the sheet stays |
+| bridge | the deal is thrown in unscored, the same dealer deals again |
+| chess, draughts, giveaway, corners, nardy | he loses the game ("left") |
+| dice games | he is out; the last one left wins |
+
+The stand's two players by chance learnt to stand players up: `gfuzz` (the games for stakes
+and the later ones) got `drop=` and `away=` per mille of moves, as `fuzz` had, and both now take
+it for a defect when a game waits for a seat whose player stood up (at a table that seat is free,
+and the game would wait for ever), `fuzz` no longer playing for such a seat. Every game, 0
+defects: ochko 150 deals with 53 standing up, hold'em 150 deals of six with 59, preferans 150
+deals with 105, bridge 150 deals with 136, dice poker 100 deals with 126, high roll 100 deals with
+20 (`gfuzz`, chips kept to the chip); durak 40 games with 101, thousand 104, pig 103, perudo 75,
+chess 10, draughts 12, giveaway 2, corners 20, long and short nardy 10 and 13 (`fuzz`). Live,
+ochko with a puppet banker and two bots: a bot stood up in mid-deal, his 100 went to the bank (250
+to 350), his seat was free, the turn went on; the fold's paper read Hosta 1000 -> 1200, Taras (who
+left) 1000 -> 900, Bohdan 1000 -> 900, 3000 either way.

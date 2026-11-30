@@ -23,6 +23,9 @@ class OZG_GameMenu : UIScriptedMenu
 {
     protected static OZG_GameMenu s_Current;
     protected static string s_ForId;
+    // The stand-up key was refused at a deal for want of a choice: the next
+    // window opens on the question what becomes of the cards.
+    protected static bool s_AskStandNext;
     // Layout paths the engine mixed up once this session: they are asked for
     // with backslashes from then on (MakeLayout).
     protected static ref array<string> s_Reslashed;
@@ -306,6 +309,11 @@ class OZG_GameMenu : UIScriptedMenu
     static void For(string placeId)
     {
         s_ForId = placeId;
+    }
+
+    static void AskStandNext()
+    {
+        s_AskStandNext = true;
     }
 
     string PlaceId()
@@ -1757,6 +1765,11 @@ class OZG_GameMenu : UIScriptedMenu
         }
         if (m_PickedSeat >= m_V.Seats.Count())
             m_PickedSeat = -1;
+        if (s_AskStandNext)
+        {
+            s_AskStandNext = false;
+            m_AskStand = true;
+        }
         if (!MineInGame())
             m_AskStand = false;
         if (!Playing())
