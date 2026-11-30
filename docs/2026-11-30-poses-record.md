@@ -159,7 +159,14 @@ GamesPoses.dc.html` in the series' notes) was changed and the layouts converted 
 css2layout. The settings file still holds each pose's gesture (14, 15, 13, 0); the poses without
 cards stay the game's own (the owner: not to be done).
 
-## 11. Left open
+## 11. Published
+
+On the owner's word ("push everything to git and the Workshop"), just after midnight on
+2026-12-01: OpenZone Games 0.5 (Workshop 3845773524, 24.35 MB) and OpenZone Games for VPP Admin
+Tools 0.3 (3845883015), both read back as this upload; the pages' descriptions unchanged, the
+change notes in English and Ukrainian.
+
+## 12. Left open
 
 - The squat's loop is a still pose (the standing idle's breathing went with the squaring).
 - The VPP page was compiled on the client, not opened and looked at.
