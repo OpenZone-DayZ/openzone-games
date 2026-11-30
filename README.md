@@ -155,6 +155,9 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
 - A player in a game holds **a fan of cards**, up before the chest with its faces to him, in every
   pose at a game: standing, sitting cross-legged, legs out or by the fire, and squatting. The
   fan has clips of its own, made from the game's by `tools/make_fan_clips.py`; poses are settings.
+  It is pinched between the thumb and the index finger, the other fingers closed, and its faces
+  show cards (not the holder's). The board, the dice, the pieces and the can of dice have grips of
+  their own too (`tools/make_grips.py`).
 
 What was seen on the stand and what was not is in
 [docs/2026-11-24-phases-2-6-record.md](docs/2026-11-24-phases-2-6-record.md) and, for
@@ -298,7 +301,9 @@ OpenZone), колоду тримають у долоні, одну карту �
 скидає карти або лишає місце з картами іншому. Усе переживає рестарт сервера. Гравець у
 партії тримає віяло карт перед грудьми, лицем до себе, у кожній позі: стоячи, по-турецьки,
 з витягнутими ногами, біля вогнища й навпочіпки (у віяла свої анімації, зроблені з ігрових
-інструментом `tools/make_fan_clips.py`); пози задаються в налаштуваннях.
+інструментом `tools/make_fan_clips.py`); пози задаються в налаштуваннях. Віяло затиснуте між
+великим і вказівним пальцями, решта пальців стиснуті, на лицях віяла — карти (не ті, що в
+гравця). Дошка, кості, фігури й банка з костями теж мають свої хвати (`tools/make_grips.py`).
 
 З 2026-11-25 є ще чотири гри: очко (з банком), техаський холдем без ліміту, преферанс за
 сочинською конвенцією (троє гравців) і бридж (четверо, уразливість «Чикаго», кожна роздача

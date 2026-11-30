@@ -52,7 +52,7 @@ off the exported MLODs by `measure.py`.
 | `place/ozg_place.p3d` | 0.500 x 0.022 x 0.350 | 70 | `camo`, `deck` | Geometry, View Geometry, Fire Geometry: one box 0.50 x 0.03 x 0.35 |
 | `deck/ozg_deck.p3d` | 0.063 x 0.088 x 0.018 | 12 | `camo` | Geometry, View Geometry, Fire Geometry: the same box as the deck; Memory: the inventory's camera |
 | `card/ozg_card.p3d` | 0.063 x 0.088 x 0.0003 | 36 | `face`, `back` | Geometry, View Geometry: a box 0.063 x 0.088 x 0.002; Memory: the inventory's camera |
-| `hand/ozg_hand.p3d` | 0.149 x 0.112 x 0.0045 | 32 | `card1` ... `card8` | Geometry: one box 0.06 x 0.09 x 0.01 |
+| `hand/ozg_hand.p3d` | 0.149 x 0.112 x 0.0045 | 32 | `card1` ... `card8`, `face1` ... `face8` | Geometry: one box 0.06 x 0.09 x 0.01 |
 | `mark/ozg_mark.p3d` | 0.480 x 0.040 x 0.480 | 68 | `camo` | none |
 | `sharpkit/ozg_sharpkit.p3d` | 0.092 x 0.034 x 0.092 | 1212 | `camo` | Geometry and Fire Geometry: one box 0.092 x 0.018 x 0.092, 0.2 kg; View Geometry: the same, 0.034 high; Memory: the inventory's camera |
 | `board/ozg_board.p3d` | 0.320 x 0.050 x 0.160 | 12 | `camo` | Geometry, View Geometry, Fire Geometry: the same box, 1.5 kg, wood; Memory: the inventory's camera |
@@ -152,16 +152,23 @@ draws its own.
 
 ### hand: the fan
 
-Eight cards, each two faces 0.3 mm apart: the back and the blank face. They share a pivot
+Eight cards, each two faces 0.3 mm apart: the back and the face. They share a pivot
 12 mm up from a card's bottom edge on its middle line, are fanned in steps of 12 degrees
 (84 from the first to the last), and each lies 0.6 mm nearer the holder than its left
 neighbour, so that every card's left strip shows to the holder, as in a fan that is held.
 
 As the model ships: the pivot is the origin, the cards rise towards +Y, the fan spreads
 along X, the backs look towards +Z and the faces towards -Z. `card1` is the card at -X (the
-holder's leftmost, the one lying nearest to +Z) and `card8` the card at +X. A selection is
-both sides of one card. A hand of fewer than eight looks best with cards from the middle:
-`card4` and `card5` for two.
+holder's leftmost, the one lying nearest to +Z) and `card8` the card at +X. `cardN` is a
+card's back, which wears the deck sheet's back; `faceN` is its face, which wears a single
+card's whole picture (`OpenZone_Games/data/cards/<style>/ozg_<style>_<face>_co.paa`) with the
+single card's material, as the card item does (since 2026-11-30: before, the face was the
+sheet's blank face). The config names a spread of the classic deck's; the script puts on
+cards in the deck's own look, drawn by the fan's network number (OZG_Hand.c). A hand of
+fewer than eight looks best with cards from the middle: `card4` and `card5` for two. The
+cards a hand does not hold are hidden through the config's `simpleHiddenSelections`: an
+empty texture hid a back, but a face so emptied drew the model's own picture (seen on the
+stand, 2026-11-30).
 
 Three lines at the top of `hand.py` say how the fan stands in the model, and so in the
 hand: `BACKS` (`"+Z"` or `"-Z"`: the fan turned half round the vertical axis, so the
@@ -170,10 +177,12 @@ holder's left stays the holder's left), `TURN` (yaw, tilt, lean, in degrees) and
 one card standing at the pivot, 0.05 kg, `autocenter = 0`. There is no View or Fire
 Geometry.
 
-The game's own Paper, whose pose in the hand a fan may borrow, stands the same way as the
-fan: a sheet 0.22 wide along X and 0.29 high along Y, thin along Z (read off
-`dz\gear\consumables\Paper.p3d`). Its MIDDLE is at the origin, so in that pose the fan's
-pivot is where the middle of the sheet would be: `SHIFT` is for that.
+The game's own Paper stands the same way as the fan: a sheet 0.22 wide along X and 0.29
+high along Y, thin along Z (read off `dz\gear\consumables\Paper.p3d`), its MIDDLE at the
+origin. The fan borrowed its pose in the hand until 2026-11-30, and so was held by its
+edge, its pivot where the middle of the sheet would be; it now has a grip of its own
+(`anims/grips/ozg_grip_fan.anm`, `tools/make_grips.py`) that puts the pivot in the middle of
+the hand, under the thumb.
 
 ### mark: the mark of a seat
 
@@ -320,7 +329,7 @@ left:
 | Field | Pixels | On the models |
 |---|---|---|
 | the card back, stretched to fill | x 0..255, y 0..511 | the top of the deck, the underside of the deck item, the back of every card of the fan |
-| a blank card face | x 256..511, y 0..383 | the face of every card of the fan |
+| a blank card face | x 256..511, y 0..383 | no model shows it now (the deck item has the back underneath, the place's deck no underside); the fan's faces wore it until 2026-11-30 |
 | the edge band | x 256..511, y 384..511 | the four sides of the deck |
 
 The models take each field one texel inside its border. In a model the texture is the

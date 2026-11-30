@@ -727,4 +727,24 @@ The frames of the held item, to measure a grip:
     world_exec verb=oz_games args={"op":"grip","who":"bot1"}                          the server's view
 
 The clips are made by `tools/make_fan_clips.py` with the dayz MCP's Python (it needs that
-project's codec): `<mcp>/.venv/Scripts/python.exe tools/make_fan_clips.py`.
+project's codec): `<mcp>/.venv/Scripts/python.exe tools/make_fan_clips.py`. Run
+`tools/make_grips.py` first when a grip changed: the fan's clips aim the hand by the fan's grip.
+
+**Every sitting pose on bots, one after another** (2026-11-30): seat two bots, let them deal, stop
+them (they keep their cards and hold fans), then the tour -- cross-legged, legs out, by the fire,
+squatting, each held `secs` seconds, getting up between. A just laid place may answer `seated:`
+with nobody to the first `bots`; ask again.
+
+    world_exec verb=oz_games args={"op":"lay","at":"<x y z>"}
+    world_exec verb=oz_games args={"op":"bots","id":"<place>","n":"2","on":"1"}   the bots sit and deal
+    world_exec verb=oz_games args={"op":"bots","id":"<place>","n":"0","on":"0"}   they stop, cards in hand
+    world_exec verb=oz_games args={"op":"posetour","who":"bot1,bot2","secs":"5"}  the server log says each step
+
+**A thing in a bot's hands, to look at its grip**: `hold` deletes what the bot holds and puts the
+class into its hands (a class that does not exist leaves them empty).
+
+    world_exec verb=oz_games args={"op":"hold","who":"bot1","what":"OZG_Board_Classic"}
+    ... OZG_DiceCan_Classic, OZG_Die, OZG_Chess_Classic_wK, OZG_Chess_Stalker_wK, OZG_Disc_Classic_W
+
+The grips are made by `tools/make_grips.py` (the same Python): `ozg_grip_fan`, `ozg_grip_board`,
+`ozg_grip_die`, `ozg_grip_piece` in `OpenZone_Games/anims/grips/`; `OZG_Hand.c` registers them.

@@ -1150,10 +1150,6 @@ modded class OZ_VppAdminMenu
         OzgRowSay(row, "OzgPoRowName", OzgPoseName(p), cInk);
         OzgRowSay(row, "OzgPoRowId", p.PoseId, cMuted);
         OzgRowSay(row, "OzgPoRowKind", OzgKindWord(p.Kind), cMuted);
-        string gesture = "—";
-        if (p.Gesture > 0)
-            gesture = p.Gesture.ToString();
-        OzgRowSay(row, "OzgPoRowGesture", gesture, cInk);
 
         bool picked = i == m_OzgPosePick;
         if (picked)
@@ -1190,13 +1186,11 @@ modded class OZ_VppAdminMenu
         {
             SetEdit("OzgPoF_Id", p.PoseId);
             SetEdit("OzgPoF_Label", p.LabelKey);
-            SetEdit("OzgPoF_Gesture", p.Gesture.ToString());
         }
         else
         {
             SetEdit("OzgPoF_Id", "");
             SetEdit("OzgPoF_Label", "");
-            SetEdit("OzgPoF_Gesture", "");
         }
         m_OzgFill = false;
         OzgPaintCardWords();
@@ -1226,8 +1220,8 @@ modded class OZ_VppAdminMenu
         OzgSay("OzgPoF_StanceText", OzgStanceWord(p.Stance), cInk);
     }
 
-    // The checks of the list and of the picked pose: how many of each kind, whether an
-    // id is empty or twice, whether this client has the gesture.
+    // The checks of the list: how many of each kind, whether an id is empty or twice.
+    // No gesture numbers (2026-11-30): every pose plays the mod's own clips.
     private void OzgPaintChecks()
     {
         if (!m_OzgPoPane)
@@ -1276,27 +1270,6 @@ modded class OZ_VppAdminMenu
         }
         else
             OzgCheck(1, "#STR_OZG_VPP_CHK_IDS_OK", 0);
-
-        OZG_Pose picked = OzgPicked();
-        if (!picked)
-        {
-            OzgCheck(2, "", 0);
-            return;
-        }
-        if (picked.Gesture <= 0)
-        {
-            OzgCheck(2, "#STR_OZG_VPP_CHK_GEST_NONE", 3);
-            return;
-        }
-        string number = picked.Gesture.ToString();
-        if (OZG_PoseDriver.GestureKnown(picked.Gesture))
-        {
-            fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_GEST_OK");
-            OzgCheck(2, string.Format(fmt, number), 0);
-            return;
-        }
-        fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_GEST_NO");
-        OzgCheck(2, string.Format(fmt, number), 1);
     }
 
     // One check: its words and its sign. state 0: right (a check, ok), 1: to look at (a
@@ -1357,15 +1330,6 @@ modded class OZ_VppAdminMenu
             p.PoseId = typed;
         else if (name == "OzgPoF_Label")
             p.LabelKey = typed;
-        else if (name == "OzgPoF_Gesture")
-        {
-            if (!OzgIsNumber(typed, false) || typed.ToInt() < 0)
-            {
-                OzgPaintDirty();
-                return;
-            }
-            p.Gesture = typed.ToInt();
-        }
         OzgRepaintPoseRows();
         OzgPaintCardWords();
         OzgPaintChecks();
@@ -1700,14 +1664,6 @@ modded class OZ_VppAdminMenu
                 return string.Format(fmt, p.PoseId);
             }
             seen.Insert(p.PoseId);
-        }
-        string gesture = GetEdit("OzgPoF_Gesture");
-        gesture = gesture.Trim();
-        if (OzgPicked() && !OzgIsNumber(gesture, false))
-        {
-            string label = Widget.TranslateString("#STR_OZG_VPP_PF_GESTURE");
-            string must = Widget.TranslateString("#STR_OZG_VPP_H_WHOLE");
-            return label + " — " + must;
         }
         return "";
     }

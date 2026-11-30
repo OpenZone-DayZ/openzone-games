@@ -735,8 +735,10 @@ class CfgVehicles
 
     // ------------------------------------------------------------ the fan in hands
     //
-    // Eight cards, each a selection of its own: the cards a player does not
-    // hold are blanked (OZG_Hand.OZG_Show).
+    // Eight cards, each two selections of its own, the back (cardN) and the
+    // face (faceN): the cards a player does not hold are blanked, the rest wear
+    // the deck's back and single cards' pictures in its look (OZG_Hand.OZG_Show).
+    // The faces named here show until the server has said how many cards.
     class OZG_Hand: Inventory_Base
     {
         scope = 1;
@@ -746,9 +748,11 @@ class CfgVehicles
         itemSize[] = {2, 3};
         weight = 20;
         rotationFlags = 16;
-        hiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8"};
-        hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa"};
-        hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat"};
+        hiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8"};
+        // Shown and hidden by the script (OZG_Hand.OZG_Show), in this order.
+        simpleHiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8"};
+        hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_6s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_9s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Qs_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Th_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Kh_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_8c_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Jc_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Ad_co.paa"};
+        hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat"};
     };
 
     // ------------------------------------------------------------ a seat's mark

@@ -85,9 +85,83 @@ changed).
   draws it (`near` is the nearest other character); `RightHand_Dummy` and `item` are what the
   grip work needs.
 
-## 6. Left open
+## 6. Grips (later the same evening)
 
-- The grips of the other held things (cards, the deck, the board, dice, the kit): the owner's
-  next word, "fix how the items sit in the hands ... if wrong, pick a better grip or make one".
-- Card pictures on the fan's faces, now blank: the owner's word.
-- The Workshop: not published.
+The owner: "fix how the items sit in the hands -- the fan, cards, boards, dice, the card sharp's
+kit; if wrong, pick a better grip or make one", then, on the fan, with pictures and photographs:
+"the fan should be in the palm", "the three lower fingers in a fist, the index and the thumb hold
+the cards", "just make your own instead of searching the game", "the wrist is bent at a strange
+angle, it should not be" (a booklet held up to be read), "tilt the fan so the finger does not go
+through it, and move the index finger away a little".
+
+A grip clip keys the hand, its fingers, `RightHandOrigin` and `RightHand_Dummy`; the game holds
+the hand at `hand(body) * inverse(RightHandOrigin)` and the item at that hand times the dummy's
+key. `tools/make_grips.py` makes grips of our own from game grips: their fingers (or fingers of
+its own), the dummy's key moved to where our model should sit (`OpenZone_Games/anims/grips/`).
+Each was seen on a bot (`hold`), first as stand-only classes side by side, then from the mod:
+
+| Thing | Grip | Before |
+|---|---|---|
+| folded board | own: hung beside the thigh by its long top edge, the fingers (Chainmail's) on its outer face | the game's default (an apple's): held by a corner before the thigh |
+| can of dice | the game's food can (seen beside a can of beans: the same) | the default |
+| die | own: pinched between the thumb and the index finger by its middle | beside the fist |
+| chess piece, disc | own: in the same pinch by its base, pointing along the fingers | beside the fist |
+| deck, one card, the kit | the game's matchbox, punched card, tuna (as they were: right) | -- |
+| fan | own hand: the middle, ring and little fingers in a fist, the fan pinched between the thumb's pad and the side of the index finger, standing across the palm with its faces to the thumb; the index turned 12 degrees towards the middle finger and the fan's plane kept clear of the whole finger | the paper's: held by its edge, its pivot where the sheet's middle would be |
+
+With the cards across the palm, the faces look at the eyes while the palm looks to the side,
+and the wrist can stay straight: `make_fan_clips.py` now puts the elbow where the hand's own axis
+points back to and tries the fan's lean (-60 to 60 degrees round the line of sight) for the
+straightest wrist, then gives half the hand's turn to the forearm's roll bone. The wrist bend, by
+the generator's own measure: standing 18, cross-legged 15, legs out 8, by the fire 30, squatting
+30 degrees (it was 51-79 with the fan lying on the index finger's pad, and 67-90 before). A sitting
+gesture's clip keys the fingers of its own (an open hand): every fan clip now keys the right
+hand's fingers to the grip's.
+
+## 7. Card pictures on the fan
+
+Each card of the fan is two selections now: `cardN`, the back (the deck sheet's back, as before),
+and `faceN`, the face, a single card's whole picture with the single card's material
+(`models/src/hand.py`, model.cfg sections). The script puts on eight cards of the deck's own look,
+drawn by the fan's network number (the same on every client) and sorted by suit and rank: not
+the holder's cards -- whoever stands behind him learns nothing. A face emptied with
+`SetObjectTexture(i, "")` drew the model's own picture (the backs so emptied did hide); the fan
+now shows and hides its cards through `simpleHiddenSelections` (card1..8, face1..8).
+
+## 8. The squat, after SFP's
+
+The owner: "your squatting animation is wrong, look at how SFP does it". SFP's squat is the gesture
+65008, "GopStyle" (`SFP2_anim_scripts/anm/legacy_sfp2/GopStyle/gopStyle_loop.anm`); its pose was
+measured and drawn beside ours, nothing of it copied: the pelvis 0.35 m up and 0.12 m behind the
+heels, the back leaning forward 17 degrees, the knees bent to about 30 degrees, wide (0.30 m out)
+and forward, the feet wide under the body, the forearms on the knees. Ours was the pelvis over
+feet set forward. `squat()` now squares the hips, spine and neck first (the standing idle it
+starts from stands on one leg), then: the pelvis 0.35 up and 0.12 back, tilted 25 degrees, the
+back leaning 15, the feet 0.185 out and under the body, toes out 25 degrees, the knees forward and
+wide (both 35 degrees, hips 84), the left forearm across the left knee. The loop is a still pose.
+
+## 9. The bots take the poses
+
+`posetour who=bot1,bot2 secs=5` (stand only): the bots take cross-legged, legs out, by the fire
+and squatting in turn, each held five seconds, getting up between. The game updates a character's
+gesture manager only for a selected player (`PlayerBase.CommandHandler`, `IsPlayerSelected`), so
+a gesture asked the usual way (a sync juncture) never starts on a bot; the server plays it at
+once (`EmoteManager.PlayEmote`) and ends it with `EndCallbackCommand`. Seen on the stand: both
+bots sat, sat with legs out, by the fire, squatted, with the fan in the hand.
+
+## 10. VPP: the poses page without gesture numbers
+
+The owner: "in VPP remove the poses' linking (they are ours now)". The Poses page of the "Ігри"
+module (`OpenZone_Games_VPP`, release 0.3) has no gesture any more: not the list's column, not the
+card's box, not the check whether this client has the gesture; the page's line says the poses'
+animations are the mod's own. The mockup (`docs/specs/2026-11-12-openzone-vpp-mockup/project/
+GamesPoses.dc.html` in the series' notes) was changed and the layouts converted again by
+css2layout. The settings file still holds each pose's gesture (14, 15, 13, 0); the poses without
+cards stay the game's own (the owner: not to be done).
+
+## 11. Left open
+
+- The squat's loop is a still pose (the standing idle's breathing went with the squaring).
+- The VPP page was compiled on the client, not opened and looked at.
+- Seen on bots and in the owner's own view; the English client, and the poses taken from the
+  game's window by a player, were not looked at again after the grip changed.

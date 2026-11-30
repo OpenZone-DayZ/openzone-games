@@ -43,7 +43,7 @@ ButtonWidgetClass OZG_VppPoseRow {
    ignorepointer 1
    color 0.878 0.875 0.855 1
    position 13 7
-   size 269 17
+   size 349 17
    hexactpos 1
    vexactpos 1
    hexactsize 1
@@ -61,7 +61,7 @@ ButtonWidgetClass OZG_VppPoseRow {
    ignorepointer 1
    color 0.627 0.624 0.6 1
    position 13 25
-   size 269 14
+   size 349 14
    hexactpos 1
    vexactpos 1
    hexactsize 1
@@ -78,8 +78,8 @@ ButtonWidgetClass OZG_VppPoseRow {
    visible 1
    ignorepointer 1
    color 0.627 0.624 0.6 1
-   position 284 16
-   size 118 15
+   position 364 16
+   size 110 15
    hexactpos 1
    vexactpos 1
    hexactsize 1
@@ -90,24 +90,6 @@ ButtonWidgetClass OZG_VppPoseRow {
    "exact text" 1
    "exact text size" 14
    "text halign" left
-   "text valign" center
-  }
-  TextWidgetClass OzgPoRowGesture {
-   visible 1
-   ignorepointer 1
-   color 0.878 0.875 0.855 1
-   position 396 16
-   size 78 15
-   hexactpos 1
-   vexactpos 1
-   hexactsize 1
-   vexactsize 1
-   priority 6
-   text ""
-   font "OpenZone_VPP/gui/fonts/ozv_sans28"
-   "exact text" 1
-   "exact text size" 14
-   "text halign" right
    "text valign" center
   }
  }

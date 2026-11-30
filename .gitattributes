@@ -1,2 +1,2 @@
-# The fan clips are binary; never let a line-ending conversion touch them.
+# The fan's clips and the grips (.anm) are binary; never let a line-ending conversion touch them.
 *.anm binary

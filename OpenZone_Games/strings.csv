@@ -526,7 +526,7 @@ STR_OZG_VPP_SHARP_SUB,"Крап, помічання й спритність ру
 STR_OZG_VPP_CHEAT,Шулерство дозволене,Card sharping allowed
 STR_OZG_VPP_CHEAT_NOTE,"Вимкнене зупиняє все разом: крапити, роздивлятися карти й хитрувати не можна.","Off stops it all at once: no marking, no studying cards, no sleights."
 STR_OZG_VPP_CAUGHT_NOTE,Спершу сервер кидає цей шанс: чи хитрість видно взагалі. Якщо видно — кожен інший гравець за столом кидає свій «помічає».,"The server rolls this chance first: whether the sleight shows at all. If it does, every other player at the table rolls his own ""spots it""."
-STR_OZG_VPP_POSES_SUB,Як гравець сидить або стоїть за грою. Жест — номер анімації: мод анімацій приносить свої.,How a player sits or stands at a game. A gesture is an animation's number: an animation mod brings its own.
+STR_OZG_VPP_POSES_SUB,Як гравець сидить або стоїть за грою. Анімації поз — власні: віяло карт у руці.,How a player sits or stands at a game. The poses' animations are the mod's own: the fan of cards in the hand.
 STR_OZG_VPP_NEW_POSE,+ Нова поза,+ New pose
 STR_OZG_VPP_POSES_ORDER,Гравець перемикає пози свого виду в порядку цього списку й сідає з першою; порядок змінюють «Вище» і «Нижче».,A player steps through the poses of his kind in the order of this list and sits down in the first; Up and Down change the order.
 STR_OZG_VPP_PF_ID,Iдентифікатор,Id

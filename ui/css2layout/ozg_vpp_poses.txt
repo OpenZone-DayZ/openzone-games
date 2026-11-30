@@ -1,11 +1,10 @@
 poses: GamesPoses.dc.html -> OpenZone_Games_VPP/gui/layouts/ozg_vpp_poses.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
-widgets: 99; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+widgets: 88; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_poses.layout
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_pose_row.layout
-  OpenZone_Games_VPP/gui/layouts/_demo_ozg_vpp_poses.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzgPoNew  ButtonWidget (parts: BtnOzgPoNewEdge, BtnOzgPoNewBg)
@@ -20,15 +19,12 @@ NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   OzgPoF_Says  TextWidget (filled by script)
   OzgPoF_Kind  ButtonWidget (a select: the script cycles or lists its options ["сидячи", "стоячи"]); its caption is OzgPoF_KindText
   OzgPoF_Stance  ButtonWidget (a select: the script cycles or lists its options ["не міняти", "випрямитися", "присісти"]); its caption is OzgPoF_StanceText
-  OzgPoF_Gesture  EditBox
   OzgPoLeg1  Frame (parts: OzgPoLeg1Bar)
   OzgPoLeg1Text  TextWidget (a caption: recolour only)
   OzgPoDot0  ImageWidget (the sign ✓: icon check)
   OzgPoChk0  TextWidget (filled by script)
   OzgPoDot1  ImageWidget (the sign ✓: icon check)
   OzgPoChk1  TextWidget (filled by script)
-  OzgPoDot2  ImageWidget (the sign ✓: icon check)
-  OzgPoChk2  TextWidget (filled by script)
   BtnOzgPoUp  ButtonWidget (parts: BtnOzgPoUpEdge, BtnOzgPoUpBg)
   BtnOzgPoDown  ButtonWidget (parts: BtnOzgPoDownEdge, BtnOzgPoDownBg)
   BtnOzgPoDel  ButtonWidget (parts: BtnOzgPoDelEdge, BtnOzgPoDelBg)
@@ -42,7 +38,6 @@ ROW TEMPLATES
       OzgPoRowName  TextWidget (filled by script)
       OzgPoRowId  TextWidget (filled by script)
       OzgPoRowKind  TextWidget (filled by script)
-      OzgPoRowGesture  TextWidget (filled by script)
 
 CSS THE ENGINE HAS NO ANSWER FOR
-  border-radius  x15
+  border-radius  x14

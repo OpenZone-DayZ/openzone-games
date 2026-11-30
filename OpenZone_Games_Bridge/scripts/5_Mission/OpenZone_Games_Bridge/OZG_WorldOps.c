@@ -814,6 +814,47 @@ class OZG_WorldOps
         return true;
     }
 
+    // hold who=<me|id> what=<class>: whatever is in the hands is deleted and the
+    // thing named is made in them a moment later, to look at how it is held.
+    // A fan does not stay: it deletes itself out of a dealt game's hands.
+    static bool OpHold(map<string, string> args, out string detail)
+    {
+        string uid;
+        PlayerBase p = Who(args, uid);
+        if (!p)
+        {
+            detail = "hold: nobody is '" + uid + "'";
+            return false;
+        }
+        string what = OZG_VerbOps.Arg(args, "what", "");
+        if (what == "")
+        {
+            detail = "hold: what=<class>";
+            return false;
+        }
+        EntityAI held = p.GetHumanInventory().GetEntityInHands();
+        string was = "nothing";
+        if (held)
+        {
+            was = held.GetType();
+            GetGame().ObjectDelete(held);
+        }
+        GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(OZG_WorldOps.HoldMake, 400, false, p, what);
+        detail = "hold " + uid + ": " + was + " gone, " + what + " coming";
+        return true;
+    }
+
+    static void HoldMake(PlayerBase p, string what)
+    {
+        if (!p)
+            return;
+        EntityAI made = p.GetHumanInventory().CreateInHands(what);
+        if (made)
+            OZG_Log.Info("stand: hold " + what + " made in the hands");
+        else
+            OZG_Log.Warn("stand: hold " + what + " not made in the hands");
+    }
+
     protected static string GripFrame(PlayerBase p, string bone)
     {
         int index = p.GetBoneIndexByName(bone);

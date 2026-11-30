@@ -13,6 +13,9 @@ his rightmost; each card lies over its left neighbour, the way a fan is held so 
 every card's corner shows. BACKS, TURN and SHIFT then say how that stands in the model,
 and so in the hand: the model is that frame when they are "+Z" and zeros.
 
+Each card's back is selection cardN and wears the deck sheet's back; its face is
+selection faceN and wears a single card's whole picture, as the card item does.
+
 The game's own Paper, whose pose a fan may borrow, stands the same way: a sheet 0.22
 wide along X and 0.29 high along Y, thin along Z, with its MIDDLE at the origin (read off
 dz\\gear\\consumables\\Paper.p3d). So in that pose the fan's pivot is where the middle
@@ -39,17 +42,32 @@ THICK = 0.0003              # between the two sides of one card
 
 MASS = 0.05                 # kg
 
+# What a face wears in the model (the config and the script put on others): a single
+# card's picture of the classic deck and the single card's material.
+FACE_TEXTURE = kit.MOD + r"\data\cards\classic\ozg_classic_As_co.paa"
+CARD_MATERIAL = kit.MOD + r"\data\cards\ozg_card.rvmat"
+
 
 def pose():
     return kit.Pose(TURN[0], TURN[1], TURN[2], SHIFT, backwards=(BACKS == "-Z"))
 
 
+def picture(name):
+    path = os.path.join(kit.REPO, "build", "cards", "3d", "classic", name + "_co.png")
+    return path if os.path.isfile(path) else ""
+
+
 def visual():
     sheet = kit.sheet_material()
+    # Each face is a single card's whole picture (tools/make_cards.py), as on the card
+    # item: the config names a spread of the classic deck's, the script puts on others.
+    face_mat = kit.material("fan face", FACE_TEXTURE, CARD_MATERIAL, image=picture("c_As"),
+                            colour=(0.95, 0.93, 0.88), rough=0.6)
     lod = kit.Lod(pose())
     w, h = kit.CARD_WIDE, kit.CARD_LONG
     for i in range(CARDS):
         part = "card%d" % (i + 1)
+        face = "face%d" % (i + 1)
         angle = math.radians((i - (CARDS - 1) / 2.0) * STEP)
         right = (math.cos(angle), -math.sin(angle), 0.0)         # the card's own right, as its holder sees it
         up = (math.sin(angle), math.cos(angle), 0.0)
@@ -64,9 +82,10 @@ def visual():
         # The back, as somebody in front of the holder sees it: the holder's right is his left.
         lod.rect(part, corner(+1, depth + THICK / 2.0), (-right[0], -right[1], 0.0), up,
                  w, h, kit.SHEET_BACK, sheet)
-        # The face, as the holder sees it.
-        lod.rect(part, corner(-1, depth - THICK / 2.0), right, up, w, h, kit.SHEET_FACE, sheet)
+        # The face, as the holder sees it: a selection of its own, the whole picture.
+        lod.rect(face, corner(-1, depth - THICK / 2.0), right, up, w, h, (0.0, 0.0, 1.0, 1.0), face_mat)
         lod.select(part, part)
+        lod.select(face, face)
     return lod.finish("ozg_hand 1", kit.VISUAL, 1)
 
 

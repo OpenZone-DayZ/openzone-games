@@ -100,6 +100,10 @@ class OZG_VerbOps
             return OZG_WorldOps.OpHeld(args, detail);
         if (op == "grip")
             return OZG_WorldOps.OpGrip(args, detail);
+        if (op == "hold")
+            return OZG_WorldOps.OpHold(args, detail);
+        if (op == "posetour")
+            return OZG_PoseTour.Op(args, detail);
         if (op == "stuff")
             return OZG_WorldOps.OpStuff(args, detail);
         if (op == "mark")
@@ -179,7 +183,7 @@ class OZG_VerbOps
     static string KnownOps()
     {
         string known = "status, deck, names, games, begin, act, play, outcome, brief, all, can, drop, away, view, save, load, fuzz, heard";
-        known = known + ", ring, level, cards, pull, undeck, held, stuff, loose, lay, places, sess, seats, puppet, move, ask, sit, ticks, gather, hand, give, chat, bots, auto, face, stage, mark, markof, craft, reads, noticecfg, noticer, whole, redeal, notices, shake, sound";
+        known = known + ", ring, level, cards, pull, undeck, held, grip, hold, posetour, stuff, loose, lay, places, sess, seats, puppet, move, ask, sit, ticks, gather, hand, give, chat, bots, auto, face, stage, mark, markof, craft, reads, noticecfg, noticer, whole, redeal, notices, shake, sound";
         known = known + ", sleightcfg, cheat, pockets, sleight, stack, deckreads, sleights";
         known = known + ", gfuzz, phands, bscores, pscores, perft, dperft, split, splitlen, dice, loaddie";
         return known;

@@ -19,8 +19,9 @@ How a clip is made (the dayz-modding skill, references/anm-format.md, section 7)
     of the eyes and FAN_DOWN below them, the elbow pointing down and out;
   - the hand is turned so the fan's faces look square at the eyes, its top as up as can be.
     The game puts the fan at hand * inverse(grip RightHandOrigin) * grip RightHand_Dummy
-    (the grip is paper.anm, the one ozg_hand.asi is registered with); on that bone the fan's
-    cards rise along +Z and its faces look along +Y (measured on the stand, 2026-11-30);
+    (the grip is the mod's own anims/grips/ozg_grip_fan.anm, the one ozg_hand.asi is
+    registered with: tools/make_grips.py makes it, so run that first); on that bone the
+    fan's cards rise along +Z and its faces look along +Y (measured on the stand, 2026-11-30);
   - sitting down, the arm comes up over the second half of the clip; getting up, it goes
     down over the first half;
   - RightHand_Dummy is never carried over from the body clip (a clip keying it would take
@@ -55,7 +56,8 @@ OUT = os.path.join(REPO, "OpenZone_Games", "anims", "fan")
 ARM = ["RightShoulder", "RightArm", "RightArmRoll", "RightForeArm", "RightForeArmRoll", "RightHand",
        "RightArmExtra", "RightElbowExtra", "RightForeArmExtra", "RightWristExtra"]
 DONOR = "actions/items/p_erc_compass_loop.anm"
-GRIP = "ik/gear/paper.anm"
+GRIP = os.path.join(REPO, "OpenZone_Games", "anims", "grips", "ozg_grip_fan.anm")
+FINGER_BONES = ("RightHandThumb", "RightHandIndex", "RightHandMiddle", "RightHandRing", "RightHandPinky")
 TOL_T = 0.0005   # metres: keys interpolation rebuilds this closely are dropped
 TOL_R = 0.05     # degrees
 
@@ -67,6 +69,9 @@ EYE_UP = 0.09      # the eyes from the Head bone: up its X
 EYE_FWD = 0.08     # and forward along its Y
 ELBOW_OUT = 0.45   # the elbow's way: to the right
 ELBOW_DOWN = 0.9   # and down
+FOREARM = 0.27     # the forearm's length, about: where the elbow is wanted behind the wrist
+POLE_KEEP = 0.25   # how much of the old out-and-down pull stays in the elbow's way
+ROLLS = (-60.0, -45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0, 60.0)   # the fan's lean, tried
 
 # name: (the game's body clip, how the held arm comes in)
 CLIPS = {
@@ -84,13 +89,14 @@ CLIPS = {
 }
 
 # the squat (built from the standing idle: the game's crouch has one foot back on its toes)
-PELVIS_H = 0.38
-PELVIS_TILT = 25.0
-SPINE_BACK = 12.0
-FEET_APART = 0.17
-FEET_AHEAD = 0.22
-TOES_OUT = 12.0
-KNEE_OUT = 0.35
+PELVIS_H = 0.35     # the squat, as SFP's gop-style squat stands (looked at, 2026-11-30;
+PELVIS_BACK = 0.12  # nothing of it copied): the pelvis low and behind the heels,
+PELVIS_TILT = 25.0  # tilted forward,
+SPINE_BACK = 3.0    # the back leaning forward some 17 degrees,
+FEET_APART = 0.185  # the feet wide,
+FEET_AHEAD = 0.12   # under the body, ahead of the pelvis,
+TOES_OUT = 25.0     # turned out,
+KNEE_OUT = 0.7      # the knees forward and wide
 
 
 # ------------------------------------------------------------------------ small vectors
@@ -164,7 +170,13 @@ class Maker:
         self.game = game
         self.skel = sk.load_game_skeleton(game)
         self.donor = self.clip(DONOR)
-        self.grip_rel = sk.grip_relative(self.clip(GRIP))
+        with open(GRIP, "rb") as fh:
+            grip = anm.read(fh.read())
+        self.grip_rel = sk.grip_relative(grip)
+        # the hand that holds the fan: the grip's fingers, in every clip (a sitting
+        # clip's own fingers lie open and would let the fan go)
+        self.fingers = {b.name: tuple(b.sample(0)["r"]) for b in grip.bones
+                        if b.name.startswith(FINGER_BONES) and b.sample(0)["r"]}
         self.held = {}
         for name in ARM:
             b = self.donor.bone(name)
@@ -174,6 +186,9 @@ class Maker:
         bind = sk.world_pose(self.skel, sk.local_pose(self.skel, None, 0))
         self.bind_feet = {s: (sk.qrot(sk.HALF_TURN_Y, bind[s + "Foot"][0]),
                               sk.qmul(sk.HALF_TURN_Y, bind[s + "Foot"][1])) for s in ("Left", "Right")}
+        self.bind_rot = {n: sk.qnorm(sk.qmul(sk.HALF_TURN_Y, bind[n][1]))
+                         for n in ("Pelvis", "Spine", "Spine1", "Spine2", "Spine3", "Neck", "Neck1", "Head")
+                         if n in self.skel.index}
 
     def clip(self, path):
         return anm.read(sk.game_entry(self.game, sk.PLAYER_CLIPS[0], path.replace("/", "\\")))
@@ -213,13 +228,15 @@ class Maker:
         top = sk.qrot(dummy[1], (0, 0, 1))
         return dummy, add(dummy[0], scale(top, FAN_UP))
 
-    def facing_hand(self, w):
+    def facing_hand(self, w, roll=0.0):
         hand_t, hand_q = w["RightHand"]
         e = self.eyes(w)
         for _ in range(4):
             _, middle = self.fan_frame((hand_t, hand_q))
             faces = unit(sub(e, middle))
             top = unit(sub((0.0, 1.0, 0.0), scale(faces, faces[1])))
+            if roll:
+                top = unit(sk.qrot(axis_angle(faces, roll), top))
             dummy_q = quat_from_axes(cross(faces, top), faces, top)
             hand_q = sk.qnorm(sk.qmul(dummy_q, sk.qconj(self.grip_rel[1])))
         return sk.qnorm(sk.qmul(sk.qconj(w["RightForeArmRoll"][1]), hand_q))
@@ -242,35 +259,85 @@ class Maker:
         b1, c1 = w[mid][0], w[end][0]
         self.set_world_rotation(pose, mid, sk.qnorm(sk.qmul(arc(unit(sub(c1, b1)), unit(sub(reach, b1))), w[mid][1])))
 
-    def hold_fan(self, pose):
+    def hold_fan(self, pose, roll=0.0):
+        """The arm holding the fan before the eyes, the fan leant `roll` degrees round the
+        line of sight. The elbow goes where the hand's own axis points back to (its +X), so
+        the forearm runs on into the hand and the wrist stays near straight, as a hand that
+        holds cards up to be read does (the owner, 2026-11-30, with photographs)."""
         for name in ARM:
             if name != "RightHand":
                 pose[name] = (pose[name][0], self.held[name])
-        for _ in range(3):
-            pose["RightHand"] = (pose["RightHand"][0], self.facing_hand(self.world(pose)))
+        for _ in range(4):
+            pose["RightHand"] = (pose["RightHand"][0], self.facing_hand(self.world(pose), roll))
             w = self.world(pose)
             _, middle = self.fan_frame(w["RightHand"])
             offset = sub(middle, w["RightHand"][0])
+            target = sub(self.fan_target(w), offset)
+            back = sk.qrot(w["RightHand"][1], (1.0, 0.0, 0.0))
+            elbow = add(target, scale(back, FOREARM))
             _fwd, _up, right = self.look_frame(w)
-            pole = add(scale(right, ELBOW_OUT), (0.0, -ELBOW_DOWN, 0.0))
-            self.two_bone(pose, "RightArm", "RightForeArm", "RightHand", sub(self.fan_target(w), offset), pole)
-        pose["RightHand"] = (pose["RightHand"][0], self.facing_hand(self.world(pose)))
+            # the hand's way first; a little of the old pull out and down keeps the elbow
+            # off the chest where the hand's way would put it there
+            pole = add(unit(sub(elbow, w["RightArm"][0])), scale(add(scale(right, ELBOW_OUT), (0.0, -ELBOW_DOWN, 0.0)), POLE_KEEP))
+            self.two_bone(pose, "RightArm", "RightForeArm", "RightHand", target, pole)
+        pose["RightHand"] = (pose["RightHand"][0], self.facing_hand(self.world(pose), roll))
+        self.split_twist(pose)
         return pose
+
+    def split_twist(self, pose):
+        """Half of the hand's turn round the forearm into the forearm's roll bone."""
+        t, q = pose["RightHand"]
+        angle = math.degrees(2.0 * math.atan2(q[0], q[3]))
+        if angle > 180.0:
+            angle -= 360.0
+        if angle < -180.0:
+            angle += 360.0
+        half = axis_angle((1.0, 0.0, 0.0), angle / 2.0)
+        rt, rq = pose["RightForeArmRoll"]
+        pose["RightForeArmRoll"] = (rt, sk.qnorm(sk.qmul(rq, half)))
+        pose["RightHand"] = (t, sk.qnorm(sk.qmul(sk.qconj(half), q)))
+
+    def wrist_bend(self, pose):
+        w = self.world(pose)
+        fore = unit(sub(w["RightHand"][0], w["RightForeArm"][0]))
+        hand = sk.qrot(w["RightHand"][1], (-1.0, 0.0, 0.0))
+        return math.degrees(math.acos(max(-1.0, min(1.0, dot(fore, hand)))))
+
+    def best_roll(self, pose):
+        """The lean of the fan, from ROLLS, that leaves the wrist straightest."""
+        best = None
+        for roll in ROLLS:
+            trial = self.hold_fan(dict(pose), roll)
+            w = self.world(trial)
+            elbow = w["RightForeArm"][0]
+            # an elbow above the shoulder or across the chest is out
+            if elbow[1] > w["RightArm"][0][1] or elbow[0] < w["Spine3"][0][0]:
+                continue
+            bend = self.wrist_bend(trial)
+            if best is None or bend < best[0]:
+                best = (bend, roll)
+        return best[1] if best else 0.0
 
     def squat(self, pose):
         w = self.world(pose)
         pel = w["Pelvis"][0]
         rt, rq = w[self.parent("Pelvis")]
-        pose["Pelvis"] = (sk.qrot(sk.qconj(rq), sub((pel[0], PELVIS_H, pel[2]), rt)), pose["Pelvis"][1])
+        pose["Pelvis"] = (sk.qrot(sk.qconj(rq), sub((pel[0], PELVIS_H, pel[2] - PELVIS_BACK), rt)), pose["Pelvis"][1])
+        # square hips first: the standing idle stands on one leg, its pelvis rolled, and
+        # the squat came out lopsided (one knee higher and less bent)
+        for n in ("Pelvis", "Spine", "Spine1", "Spine2", "Spine3", "Neck", "Neck1", "Head"):
+            if n in self.bind_rot:
+                self.set_world_rotation(pose, n, self.bind_rot[n])
         self.turn_world(pose, "Pelvis", axis_angle((1.0, 0.0, 0.0), PELVIS_TILT))
         self.turn_world(pose, "Spine", axis_angle((1.0, 0.0, 0.0), -SPINE_BACK))
         for side, sign in (("Left", -1.0), ("Right", 1.0)):
             ft, fq = self.bind_feet[side]
-            spot = (pel[0] + sign * FEET_APART, ft[1], pel[2] + FEET_AHEAD)
+            spot = (pel[0] + sign * FEET_APART, ft[1], pel[2] - PELVIS_BACK + FEET_AHEAD)
             self.two_bone(pose, side + "UpLeg", side + "Leg", side + "Foot", spot, (sign * KNEE_OUT, 0.0, 1.0))
             self.set_world_rotation(pose, side + "Foot", sk.qnorm(sk.qmul(axis_angle((0.0, 1.0, 0.0), sign * TOES_OUT), fq)))
         knee = self.world(pose)["LeftLeg"][0]
-        self.two_bone(pose, "LeftArm", "LeftForeArm", "LeftHand", add(knee, (0.07, 0.06, 0.10)), (-0.5, -0.4, 0.0))
+        # the left forearm across the left knee, the hand hanging before the body
+        self.two_bone(pose, "LeftArm", "LeftForeArm", "LeftHand", add(knee, (0.18, 0.03, 0.17)), (-0.8, -0.3, 0.2))
         return pose
 
     # -- one clip
@@ -281,13 +348,21 @@ class Maker:
         if mode == "squat":
             changed += ["LeftArm", "LeftForeArm", "Pelvis", "Spine", "LeftUpLeg", "LeftLeg", "LeftFoot",
                         "RightUpLeg", "RightLeg", "RightFoot"]
+            changed += [n for n in ("Spine1", "Spine2", "Spine3", "Neck", "Neck1", "Head") if n in self.skel.index]
         keys = {name: {"t": [], "r": []} for name in changed}
+        # one lean of the fan for the whole clip, chosen where the fan is held fully up
+        # (the last frame of a sitting down, the first of a getting up)
+        at = n - 1 if mode == "in" else 0
+        sample = sk.local_pose(self.skel, base, at)
+        if mode == "squat":
+            sample = self.squat(sample)
+        self.roll = self.best_roll(sample)
         for f in range(n):
             pose = sk.local_pose(self.skel, base, f)
             base_r = {name: pose[name][1] for name in changed}
             if mode == "squat":
                 pose = self.squat(pose)
-            pose = self.hold_fan(pose)
+            pose = self.hold_fan(pose, self.roll)
             w = weight(mode, f, n)
             for name in changed:
                 keys[name]["t"].append((f, pose[name][0]))
@@ -295,9 +370,11 @@ class Maker:
         out = []
         names = base.names()
         for b in base.bones:
-            if b.name in changed or b.name == "RightHand_Dummy":
+            if b.name in changed or b.name == "RightHand_Dummy" or b.name in self.fingers:
                 continue
             out.append(rebuild(b, n, base.version))
+        for name, q in self.fingers.items():
+            out.append(anm.Bone.from_keys(name, n, r=[(0, q), (max(1, n - 1), q)]))
         for name in changed:
             r = anm.reduce_keys(anm.continuous_quats(keys[name]["r"]), TOL_R, True)
             t = None
@@ -391,8 +468,10 @@ def main(argv):
         with open(os.path.join(a.out, name + ".anm"), "wb") as fh:
             fh.write(data)
         faces, tilt, dist = maker.report(clip)
-        print("%-22s %-5s %3d frames %6d B | last frame: faces to the eyes %5.1f deg, top %5.1f deg from up, %.2f m away"
-              % (name, mode, clip.frame_count, len(data), faces, tilt, dist))
+        at = clip.frame_count - 1 if mode != "out" else 0
+        bend = maker.wrist_bend(sk.local_pose(maker.skel, clip, at))
+        print("%-22s %-5s %3d frames %6d B | fan leant %+3.0f deg | held: faces to the eyes %5.1f deg, top %5.1f deg from up, %.2f m away, wrist bent %4.1f deg"
+              % (name, mode, clip.frame_count, len(data), maker.roll, faces, tilt, dist, bend))
 
 
 if __name__ == "__main__":
