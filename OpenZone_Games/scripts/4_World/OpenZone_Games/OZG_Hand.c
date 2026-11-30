@@ -140,9 +140,12 @@ class OZG_Hand extends ItemBase
     }
 }
 
-// How the mod's hand-held things are held: with the game's own poses, no
-// animation is added. The fan as a sheet of paper is held; the deck as the
-// matchbox, which stands in its model as the deck does; one card as the
+// How the mod's hand-held things are held. The fan has an animation set of its
+// own (anims/ozg_hand.asi, its clips made by tools/make_fan_clips.py from the
+// game's): standing, sitting cross-legged, legs out or by the fire, and
+// squatting, the fan is held up before the chest with its faces turned to the
+// holder, in the paper's grip. The others borrow the game's poses: the deck as
+// the matchbox, which stands in its model as the deck does; one card as the
 // punched card, held by its end; the card sharp's kit as the tuna can, which
 // stands in its model as the kit does (models/README.md).
 modded class ModItemRegisterCallbacks
@@ -150,7 +153,7 @@ modded class ModItemRegisterCallbacks
     override void RegisterOneHanded(DayZPlayerType pType, DayzPlayerItemBehaviorCfg pBehavior)
     {
         super.RegisterOneHanded(pType, pBehavior);
-        pType.AddItemInHandsProfileIK("OZG_Hand", "dz/anims/workspaces/player/player_main/player_main_1h.asi", pBehavior, "dz/anims/anm/player/ik/gear/paper.anm");
+        pType.AddItemInHandsProfileIK("OZG_Hand", "OpenZone_Games/anims/ozg_hand.asi", pBehavior, "dz/anims/anm/player/ik/gear/paper.anm");
         pType.AddItemInHandsProfileIK("OZG_Deck_Base", "dz/anims/workspaces/player/player_main/player_main_1h.asi", pBehavior, "dz/anims/anm/player/ik/gear/Matchbox.anm");
         pType.AddItemInHandsProfileIK("OZG_Card_Base", "dz/anims/workspaces/player/player_main/player_main_1h.asi", pBehavior, "dz/anims/anm/player/ik/gear/PunchedCard.anm");
         pType.AddItemInHandsProfileIK("OZG_MarkTool", "dz/anims/workspaces/player/player_main/player_main_1h.asi", pBehavior, "dz/anims/anm/player/ik/gear/tuna.anm");

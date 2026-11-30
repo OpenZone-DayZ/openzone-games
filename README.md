@@ -152,7 +152,9 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
 - **A seat** is kept for a player who walks off; whoever leaves in mid-game discards his
   cards or leaves the seat with them for another to play on. The host's role passes on.
 - **Everything survives a restart**: the place, the seats, the hands, whose move it is.
-- A player in a game holds **a fan of cards**; poses are settings.
+- A player in a game holds **a fan of cards**, up before the chest with its faces to him, in every
+  pose at a game: standing, sitting cross-legged, legs out or by the fire, and squatting. The
+  fan has clips of its own, made from the game's by `tools/make_fan_clips.py`; poses are settings.
 
 What was seen on the stand and what was not is in
 [docs/2026-11-24-phases-2-6-record.md](docs/2026-11-24-phases-2-6-record.md) and, for
@@ -294,7 +296,9 @@ OpenZone), колоду тримають у долоні, одну карту �
 купою; рука розкладена дугою, карти, якими можна ходити, підсвічені; поруч журнал та
 інструменти господаря. Місце чекає на гравця, який відійшов; хто йде посеред партії,
 скидає карти або лишає місце з картами іншому. Усе переживає рестарт сервера. Гравець у
-партії тримає віяло карт, пози задаються в налаштуваннях.
+партії тримає віяло карт перед грудьми, лицем до себе, у кожній позі: стоячи, по-турецьки,
+з витягнутими ногами, біля вогнища й навпочіпки (у віяла свої анімації, зроблені з ігрових
+інструментом `tools/make_fan_clips.py`); пози задаються в налаштуваннях.
 
 З 2026-11-25 є ще чотири гри: очко (з банком), техаський холдем без ліміту, преферанс за
 сочинською конвенцією (троє гравців) і бридж (четверо, уразливість «Чикаго», кожна роздача
@@ -345,3 +349,8 @@ OpenZone), колоду тримають у долоні, одну карту �
 ## Licence
 
 CC BY-NC-SA 4.0 with the additional permission in [NOTICE](NOTICE).
+
+The fan's clips (`OpenZone_Games/anims/fan/`) are made from DayZ's own animations and stay
+subject to Bohemia Interactive's terms for DayZ content; this licence does not cover them.
+Анімації віяла (`OpenZone_Games/anims/fan/`) зроблено з анімацій самої DayZ; на них діють
+умови Bohemia Interactive для вмісту DayZ, ліцензія моду їх не покриває.

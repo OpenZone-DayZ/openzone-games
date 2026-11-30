@@ -72,11 +72,14 @@ class OZG_PoseDriver
         s_Want = pose.Copy();
         s_Tries = 0;
         s_Ended = false;
-        GetGame().GetCallQueue(CALL_CATEGORY_GUI).Remove(OZG_PoseDriver.Step);
-        Step();
+        GetGame().GetCallQueue(CALL_CATEGORY_GUI).Remove(OZG_PoseDriver.TakeStep);
+        // Not a bare Step(): the game declares a class Step, and the bare
+        // call builds one of those instead of calling this (measured
+        // 2026-11-30: no pose was ever taken).
+        OZG_PoseDriver.TakeStep();
     }
 
-    static void Step()
+    static void TakeStep()
     {
         PlayerBase player = PlayerBase.Cast(GetGame().GetPlayer());
         if (!player || !s_Want)
@@ -93,7 +96,7 @@ class OZG_PoseDriver
             OZG_Log.Warn("pose " + s_Want.PoseId + " not taken: " + why);
             return;
         }
-        GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(OZG_PoseDriver.Step, STEP_MS, false);
+        GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(OZG_PoseDriver.TakeStep, STEP_MS, false);
     }
 
     // "" when the body holds the pose; otherwise what is still in the way.

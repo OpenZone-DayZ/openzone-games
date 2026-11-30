@@ -51,7 +51,9 @@ class OZG_Const
     static const int KIND_SITTING  = 1;
 
     // SFP's squat (its EmoteGopStyle, Workshop 2623995836): the gesture of
-    // the default "squatting", where SFP runs; elsewhere the pose crouches.
+    // the default "squatting" from settings version 3 to 9. It hides what is
+    // held; since version 10 the squat is the fan's own crouch clip, and the
+    // number stays only for the migration that takes it out.
     static const int GESTURE_SFP_SQUAT = 65008;
 
     // The mat's collision box, the one the measurements of 2026-11-23 used.

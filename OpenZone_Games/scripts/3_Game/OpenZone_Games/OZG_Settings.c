@@ -9,8 +9,9 @@
 // One way of sitting or standing at a game. Poses are settings, not code: an
 // admin whose server runs an animation mod adds its gestures by number. A pose
 // is its gesture when the game knows that number (the mod that brings it is
-// loaded), otherwise its stance: "squatting" is SFP's squat where SFP runs,
-// a plain crouch where it does not.
+// loaded), otherwise its stance. The fan of cards has clips of its own for the
+// default poses (anims/ozg_hand.asi): standing, the three sitting gestures and
+// the crouch, which with the fan in the hands is a deep squat.
 class OZG_Pose
 {
     string PoseId;
@@ -103,9 +104,11 @@ class OZG_Settings : OZ_ConfigBase
     // studying a card closely. 7: the later games (stakes-and-games design).
     // 8: the pen became the card sharp's kit, good for three marks.
     // 9: the board and dice games (boards and dice design).
+    // 10: squatting is the mod's own squat, the crouch the fan's own clip
+    // plays; SFP's squat gesture is no longer asked for.
     override int LatestVersion()
     {
-        return 9;
+        return 10;
     }
 
     // Every game of the mod, the order the host steps through them in (only
@@ -194,7 +197,7 @@ class OZG_Settings : OZ_ConfigBase
         PoseList.Insert(OZG_Pose.Make("crosslegged", "STR_OZG_POSE_CROSSLEGGED", OZG_Const.KIND_SITTING, "", 14));
         PoseList.Insert(OZG_Pose.Make("legsout", "STR_OZG_POSE_LEGSOUT", OZG_Const.KIND_SITTING, "", 15));
         PoseList.Insert(OZG_Pose.Make("campfire", "STR_OZG_POSE_CAMPFIRE", OZG_Const.KIND_SITTING, "", 13));
-        PoseList.Insert(OZG_Pose.Make("squatting", "STR_OZG_POSE_SQUATTING", OZG_Const.KIND_SITTING, "crouch", OZG_Const.GESTURE_SFP_SQUAT));
+        PoseList.Insert(OZG_Pose.Make("squatting", "STR_OZG_POSE_SQUATTING", OZG_Const.KIND_SITTING, "crouch", 0));
     }
 
     override void LoadDefaults()
@@ -325,6 +328,18 @@ class OZG_Settings : OZ_ConfigBase
             {
                 if (GameIds.Find(added[n]) < 0)
                     GameIds.Insert(added[n]);
+            }
+        }
+        // Version 9's squatting asked for SFP's squat gesture, which hides what
+        // is held: the mod's own squat is the crouch with the fan's own clip.
+        // A gesture an admin chose stays his.
+        if (from < 10 && PoseList)
+        {
+            for (int q = 0; q < PoseList.Count(); q++)
+            {
+                OZG_Pose sq = PoseList[q];
+                if (sq && sq.PoseId == "squatting" && sq.Gesture == OZG_Const.GESTURE_SFP_SQUAT)
+                    sq.Gesture = 0;
             }
         }
         Version = LatestVersion();

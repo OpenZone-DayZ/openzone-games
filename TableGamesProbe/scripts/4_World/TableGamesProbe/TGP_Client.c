@@ -523,6 +523,12 @@ class TGP_Client
             Wipe();
             said = said + "done";
         }
+        else if (op == "grip")
+        {
+            // text "<self|near>:<bone|item>": one frame as this client draws
+            // it, the X, Y, Z axes then the position.
+            said = said + TGP_Grip.Line(player, text);
+        }
         else if (op == "box")
         {
             // text "flat" or "model": which collision box the hologram uses.
@@ -570,5 +576,75 @@ modded class PlayerBase
             if (ctx.Read(line))
                 TGP_Verb.Told(line);
         }
+    }
+}
+
+// The frames of a hand as a client draws them: a bone of a character, or the
+// item in its hands, in world space. `near` is the nearest other character
+// within five metres (a bot has no identity, so it is found among objects).
+class TGP_Grip
+{
+    static string Line(PlayerBase me, string text)
+    {
+        array<string> parts = new array<string>;
+        text.Split(":", parts);
+        if (parts.Count() < 2)
+            return "want who:part";
+        PlayerBase who = me;
+        if (parts[0] == "near")
+            who = Near(me);
+        if (!who)
+            return "nobody near";
+        string part = parts[1];
+        vector m[4];
+        if (part == "item")
+        {
+            EntityAI held = who.GetHumanInventory().GetEntityInHands();
+            if (!held)
+                return "no item";
+            held.GetTransform(m);
+            return held.GetType() + " " + Rows(m);
+        }
+        int index = who.GetBoneIndexByName(part);
+        if (index < 0)
+            return "no bone " + part;
+        who.GetBoneTransformWS(index, m);
+        return part + " " + Rows(m);
+    }
+
+    static PlayerBase Near(PlayerBase me)
+    {
+        array<Object> found = new array<Object>;
+        GetGame().GetObjectsAtPosition(me.GetPosition(), 5.0, found, null);
+        PlayerBase best;
+        float bestDist = 100.0;
+        for (int i = 0; i < found.Count(); i++)
+        {
+            PlayerBase other = PlayerBase.Cast(found[i]);
+            if (!other || other == me)
+                continue;
+            float d = vector.Distance(other.GetPosition(), me.GetPosition());
+            if (d < bestDist)
+            {
+                bestDist = d;
+                best = other;
+            }
+        }
+        return best;
+    }
+
+    static string Rows(vector m[4])
+    {
+        string s = V(m[0]) + ";" + V(m[1]);
+        s = s + ";" + V(m[2]) + ";" + V(m[3]);
+        return s;
+    }
+
+    static string V(vector v)
+    {
+        float x = Math.Round(v[0] * 1000.0) / 1000.0;
+        float y = Math.Round(v[1] * 1000.0) / 1000.0;
+        float z = Math.Round(v[2] * 1000.0) / 1000.0;
+        return x.ToString() + " " + y.ToString() + " " + z.ToString();
     }
 }

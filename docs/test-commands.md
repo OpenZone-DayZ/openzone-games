@@ -700,3 +700,31 @@ durak ever does. Fold the game after looking.
 The bout of real play grows best from a deck of few ranks: `pull` every card from the
 nine up out of a laid-out game and `stuff` two more copies of each six, seven and eight;
 then almost every card can be thrown in (3, 6 and 9 cards were seen so, 2026-11-25).
+
+## Poses with the fan (2026-11-30)
+
+Every pose at a game holds the fan up before the chest (record:
+[2026-11-30-poses-record.md](2026-11-30-poses-record.md)). The fan comes to a seated player with
+cards and empty hands: after a fold the deck lands in the folder's hands, so free them first.
+
+    world_move class_name=hands to=ground                                     the deck out of the hands
+    world_exec verb=oz_games args={"op":"lay","at":"<x y z>"}                 a floor place: sitting seats
+    world_exec verb=oz_games args={"op":"sit","id":"<place>","who":"me","seat":"0"}
+    world_exec verb=oz_games args={"op":"bots","id":"<place>","n":"1","on":"0"}
+    world_exec verb=oz_games args={"op":"ask","id":"<place>","who":"me","ask":"deal"}
+
+Open the game's window once ([J]): the view it gets seats the body in the first pose. The pose
+button (`OZG_BtnPose`, `ui_click path=1.51 expect_name=OZG_BtnPose`) steps cross-legged, legs
+out, by the fire, squatting; the client log says `pose <id> taken`. [V] switches to the third
+person; in a sitting gesture the right stick swings the camera round the body. The bot stands:
+it shows the standing pose from the front.
+
+The frames of the held item, to measure a grip:
+
+    world_exec verb=tgp args={"op":"ask","do":"grip","text":"near:RightHand_Dummy"}   then
+    world_exec verb=tgp args={"op":"told"}                                            the client's answer
+    world_exec verb=tgp args={"op":"ask","do":"grip","text":"near:item"}              the item's GetTransform
+    world_exec verb=oz_games args={"op":"grip","who":"bot1"}                          the server's view
+
+The clips are made by `tools/make_fan_clips.py` with the dayz MCP's Python (it needs that
+project's codec): `<mcp>/.venv/Scripts/python.exe tools/make_fan_clips.py`.

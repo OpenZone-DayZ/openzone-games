@@ -781,6 +781,59 @@ class OZG_WorldOps
     }
 
     // held id=: what the place holds: its deck, and the cards beside it.
+    // grip who=<me|id>: the world frames of a few bones and of the item in the
+    // hands (each as its X, Y, Z axes and position), to measure where a hold
+    // pose puts an item against the hand.
+    static bool OpGrip(map<string, string> args, out string detail)
+    {
+        string uid;
+        PlayerBase p = Who(args, uid);
+        if (!p)
+        {
+            detail = "grip: nobody is '" + uid + "'";
+            return false;
+        }
+        EntityAI held = p.GetHumanInventory().GetEntityInHands();
+        string line = "grip " + uid;
+        if (held)
+            line = line + " item=" + held.GetType();
+        line = line + GripFrame(p, "RightHand");
+        line = line + GripFrame(p, "RightHand_Dummy");
+        line = line + GripFrame(p, "RightForeArmRoll");
+        line = line + GripFrame(p, "Spine3");
+        line = line + GripFrame(p, "Head");
+        if (held)
+        {
+            vector m[4];
+            held.GetTransform(m);
+            string axes = GripV(m[0]) + "," + GripV(m[1]);
+            axes = axes + "," + GripV(m[2]) + "," + GripV(m[3]);
+            line = line + " | ITEM " + axes;
+        }
+        detail = line;
+        return true;
+    }
+
+    protected static string GripFrame(PlayerBase p, string bone)
+    {
+        int index = p.GetBoneIndexByName(bone);
+        if (index < 0)
+            return " | " + bone + " none";
+        vector m[4];
+        p.GetBoneTransformWS(index, m);
+        string axes = GripV(m[0]) + "," + GripV(m[1]);
+        axes = axes + "," + GripV(m[2]) + "," + GripV(m[3]);
+        return " | " + bone + " " + axes;
+    }
+
+    protected static string GripV(vector v)
+    {
+        float x = Math.Round(v[0] * 10000.0) / 10000.0;
+        float y = Math.Round(v[1] * 10000.0) / 10000.0;
+        float z = Math.Round(v[2] * 10000.0) / 10000.0;
+        return x.ToString() + " " + y.ToString() + " " + z.ToString();
+    }
+
     static bool OpHeld(map<string, string> args, out string detail)
     {
         OZG_Session s = Sess(args, detail);

@@ -98,6 +98,8 @@ class OZG_VerbOps
             return OZG_WorldOps.OpUndeck(args, detail);
         if (op == "held")
             return OZG_WorldOps.OpHeld(args, detail);
+        if (op == "grip")
+            return OZG_WorldOps.OpGrip(args, detail);
         if (op == "stuff")
             return OZG_WorldOps.OpStuff(args, detail);
         if (op == "mark")
