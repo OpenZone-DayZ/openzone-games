@@ -82,6 +82,12 @@ class OZG_TableLook
     float ResultY;
     float ResultW;
     float ResultH;
+    // The status line (OZG_Status) as the layout has it (tools/make_layouts.py):
+    // the window moves it under the lines said under a result and back.
+    float StatusX;
+    float StatusY;
+    float StatusW;
+    float StatusH;
 
     // The player's own plate (OZG_MyPlate) as the layout has it: where, how
     // big, and its two lines inside it -- their left edge, the room right of
@@ -241,6 +247,10 @@ class OZG_TableLook
         k.ResultY = 380;
         k.ResultW = 604;
         k.ResultH = 56;
+        k.StatusX = 300;
+        k.StatusY = 536;
+        k.StatusW = 604;
+        k.StatusH = 30;
         k.MyPlateX = 512;
         k.MyPlateY = 806;
         k.MyPlateW = 180;
@@ -321,6 +331,10 @@ class OZG_TableLook
         k.ResultY = 372;
         k.ResultW = 590;
         k.ResultH = 56;
+        k.StatusX = 300;
+        k.StatusY = 524;
+        k.StatusW = 590;
+        k.StatusH = 30;
         k.MyPlateX = 500;
         k.MyPlateY = 815;
         k.MyPlateW = 190;

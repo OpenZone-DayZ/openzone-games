@@ -441,12 +441,30 @@ class OZG_DicePoker extends OZG_DiceGame
             Say(OZG_Words.W2("STR_OZG_DPOKER_SAID_ROUND", OZG_Words.SeatArg(m_Seats[i]), OZG_Words.KeyArg("STR_OZG_DPOKER_HAND_" + kind.ToString())));
         if (m_Wins[i] >= OZG_DPokerConst.WINS)
         {
-            m_Chips[i] = m_Chips[i] + m_Pot;
-            string pot = m_Pot.ToString();
+            // The pot to the winner; a side pot, of chips a seat short of
+            // the others could not match, to whoever of those who matched it
+            // won more rounds, shared on a tie (DgSharePot).
+            array<int> rank = new array<int>();
+            array<int> canWin = new array<int>();
+            int k;
+            for (k = 0; k < m_Seats.Count(); k++)
+            {
+                int standing = m_Wins[k];
+                if (k == i)
+                    standing = 1000;
+                rank.Insert(standing);
+                int can = 1;
+                if (m_Gone.Find(k) >= 0)
+                    can = 0;
+                canWin.Insert(can);
+            }
+            int took;
+            string endWords = DgSharePot(m_Put, rank, canWin, m_Chips, "STR_OZG_DPOKER_END", took);
+            DgSayEndMore();
             m_Pot = 0;
-            for (int k = 0; k < m_Put.Count(); k++)
+            for (k = 0; k < m_Put.Count(); k++)
                 m_Put[k] = 0;
-            DgFinish(OZG_Words.W2("STR_OZG_DPOKER_END", OZG_Words.SeatArg(m_Seats[i]), pot));
+            DgFinish(endWords);
             return;
         }
         DpKeepShown(i);

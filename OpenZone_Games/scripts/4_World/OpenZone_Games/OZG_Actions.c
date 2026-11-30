@@ -320,5 +320,6 @@ modded class ActionConstructor
         actions.Insert(OZG_ActionGather);
         actions.Insert(OZG_ActionStudy);
         actions.Insert(OZG_ActionOpenKit);
+        actions.Insert(OZG_ActionReadPaper);
     }
 }

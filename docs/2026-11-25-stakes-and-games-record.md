@@ -195,14 +195,20 @@ little taller and the note under the poses on two lines.
 
 ## 5. Left open
 
+All four taken up on 2026-11-30 (`2026-11-30-left-open-record.md`):
+
 - Not seen yet: a side pot in hold'em; a saved setting in a player's window (the packet is
   sent; a pose added has not been looked for in the pose switch); the paper read from the
-  item in the game (its text was read in the server log).
+  item in the game (its text was read in the server log). -- All three seen; the paper
+  became an item of the mod's own with a window of its own, and every side pot is told,
+  in dice poker and high roll too.
 - A finished trick of bridge and preferans leaves the table at once, with no pause to see
-  it.
+  it. -- It stays until the next card is led.
 - The lines of moves name the seat's player now, as the seat lines did before `a2abfae`: a
-  seat taken over in mid-deal (durak, preferans, bridge) renames the moves made before.
+  seat taken over in mid-deal (durak, preferans, bridge) renames the moves made before. --
+  Each line keeps the name of its player then.
 - The mockup's design canvas on claude.ai has not been republished with the three boards.
+  -- Republished (version 56).
 
 ## 6. Published
 

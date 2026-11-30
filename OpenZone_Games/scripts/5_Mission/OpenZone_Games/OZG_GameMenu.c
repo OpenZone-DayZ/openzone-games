@@ -72,6 +72,10 @@ class OZG_GameMenu : UIScriptedMenu
     protected TextWidget m_Hint;
     protected TextWidget m_HostLine;
     protected TextWidget m_Result;
+    // The name a log line of a move carries, while LogWord words it.
+    protected string m_LogMover;
+    // Where the lines said under a deal's result end (layout units), 0: none.
+    protected float m_MoreBottom;
     protected TextWidget m_LogTitle;
     protected TextWidget m_StockLabel;
     protected TextWidget m_DiscardLabel;
@@ -2148,7 +2152,10 @@ class OZG_GameMenu : UIScriptedMenu
         // his plate says so, and grows to hold the line as a later game's does.
         if (no == m_V.Mine && MyHandOpen())
             roleText = Joined(roleText, Tr("STR_OZG_WIN_SHOWN_MARK"));
-        float plateW = GenPlateWidth(roleText, m_Look.MyPlateW);
+        // The own plate has the room between the strip of pockets and the
+        // moment's buttons: it grows further than the others' (a line of four
+        // words, "баттон · виграв 1200 · фішок 1200 · господар", ran past 330).
+        float plateW = GenPlateWidthUpTo(roleText, m_Look.MyPlateW, GEN_MY_PLATE_MOST);
         m_MyRole.SetText(roleText);
         FitMyPlate(plateW);
         if (turn)
@@ -2175,17 +2182,15 @@ class OZG_GameMenu : UIScriptedMenu
     // Does the player's own hand lie face up for the table now: laid open by
     // him (show-hand design), or by the rules (a dummy, a showdown, ochko's
     // bank)?
+    // The player laid his hand open by choice (the head's ShowHand): his plate
+    // says so. A hand the rules open (a showdown, a dummy) is open for every
+    // seat alike and says nothing (since 2026-11-30: at a showdown the mark ran
+    // the player's line past his plate).
     protected bool MyHandOpen()
     {
         if (!m_V || m_V.Mine < 0 || m_V.St == OZG_Const.ST_LOBBY)
             return false;
-        if (Generic())
-        {
-            OZG_GSeat gs = GenSeat(m_V.Mine);
-            return gs && gs.Faces.Count() > 0 && gs.Backs.Count() == 0;
-        }
-        OZG_DurakSeatPublic ds = GameSeat(m_V.Mine);
-        return ds && ds.Faces && ds.Faces.Count() > 0;
+        return m_V.ShowHand == OZG_Const.HAND_MAY_CLOSE;
     }
 
     protected void PaintTable()
@@ -2592,6 +2597,9 @@ class OZG_GameMenu : UIScriptedMenu
             GenPaintMoment();
             return;
         }
+        // Where the layout has it: a later game may have moved it under the
+        // lines said under its result.
+        PutAt(m_Status, m_Look.StatusX, m_Look.StatusY, m_Look.StatusW, m_Look.StatusH);
         bool pass = CanPlay("pass");
         bool take = CanPlay("take");
         bool moveOn = m_Picked != "" && CanPlay("t:" + m_Picked);
@@ -2769,6 +2777,21 @@ class OZG_GameMenu : UIScriptedMenu
     // One line of the log, worded.
     protected string LogWord(string line)
     {
+        // A move "<seat> <move>|<name>": who made it, as he was called then
+        // (OZG_Session.LogNamed); a line of before has no name, and the
+        // seat's player now words it.
+        m_LogMover = "";
+        if (line != "")
+        {
+            string lead = line.Substring(0, 1);
+            string figures = "0123456789";
+            int bar = line.IndexOf(OZG_Words.SEP);
+            if (figures.IndexOf(lead) >= 0 && bar > 0)
+            {
+                m_LogMover = line.Substring(bar + 1, line.Length() - bar - 1);
+                line = line.Substring(0, bar);
+            }
+        }
         int space = line.IndexOf(" ");
         string head = line;
         string rest = "";
@@ -2826,6 +2849,8 @@ class OZG_GameMenu : UIScriptedMenu
 
         // A move: "<seat> <move>".
         string who = SeatName(head.ToInt());
+        if (m_LogMover != "")
+            who = m_LogMover;
         if (rest == "take")
             return Tr1("STR_OZG_LOG_TAKE", who);
         if (rest == "pass")
@@ -4075,6 +4100,11 @@ class OZG_GameMenu : UIScriptedMenu
     // A later game's plate grows to hold its line, at most this wide, and stays
     // between these edges of the table (layout units).
     protected static const float GEN_PLATE_MOST = 330;
+    // The player's own plate, at the foot of the table between the strip of
+    // pockets (to 290) and the moment's buttons (from 900): round its middle.
+    protected static const float GEN_MY_PLATE_MOST = 480;
+    // Lines said under a deal's result (OZG_GPublic.ResultMore), at most.
+    protected static const int RESULT_MORE_MOST = 4;
     protected static const float GEN_PLATE_MIN_X = 14;
     protected static const float GEN_PLATE_MAX_X = 1166;
     protected static const float GEN_BTN_H = 38;
@@ -4131,6 +4161,10 @@ class OZG_GameMenu : UIScriptedMenu
             return CardWord(rest);
         if (kind == "s")
             return SeatName(rest.ToInt());
+        // a player as he was called when the log took the line
+        // (OZG_Session.LogNamed)
+        if (kind == "p")
+            return rest;
         if (kind == "k")
             return Tr(rest);
         if (kind == "b")
@@ -4525,6 +4559,7 @@ class OZG_GameMenu : UIScriptedMenu
     {
         m_StockLabel.Show(false);
         m_DiscardLabel.Show(false);
+        m_MoreBottom = 0;
         // Before the dealer's deal his frame lies on the table and the deck at
         // the stock's place (PaintDealer); nothing of the deal that ended.
         if (Dealing())
@@ -4568,7 +4603,25 @@ class OZG_GameMenu : UIScriptedMenu
         {
             m_Result.SetText(Caps(Words(m_GPub.Result)));
             float rw = m_Look.ResultW;
-            PutAt(m_Result, m_Look.BoutX - rw * 0.5, m_Look.BoutY + m_Look.BoutH + 6, rw, 44);
+            float rx = m_Look.BoutX - rw * 0.5;
+            float ry = m_Look.BoutY + m_Look.BoutH + 6;
+            PutAt(m_Result, rx, ry, rw, 44);
+            // The side pots and a bet given back, a line each under it; the
+            // status goes under them (GenPaintMoment).
+            if (m_GPub.ResultMore)
+            {
+                int said = 0;
+                for (int more = 0; more < m_GPub.ResultMore.Count() && more < RESULT_MORE_MOST; more++)
+                {
+                    string moreLine = Words(m_GPub.ResultMore[more]);
+                    float moreY = ry + 44 + more * 24;
+                    GenLine(texts, moreLine, rx, moreY, rw, 24);
+                    texts++;
+                    said++;
+                }
+                if (said > 0)
+                    m_MoreBottom = ry + 44 + said * 24;
+            }
         }
     }
 
@@ -4591,6 +4644,11 @@ class OZG_GameMenu : UIScriptedMenu
     // narrower than the look's plate.
     protected float GenPlateWidth(string text, float least)
     {
+        return GenPlateWidthUpTo(text, least, GEN_PLATE_MOST);
+    }
+
+    protected float GenPlateWidthUpTo(string text, float least, float most)
+    {
         // Measured on the stand: a Ukrainian line ran past a plate sized at
         // 6.4 a letter, its letters being wider than the English ones.
         float per = 7.2;
@@ -4600,8 +4658,8 @@ class OZG_GameMenu : UIScriptedMenu
         float need = letters * per + 18;
         if (need < least)
             return least;
-        if (need > GEN_PLATE_MOST)
-            return GEN_PLATE_MOST;
+        if (need > most)
+            return most;
         return need;
     }
 
@@ -4864,6 +4922,18 @@ class OZG_GameMenu : UIScriptedMenu
         if (Dealing())
             status = "";
         m_Status.SetText(Caps(status));
+        // Lines said under a deal's result (the side pots, GenPaintTable): the
+        // status goes under them and "У вас: ..." gives way, the result naming
+        // the hands (they lay over each other: seen on the stand 2026-11-30).
+        if (m_MoreBottom > 0)
+        {
+            m_Hint.SetText("");
+            PutAt(m_Status, m_Look.StatusX, m_MoreBottom, m_Look.StatusW, m_Look.StatusH);
+        }
+        else
+        {
+            PutAt(m_Status, m_Look.StatusX, m_Look.StatusY, m_Look.StatusW, m_Look.StatusH);
+        }
 
         if (!m_GOwn || !Playing())
             return;
@@ -5176,7 +5246,10 @@ class OZG_GameMenu : UIScriptedMenu
         sample.MoveWords(rest, parts);
         if (parts.Count() == 0)
             return "";
-        string words = parts[0] + OZG_Words.SEP + OZG_Words.SeatArg(head.ToInt());
+        string moverArg = OZG_Words.SeatArg(head.ToInt());
+        if (m_LogMover != "")
+            moverArg = "p:" + m_LogMover;
+        string words = parts[0] + OZG_Words.SEP + moverArg;
         for (int i = 1; i < parts.Count(); i++)
             words = words + OZG_Words.SEP + parts[i];
         return Words(words);

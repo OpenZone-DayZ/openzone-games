@@ -423,9 +423,73 @@ class OZG_Session
 
     protected void AddLog(string line)
     {
-        m_R.Log.Insert(line);
+        m_R.Log.Insert(LogNamed(line));
         while (m_R.Log.Count() > OZG_Const.LOG_LINES)
             m_R.Log.RemoveOrdered(0);
+    }
+
+    // A line of the log keeps who made a move as he was called then (since
+    // 2026-11-30; the stakes record's §5: a seat taken over in mid-deal had
+    // renamed the moves made before). A move "<seat> <move>" gets
+    // "|<name>"; the game's words ("say ...") get every seat in them
+    // ("s:<n>") as its player's name ("p:<name>"). A seat with nobody on it
+    // stays a seat. The window words a line of before by the seat as ever.
+    protected string LogNamed(string line)
+    {
+        if (line == "")
+            return line;
+        string first = line.Substring(0, 1);
+        string digits = "0123456789";
+        if (digits.IndexOf(first) >= 0)
+        {
+            int space = line.IndexOf(" ");
+            if (space <= 0)
+                return line;
+            int no = line.Substring(0, space).ToInt();
+            string mover = LogName(no);
+            if (mover == "")
+                return line;
+            return line + OZG_Words.SEP + mover;
+        }
+        if (line.IndexOf("say ") != 0)
+            return line;
+        string words = line.Substring(4, line.Length() - 4);
+        array<string> parts = new array<string>();
+        OZG_Words.Parts(words, parts);
+        if (parts.Count() < 2)
+            return line;
+        string named = parts[0];
+        for (int i = 1; i < parts.Count(); i++)
+        {
+            string part = parts[i];
+            if (part.IndexOf("s:") == 0)
+            {
+                int seatNo = part.Substring(2, part.Length() - 2).ToInt();
+                string name = LogName(seatNo);
+                if (name != "")
+                    part = "p:" + name;
+            }
+            named = named + OZG_Words.SEP + part;
+        }
+        return "say " + named;
+    }
+
+    // The name of the player on seat `no` now, "" for nobody; never the
+    // marks of a line of words ("|").
+    protected string LogName(int no)
+    {
+        for (int i = 0; i < m_R.Seats.Count(); i++)
+        {
+            OZG_SeatRec s = m_R.Seats[i];
+            if (!s || s.No != no)
+                continue;
+            if (s.Uid == "" || s.Name == "")
+                return "";
+            string name = s.Name;
+            name.Replace(OZG_Words.SEP, "/");
+            return name;
+        }
+        return "";
     }
 
     int SeatOf(string uid)

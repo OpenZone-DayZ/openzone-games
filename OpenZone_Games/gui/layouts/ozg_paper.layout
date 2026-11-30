@@ -1,0 +1,30 @@
+// Written by hand, not by tools/make_layouts.py: the paper of a game played for
+// stakes as its reader sees it (OZG_PaperMenu) -- a sheet under the windows' own
+// dimmed root (ozg_game.layout). The script sizes and places it and lays the
+// text on it a line at a time (ozg_paper_line.layout); the button that puts the
+// paper away is the window's own (ozg_gbtn_classic.layout).
+FrameWidgetClass OZG_PaperRoot {
+ ignorepointer 0
+ clipchildren 0
+ position 0 0
+ size 1 1
+ hexactpos 0
+ vexactpos 0
+ hexactsize 0
+ vexactsize 0
+ priority 3
+ {
+  PanelWidgetClass OZG_PaperSheet {
+   ignorepointer 1
+   position 0 0
+   size 640 400
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   color 0.929 0.906 0.843 1
+   style rover_sim_colorable
+   priority 3
+  }
+ }
+}

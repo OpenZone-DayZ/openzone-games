@@ -1,0 +1,20 @@
+// Written by hand: one typed line of the paper (OZG_PaperMenu). A plain
+// TextWidget, not a MultilineTextWidget: only the plain one draws a bitmap face
+// at the size it is given (and grows with the screen); the window wraps the
+// text itself, the face setting every letter as wide.
+TextWidgetClass OZG_PaperLine {
+ ignorepointer 1
+ position 0 0
+ size 560 30
+ hexactpos 1
+ vexactpos 1
+ hexactsize 1
+ vexactsize 1
+ color 0.133 0.122 0.110 1
+ text ""
+ font "OpenZone_Games/gui/fonts/ozg_type30"
+ "exact text" 1
+ "exact text size" 30
+ "text valign" center
+ priority 4
+}

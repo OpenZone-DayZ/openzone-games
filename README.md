@@ -107,9 +107,11 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   ([docs/2026-11-30-show-hand-design.md](docs/2026-11-30-show-hand-design.md)).
 - **Stakes** (ochko and hold'em; of the dice games, dice poker and high roll): no money is
   touched. The host writes how many chips a
-  player brings in, lets in those who ask to sit and gives rebuys; when the game is folded
-  or the deck gathered, a paper (the game's own note) says who brought in what and who had
-  what at the end. Settling up is the players' own business.
+  player brings in, lets in those who ask to sit and gives rebuys; every pot is told at the
+  end, side pots too (dice poker and high roll have them as hold'em does); when the game is
+  folded or the deck gathered, a paper of the mod's own says who brought in what and who
+  had what at the end -- held up to the face, it is read in a window of its own. Settling
+  up is the players' own business.
 - **Boards** (2026-11-26): a "3 in 1" board is a container of its pieces as a deck is of its
   cards -- the chess set and the discs, each in a slot of its own -- in two looks: the
   classic set, and the stalkers' one, stalkers against mutants, with the trilogy's faces on
@@ -298,9 +300,10 @@ OpenZone), колоду тримають у долоні, одну карту �
 сочинською конвенцією (троє гравців) і бридж (четверо, уразливість «Чикаго», кожна роздача
 рахується як у дуплікаті). Господар обирає гру між роздачами. Очко й холдем грають на
 фішки: гроші мод не чіпає; господар вписує, на скільки гравець заходить, пускає тих, хто
-проситься за стіл, і дає докупити; коли гру згорнули або колоду зібрали, з'являється
-папірець — хто скільки заніс і в кого скільки було наприкінці, а розраховуються гравці
-самі. Правила цих ігор зіграні скриптом на стенді, тисячі роздач кожна, і всі чотири
+проситься за стіл, і дає докупити; наприкінці роздачі названо кожен банк, побічні теж
+(у покері на кістках і в «Хто більше» вони є, як у холдемі); коли гру згорнули або колоду
+зібрали, з'являється папірець — хто скільки заніс і в кого скільки було наприкінці; його
+підносять до обличчя й читають у власному вікні, а розраховуються гравці самі. Правила цих ігор зіграні скриптом на стенді, тисячі роздач кожна, і всі чотири
 зіграні у вікні, англійською та українською. З VPP Admin Tools налаштування ігор — це модуль «Ігри» в
 адмінському вікні серії (`OpenZone_Games_VPP`): які ігри є, стіл і місця, час, шулерство,
 пози; збережене одразу доходить до гравців у грі.

@@ -273,6 +273,30 @@ class OZG_Bench
             game.DealFirst(first.Substring(0, colon).ToInt(), chosen);
         }
 
+        // stacks=<seat>:<chips>,..: the chips each seat brings, as a session
+        // hands them over (a game for stakes; side pots want them uneven).
+        string stackText = OZG_VerbOps.Arg(args, "stacks", "");
+        if (stackText != "")
+        {
+            array<string> stackPairs = new array<string>();
+            stackText.Split(",", stackPairs);
+            array<int> stackSeats = new array<int>();
+            array<int> stackChips = new array<int>();
+            for (int sp = 0; sp < stackPairs.Count(); sp++)
+            {
+                string stackPair = stackPairs[sp];
+                int cut = stackPair.IndexOf(":");
+                if (cut <= 0)
+                    continue;
+                string seatText = stackPair.Substring(0, cut);
+                int chipLength = stackPair.Length() - cut - 1;
+                string chipText = stackPair.Substring(cut + 1, chipLength);
+                stackSeats.Insert(seatText.ToInt());
+                stackChips.Insert(chipText.ToInt());
+            }
+            game.TakeStacks(stackSeats, stackChips);
+        }
+
         // pos=<position>: a board game from there (chess: a FEN; draughts,
         // giveaway and corners: the 64 squares' letters and w or b).
         string pos = OZG_VerbOps.Arg(args, "pos", "");

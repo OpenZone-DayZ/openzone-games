@@ -83,12 +83,15 @@ that every card of the deal is somewhere exactly once, and the table view's help
   rebuy. The session hands the stacks to the game and reads them back after every move, so
   a restart in mid-deal loses nothing (the game's state holds them too).
 - **The paper**: when the host folds the game, or the deck is gathered, and somebody brought
-  chips in, the mod makes a paper: the game's own `Paper` item, its note's text set by the
-  server (saved with it, read in the game's own note window). It goes into the hands or the
-  inventory of whoever folded or gathered, else onto the ground at the place. Its text:
-  the game, the date of the world, then a line a player: his name, brought in, at the end,
-  and the difference. The mod writes nothing about money: what a chip is worth is the
-  players' agreement.
+  chips in, the mod makes a paper, its note's text set by the server and saved with it.
+  Since 2026-11-30 it is the mod's own `OZG_GamePaper` (the game's `Paper` cannot be read,
+  and no other paper of a server is to become readable): "Read" holds it up to the face
+  and shows its text in a window of the mod's own until the window is shut. It goes into a
+  pocket of whoever folded or gathered (never the hands, which take the deck), else onto
+  the spot where the deck lay (`2026-11-30-left-open-record.md` §1). Its text: the game,
+  the date of the world, then a line a player: his name, brought in, at the end, and the
+  difference. The mod writes nothing about money: what a chip is worth is the players'
+  agreement.
 
 ## 4. The table view
 

@@ -222,6 +222,9 @@ class OZG_HighRoll extends OZG_DiceGame
     protected ref array<int> m_InIt;
     protected ref array<int> m_Total;
     protected ref array<string> m_Shown;
+    // How many throws again for a tie each seat went on to: who stayed longer
+    // in the throwing stands higher for a side pot (HrSettle).
+    protected ref array<int> m_Stay;
     // the seat (by index) that took the pot, -1 before
     protected int m_Won = -1;
 
@@ -232,6 +235,7 @@ class OZG_HighRoll extends OZG_DiceGame
         m_InIt = new array<int>();
         m_Total = new array<int>();
         m_Shown = new array<string>();
+        m_Stay = new array<int>();
     }
 
     override string GameId()
@@ -305,6 +309,7 @@ class OZG_HighRoll extends OZG_DiceGame
         m_InIt.Clear();
         m_Total.Clear();
         m_Shown.Clear();
+        m_Stay.Clear();
         m_Pot = 0;
         m_Won = -1;
         for (int i = 0; i < m_Seats.Count(); i++)
@@ -322,6 +327,7 @@ class OZG_HighRoll extends OZG_DiceGame
             m_InIt.Insert(i);
             m_Total.Insert(-1);
             m_Shown.Insert("");
+            m_Stay.Insert(0);
         }
         return true;
     }
@@ -421,19 +427,39 @@ class OZG_HighRoll extends OZG_DiceGame
         Say(OZG_Words.W1("STR_OZG_HIGHROLL_SAID_TIE", best.ToString()));
         for (i = 0; i < m_InIt.Count(); i++)
         {
-            m_Total[m_InIt[i]] = -1;
-            m_Shown[m_InIt[i]] = "";
+            int again = m_InIt[i];
+            m_Total[again] = -1;
+            m_Shown[again] = "";
+            m_Stay[again] = m_Stay[again] + 1;
         }
         m_Turn = m_InIt[0];
     }
 
+    // The pot to the highest throw, and the side pots of a seat that put in
+    // less than the stake (DgSharePot): the others stand by how long they
+    // stayed in the throwing, then by their last throw.
     protected void HrSettle(int winner)
     {
         if (winner < 0 || winner >= m_Chips.Count())
             return;
         m_Won = winner;
-        m_Chips[winner] = m_Chips[winner] + m_Pot;
-        string pot = m_Pot.ToString();
+        array<int> rank = new array<int>();
+        array<int> canWin = new array<int>();
+        int i;
+        for (i = 0; i < m_Seats.Count(); i++)
+        {
+            int standing = m_Stay[i] * 100 + m_Total[i];
+            if (i == winner)
+                standing = 1000000;
+            rank.Insert(standing);
+            int can = 1;
+            if (m_Gone.Find(i) >= 0)
+                can = 0;
+            canWin.Insert(can);
+        }
+        int took;
+        string endWords = DgSharePot(m_Put, rank, canWin, m_Chips, "STR_OZG_HIGHROLL_END", took);
+        string pot = took.ToString();
         // the words made first (dice poker's view says why)
         int winnerSeat = m_Seats[winner];
         int winnerTotal = m_Total[winner];
@@ -443,10 +469,11 @@ class OZG_HighRoll extends OZG_DiceGame
             Say(OZG_Words.W3("STR_OZG_HIGHROLL_SAID_WON", winnerArg, totalText, pot));
         else
             Say(OZG_Words.W2("STR_OZG_HIGHROLL_SAID_TAKES", winnerArg, pot));
+        DgSayEndMore();
         m_Pot = 0;
-        for (int i = 0; i < m_Put.Count(); i++)
+        for (i = 0; i < m_Put.Count(); i++)
             m_Put[i] = 0;
-        DgFinish(OZG_Words.W2("STR_OZG_HIGHROLL_END", winnerArg, pot));
+        DgFinish(endWords);
     }
 
     override void Moves(int seat, array<string> into)

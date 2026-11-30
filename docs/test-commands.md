@@ -273,9 +273,10 @@ seated players and bridge four; ochko and hold'em two to eight.
 - A seated player who is not the host has "Ask for chips"; the host sees "<name> asks for
   chips" and gives or refuses as above.
 - A deal takes only the seats that have chips.
-- Folding the game or gathering the deck leaves a paper (the game's own note) with whoever
-  did it, else on the ground: the game, the world's date, and a line a player -- brought
-  in, at the end, the difference. Read it with the game's own "Read".
+- Folding the game or gathering the deck leaves a paper (the mod's own, since 2026-11-30)
+  in a pocket of whoever did it, else on the spot where the deck lay: the game, the world's
+  date, and a line a player -- brought in, at the end, the difference. Its "Read" holds it
+  up to the face and shows it in a window of its own.
 
 **Bots**: `!ozg bots 3` at a game for stakes seats three bots with 1000 chips each; they play
 the later games by each game's own simplest sensible move.
@@ -383,6 +384,34 @@ through every rule:
     oz_games {"op":"fuzz","game":"durak","games":"100","seed":"7","twins":"30","sleights":"40"}
     oz_games {"op":"gfuzz","game":"poker","deals":"300","players":"8","twins":"30","sleights":"150","picks":"1","opt":"blinds=5-10"}
     oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","twins":"30","sleights":"150"}
+
+## The paper, side pots, the last trick (2026-11-30)
+
+`2026-11-30-left-open-record.md`. **The paper**: fold a game for stakes (or gather its
+deck) and the paper of the game comes into a pocket (else onto the spot where the deck
+lay); with it in the hands, "Прочитати"/"Read" (the left mouse button, the right trigger on
+a pad) holds it up to the face and opens the sheet; "Закрити"/"Close" or Esc lowers it.
+
+**Side pots**, by script on the bench (a game with no world) and by the window:
+
+    oz_games {"op":"begin","game":"poker","seats":"0,1,2","stacks":"0:100,1:500,2:500","opt":"blinds=5-10","deck":"As Ad Ks Kd Qs Qd 2c 7h 9d 4c 3h"}
+    oz_games {"op":"play","moves":"0 allin; 1 call; 2 call; 1 bet:200; 2 call; 1 check; 2 check; 1 check; 2 check"}
+    oz_games {"op":"view","seat":"0"}     Result: 300 of the main pot to seat 0; ResultMore: 400 of the side pot to seat 1
+    oz_games {"op":"begin","game":"highroll","seats":"0,1,2","stacks":"0:30,1:100,2:100","opt":"stake=100;count=2","seed":"1"}
+    oz_games {"op":"play","moves":"0 throw; 1 throw; 2 throw"}
+
+In the world: bots that wait (`bots ... on=0`) move by `ask who=bot<n> ask=act move=...`;
+`whole` shows every hand and the stock, so the short stack can be the one with the best
+hand. The window says the first line big and the others under it.
+
+**The last trick**: at bridge or preferans the four (three) cards of a finished trick stay
+on the table under "Взятку забирає <name>" until the next card is led.
+
+**A saved setting reaches the players online**: the settings saved with a pose more, as the
+admin's window saves them; the open window's pose switch steps to it, no reconnect:
+
+    oz_games {"op":"posecfg","add":"ozgtest","label":"Test pose","kind":"1","gesture":"13"}
+    oz_games {"op":"posecfg","drop":"ozgtest"}
 
 ## Boards and dice (2026-11-26)
 

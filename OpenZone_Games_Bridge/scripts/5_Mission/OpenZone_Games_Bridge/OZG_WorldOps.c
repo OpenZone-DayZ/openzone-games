@@ -1425,6 +1425,59 @@ class OZG_WorldOps
     }
 
     // sleightcfg [per=] [slip=] [swap=] [throw=] [deckin=] [deckout=] [pick=]
+    // posecfg add=<id> [label=<key or words>] [kind=0|1] [stance=erect|crouch]
+    //         [gesture=<n>] | drop=<id>: the settings saved with a pose more or
+    // less, as the admin's window saves them (OZG_SettingsApplier: written,
+    // loaded, and sent to everyone online) -- for the stakes record's §5: a
+    // pose added had not been looked for in a player's pose switch. Answers
+    // the poses as they stand.
+    static bool OpPoseCfg(map<string, string> args, out string detail)
+    {
+        string json;
+        string err;
+        JsonFileLoader<OZG_Settings>.MakeData(OZG_Cfg.Get(), json, err, false);
+        OZG_Settings edited = new OZG_Settings();
+        if (!JsonFileLoader<OZG_Settings>.LoadData(json, edited, err))
+        {
+            detail = "posecfg: the settings did not copy: " + err;
+            return false;
+        }
+        string add = OZG_VerbOps.Arg(args, "add", "");
+        string drop = OZG_VerbOps.Arg(args, "drop", "");
+        if (add != "")
+        {
+            string label = OZG_VerbOps.Arg(args, "label", add);
+            int kind = OZG_VerbOps.Arg(args, "kind", "0").ToInt();
+            string stance = OZG_VerbOps.Arg(args, "stance", "erect");
+            int gesture = OZG_VerbOps.Arg(args, "gesture", "0").ToInt();
+            edited.PoseList.Insert(OZG_Pose.Make(add, label, kind, stance, gesture));
+        }
+        if (drop != "")
+        {
+            for (int i = edited.PoseList.Count() - 1; i >= 0; i--)
+            {
+                if (edited.PoseList[i] && edited.PoseList[i].PoseId == drop)
+                    edited.PoseList.RemoveOrdered(i);
+            }
+        }
+        JsonFileLoader<OZG_Settings>.MakeData(edited, json, err, false);
+        OZG_SettingsApplier applier = new OZG_SettingsApplier();
+        bool saved = applier.Apply(json);
+        string ids = "";
+        array<ref OZG_Pose> poses = OZG_Cfg.Get().PoseList;
+        for (int p = 0; p < poses.Count(); p++)
+        {
+            if (p > 0)
+                ids = ids + ",";
+            ids = ids + poses[p].PoseId;
+        }
+        string savedText = "0";
+        if (saved)
+            savedText = "1";
+        detail = "posecfg saved=" + savedText + " poses=" + ids;
+        return saved;
+    }
+
     // [spot=] [picks=] [all=] [board=]: the sleights' settings (card sharp's
     // design §7) set on the running server, through the settings' own bounds,
     // for a check; all= sets the seven chances at once, board= the minutes

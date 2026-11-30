@@ -12,7 +12,7 @@ class CfgPatches
 {
     class OpenZone_Games
     {
-        units[] = {"OZG_Deck_Classic", "OZG_Deck_Stalker", "OZG_Deck_Classic_Sharp", "OZG_Deck_Stalker_Sharp", "OZG_MarkTool", "OZG_Board_Classic", "OZG_Die", "OZG_DiceCan_Classic"};
+        units[] = {"OZG_Deck_Classic", "OZG_Deck_Stalker", "OZG_Deck_Classic_Sharp", "OZG_Deck_Stalker_Sharp", "OZG_MarkTool", "OZG_Board_Classic", "OZG_Die", "OZG_DiceCan_Classic", "OZG_GamePaper"};
         weapons[] = {};
         requiredVersion = 0.1;
         // Hard dependencies: a blocking window before the game loads rather
@@ -28,7 +28,10 @@ class CfgPatches
             // and without it the base classes are not there when the config
             // is read (OpenZone Radio's config says the same). It is the
             // game's own pbo, on every server.
-            "DZ_Sounds_Effects"
+            "DZ_Sounds_Effects",
+            // The game's Paper, which the game's paper of a game for stakes
+            // inherits (OZG_GamePaper).
+            "DZ_Gear_Consumables"
         };
     };
 };
@@ -228,6 +231,19 @@ class CfgSlots
 class CfgVehicles
 {
     class Inventory_Base;
+    class Paper;
+
+    // ------------------------------------------------------------ the game's paper
+    //
+    // The paper of a game played for stakes: who brought how many chips in and
+    // who had what at the end. The game's Paper with the mod's one read action
+    // (OZG_GamePaper): the game's own papers stay as unreadable as they are.
+    class OZG_GamePaper: Paper
+    {
+        scope = 2;
+        displayName = "$STR_OZG_PAPER_NAME";
+        descriptionShort = "$STR_OZG_PAPER_DESC";
+    };
 
     // ------------------------------------------------------------ decks
     //

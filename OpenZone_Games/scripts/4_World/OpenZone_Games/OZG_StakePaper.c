@@ -1,8 +1,9 @@
 // The paper of a game played for stakes (stakes-and-games design §3): when the
 // game is folded or the deck gathered and somebody brought chips in, how much
-// each player brought in all told and how much he had at the end. The game's
-// own Paper item, its note's text set by the server: it is saved with the
-// item, and reading it sends the text to the reader (ActionReadPaperCB).
+// each player brought in all told and how much he had at the end. The mod's
+// own paper (OZG_GamePaper, a Paper), its note's text set by the server: it is
+// saved with the item, and reading it sends the text to the reader
+// (OZG_ActionReadPaper).
 //
 // THE NOTE KEEPS 512 BYTES (MiscGameplayFunctions.SanitizeString cuts by bytes,
 // so a cut can land inside a Ukrainian letter): the text is kept under 500.
@@ -74,8 +75,26 @@ class OZG_StakePaper
         return text;
     }
 
-    // Into the hands or the inventory of whoever folded or gathered, else
-    // onto the ground at the place. Nothing when nobody brought chips in.
+    // A thing on the ground back onto the spot `at` when the engine set it
+    // down aside (more than 5 cm off): there at the height it was given, then
+    // onto the surface under it.
+    protected static void PinTo(EntityAI thing, vector at)
+    {
+        vector landed = thing.GetPosition();
+        float dx = landed[0] - at[0];
+        float dz = landed[2] - at[2];
+        float off = dx * dx + dz * dz;
+        if (off <= 0.0025)
+            return;
+        vector spot = Vector(at[0], landed[1], at[2]);
+        thing.SetPosition(spot);
+        thing.PlaceOnSurface();
+        vector now = thing.GetPosition();
+        OZG_Log.Dbg("paper set aside by the engine to " + landed.ToString() + ", put back to " + now.ToString());
+    }
+
+    // Into the inventory of whoever folded or gathered, else onto the ground
+    // where the deck lay. Nothing when nobody brought chips in.
     static void Make(OZG_SessionRec r, PlayerBase by, vector at)
     {
         if (!r || !r.StakeUids)
@@ -94,11 +113,32 @@ class OZG_StakePaper
         if (text.Length() > MOST_BYTES)
             text = Text(r, 8, false);
 
+        // The mod's own paper, the one paper that can be read (OZG_GamePaper).
         EntityAI made = null;
         if (by)
-            made = by.GetInventory().CreateInInventory("Paper");
+        {
+            // Into a pocket, never the hands: the deck goes into free hands
+            // next (OZG_Sessions.ReturnDeck). A player's CreateInInventory
+            // takes the hands when no pocket has room (humaninventory.c), and
+            // the deck was left on the ground (the stand, 2026-11-30).
+            InventoryLocation pocket = new InventoryLocation();
+            if (by.GetInventory().FindFirstFreeLocationForNewEntity("OZG_GamePaper", FindInventoryLocationType.CARGO | FindInventoryLocationType.ATTACHMENT, pocket))
+                made = GameInventory.LocationCreateEntity(pocket, "OZG_GamePaper", ECE_IN_INVENTORY, RF_DEFAULT);
+        }
         if (!made)
-            made = EntityAI.Cast(GetGame().CreateObjectEx("Paper", at, ECE_PLACE_ON_SURFACE));
+        {
+            // Else on the spot where the deck lay (the owner, 2026-11-30: it
+            // came down two or three metres aside). The engine sets a thing
+            // made there aside when somebody stands close -- a paper made on a
+            // place with nobody by lay exactly on it; one made with the
+            // folder a metre off lay two metres further. So it goes back to
+            // the spot, at the height it was given, and onto the surface
+            // under it (as the game drops a construction's materials,
+            // constructionbase.c).
+            made = EntityAI.Cast(GetGame().CreateObjectEx("OZG_GamePaper", at, ECE_PLACE_ON_SURFACE));
+            if (made)
+                PinTo(made, at);
+        }
         ItemBase paper = ItemBase.Cast(made);
         if (!paper)
         {

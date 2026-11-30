@@ -186,6 +186,8 @@ class OZG_Const
     // The card sharp's kit's window (boards and dice design §10): what this player
     // carries and knows; a card marked, a die loaded from it.
     static const string OP_KIT_VIEW = "kitview";
+    // The server to the reader of the game's paper: its text (OZG_GamePaper).
+    static const string OP_PAPER = "paper";
     static const string OP_KIT_MARK = "kitmark";
     static const string OP_KIT_LOAD = "kitload";
     // A thing picked in the kit's window: another's mark or load on it opens to him.
@@ -263,6 +265,8 @@ class OZG_Const
     // screen.
     static const int MENU_GAME = 137;
     static const int MENU_KIT = 138;
+    // The paper of a game for stakes, read (OZG_PaperMenu).
+    static const int MENU_PAPER = 139;
 
     // The key that steps through the modes while aiming (data/inputs.xml).
     static const string INPUT_MODE = "UAOZGMode";

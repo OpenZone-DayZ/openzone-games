@@ -429,6 +429,32 @@ class OZG_CardGame : OZG_Game
         return into;
     }
 
+    static array<int> IntsRead(array<int> loaded)
+    {
+        array<int> into = new array<int>();
+        if (loaded)
+            into.Copy(loaded);
+        return into;
+    }
+
+    // ---- the trick finished last (bridge, preferans; since 2026-11-30) --------
+    // It stays on the table to be seen until the next card is led: a finished
+    // trick had left the table at once, with no pause to see it.
+
+    static void LastTrickClear(array<string> cards, array<int> by)
+    {
+        cards.Clear();
+        by.Clear();
+    }
+
+    // The words over it: who took it (by seat number), or none.
+    static string LastTrickLabel(int winnerSeat)
+    {
+        if (winnerSeat < 0)
+            return OZG_Words.W0("STR_OZG_G_LAST_TRICK_NONE");
+        return OZG_Words.W1("STR_OZG_G_LAST_TRICK", OZG_Words.SeatArg(winnerSeat));
+    }
+
     // A list of shown hands as a reloaded state carries it: kept when it is
     // there and holds seat indices only, a new empty one otherwise (a game
     // saved before 2026-11-30 has none).

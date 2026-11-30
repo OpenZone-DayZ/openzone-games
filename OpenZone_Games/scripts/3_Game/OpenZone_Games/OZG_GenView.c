@@ -109,6 +109,9 @@ class OZG_GPublic
     int Ended;
     // Words: how the deal ended.
     string Result;
+    // Words said under it, smaller, a line each: the side pots, a bet given
+    // back, a pot's other takers (2026-11-30).
+    ref array<string> ResultMore;
     // The score sheet: a line of words each.
     ref array<string> Score;
     // Dice: how many throws the game has seen and the seat that threw last (-1: none). A
@@ -122,6 +125,7 @@ class OZG_GPublic
         SeatList = new array<ref OZG_GSeat>();
         Zones = new array<ref OZG_GZone>();
         Awaited = new array<int>();
+        ResultMore = new array<string>();
         Score = new array<string>();
     }
 }

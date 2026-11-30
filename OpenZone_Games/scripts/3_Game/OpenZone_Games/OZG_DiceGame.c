@@ -28,8 +28,10 @@ class OZG_DiceGame extends OZG_Game
     protected ref array<int> m_StartChips;
     protected ref map<string, int> m_Have;
     protected bool m_Over;
-    // Words: how it ended.
+    // Words: how it ended; and the lines said under them (the side pots,
+    // DgSharePot).
     protected string m_End;
+    protected ref array<string> m_EndMore;
     protected ref array<string> m_Hist;
     // The seats out of the game (left), by index; whose turn it is, and who
     // began.
@@ -65,6 +67,7 @@ class OZG_DiceGame extends OZG_Game
         m_StartSeats = new array<int>();
         m_StartChips = new array<int>();
         m_Hist = new array<string>();
+        m_EndMore = new array<string>();
         m_Gone = new array<int>();
         m_ThrewSeat = new array<int>();
         m_ThrewDie = new array<int>();
@@ -201,6 +204,7 @@ class OZG_DiceGame extends OZG_Game
         m_Gone.Clear();
         m_Over = false;
         m_End = "";
+        m_EndMore.Clear();
         // The seat after the one that began the last game begins this one.
         m_First = 0;
         int was = HintInt(hint, "first", -1);
@@ -405,6 +409,251 @@ class OZG_DiceGame extends OZG_Game
         HearSound(OZG_SoundIds.OVER);
     }
 
+    // The pot shared at the game's end (the owner, 2026-11-30: side pots in
+    // the games with a pot too, and told). Level by level of what the seats
+    // put in (`put`, by index), as hold'em shares its pots: a level goes to
+    // the best `rank` of the seats that covered it and are still in the game
+    // (`canWin` 1), shared on a tie, an odd chip to the first by index; a
+    // level only its one payer covered is his chips back. Chips of seats gone
+    // beyond every level go with the main pot. `chips` gets the shares. The
+    // winner has the best rank, so the main pot is his. Returns the words of
+    // the end: `endKey` (taker, chips) when one pot was played for or one
+    // seat took them all, else the main pot's; `endTook` the chips those
+    // words name. The side pots and a bet given back go to m_EndMore
+    // (DgSayEndMore says them).
+    protected string DgSharePot(array<int> put, array<int> rank, array<int> canWin, array<int> chips, string endKey, out int endTook)
+    {
+        endTook = 0;
+        int n = put.Count();
+        int i;
+        array<int> left = new array<int>();
+        left.Copy(put);
+        array<int> potSize = new array<int>();
+        array<int> potBack = new array<int>();
+        array<int> takePot = new array<int>();
+        array<int> takeSeat = new array<int>();
+        array<int> takeChips = new array<int>();
+        int guard = 0;
+        while (guard < 32)
+        {
+            guard++;
+            int level = -1;
+            for (i = 0; i < n; i++)
+            {
+                if (canWin[i] == 1 && left[i] > 0)
+                {
+                    if (level < 0 || left[i] < level)
+                        level = left[i];
+                }
+            }
+            if (level < 0)
+                break;
+            int pot = 0;
+            int payers = 0;
+            array<int> eligible = new array<int>();
+            for (i = 0; i < n; i++)
+            {
+                int take = left[i];
+                if (take > level)
+                    take = level;
+                if (take <= 0)
+                    continue;
+                pot = pot + take;
+                payers++;
+                left[i] = left[i] - take;
+                if (canWin[i] == 1 && take == level)
+                    eligible.Insert(i);
+            }
+            int back = 0;
+            if (payers == 1 && eligible.Count() == 1)
+                back = 1;
+            int potNo = potSize.Count();
+            potSize.Insert(pot);
+            potBack.Insert(back);
+            DgShareOne(pot, eligible, rank, chips, potNo, takePot, takeSeat, takeChips);
+        }
+        int spill = 0;
+        for (i = 0; i < n; i++)
+        {
+            spill = spill + left[i];
+            left[i] = 0;
+        }
+        if (spill > 0)
+        {
+            array<int> all = new array<int>();
+            for (i = 0; i < n; i++)
+            {
+                if (canWin[i] == 1)
+                    all.Insert(i);
+            }
+            if (potSize.Count() == 0)
+            {
+                potSize.Insert(0);
+                potBack.Insert(0);
+            }
+            potSize[0] = potSize[0] + spill;
+            DgShareOne(spill, all, rank, chips, 0, takePot, takeSeat, takeChips);
+        }
+
+        int played = 0;
+        int p;
+        for (p = 0; p < potSize.Count(); p++)
+        {
+            if (potBack[p] == 0 && potSize[p] > 0)
+                played++;
+        }
+        // Who took the pots played for: one seat took them all, or more.
+        int k;
+        int onlyTaker = -1;
+        bool oneTaker = true;
+        int sum = 0;
+        for (k = 0; k < takePot.Count(); k++)
+        {
+            int ofPot = takePot[k];
+            if (potBack[ofPot] == 1)
+                continue;
+            if (onlyTaker < 0)
+                onlyTaker = takeSeat[k];
+            else if (takeSeat[k] != onlyTaker)
+                oneTaker = false;
+            sum = sum + takeChips[k];
+        }
+        string endWords = "";
+        if (onlyTaker >= 0 && oneTaker)
+        {
+            // The words as ever: one seat took what was played for.
+            int onlySeat = m_Seats[onlyTaker];
+            string onlyWho = OZG_Words.SeatArg(onlySeat);
+            string onlySum = sum.ToString();
+            endWords = OZG_Words.W2(endKey, onlyWho, onlySum);
+            endTook = sum;
+        }
+        else
+        {
+            int sides = played - 1;
+            int side = 0;
+            for (p = 0; p < potSize.Count(); p++)
+            {
+                if (potBack[p] == 1 || potSize[p] <= 0)
+                    continue;
+                int takers = 0;
+                for (k = 0; k < takePot.Count(); k++)
+                {
+                    if (takePot[k] == p)
+                        takers++;
+                }
+                string key = endKey;
+                string number = "";
+                if (played > 1)
+                    key = "STR_OZG_DICE_TOOK_MAIN";
+                if (p > 0)
+                {
+                    side++;
+                    key = "STR_OZG_DICE_TOOK_SIDE";
+                    if (takers > 1)
+                        key = "STR_OZG_DICE_SHARE_SIDE";
+                    if (sides > 1)
+                    {
+                        key = key + "_N";
+                        number = side.ToString();
+                    }
+                }
+                for (k = 0; k < takePot.Count(); k++)
+                {
+                    if (takePot[k] != p)
+                        continue;
+                    int seatNo = m_Seats[takeSeat[k]];
+                    string taker = OZG_Words.SeatArg(seatNo);
+                    string amount = takeChips[k].ToString();
+                    string line;
+                    if (number == "")
+                        line = OZG_Words.W2(key, taker, amount);
+                    else
+                        line = OZG_Words.W3(key, taker, amount, number);
+                    if (endWords == "")
+                    {
+                        endWords = line;
+                        endTook = takeChips[k];
+                    }
+                    else
+                    {
+                        m_EndMore.Insert(line);
+                    }
+                }
+            }
+        }
+        for (k = 0; k < takePot.Count(); k++)
+        {
+            int backNo = takePot[k];
+            if (potBack[backNo] != 1)
+                continue;
+            int backSeat = m_Seats[takeSeat[k]];
+            string backWho = OZG_Words.SeatArg(backSeat);
+            string backAmount = takeChips[k].ToString();
+            m_EndMore.Insert(OZG_Words.W2("STR_OZG_DICE_BACK", backWho, backAmount));
+        }
+        return endWords;
+    }
+
+    // The lines under the end's words said, after the game's own line.
+    protected void DgSayEndMore()
+    {
+        for (int k = 0; k < m_EndMore.Count(); k++)
+            Say(m_EndMore[k]);
+    }
+
+    // One level to the best rank of `eligible`, shared on a tie (an odd chip
+    // to the first by index); what each took kept under the level's number,
+    // a seat's takes of one level added up.
+    protected void DgShareOne(int pot, array<int> eligible, array<int> rank, array<int> chips, int potNo, array<int> takePot, array<int> takeSeat, array<int> takeChips)
+    {
+        if (pot <= 0 || eligible.Count() == 0)
+            return;
+        int i;
+        int first = eligible[0];
+        int top = rank[first];
+        for (i = 1; i < eligible.Count(); i++)
+        {
+            int one = eligible[i];
+            if (rank[one] > top)
+                top = rank[one];
+        }
+        array<int> winners = new array<int>();
+        for (i = 0; i < eligible.Count(); i++)
+        {
+            int at = eligible[i];
+            if (rank[at] == top)
+                winners.Insert(at);
+        }
+        int part = pot / winners.Count();
+        int odd = pot - part * winners.Count();
+        for (i = 0; i < winners.Count(); i++)
+        {
+            int give = part;
+            if (i < odd)
+                give = give + 1;
+            int who = winners[i];
+            chips[who] = chips[who] + give;
+            int found = -1;
+            for (int j = 0; j < takePot.Count(); j++)
+            {
+                if (takePot[j] == potNo && takeSeat[j] == who)
+                {
+                    found = j;
+                    break;
+                }
+            }
+            if (found >= 0)
+            {
+                takeChips[found] = takeChips[found] + give;
+                continue;
+            }
+            takePot.Insert(potNo);
+            takeSeat.Insert(who);
+            takeChips.Insert(give);
+        }
+    }
+
     // ---- kept and loaded -----------------------------------------------------------
 
     static string Dash(string s)
@@ -594,6 +843,8 @@ class OZG_DiceGame extends OZG_Game
     {
         v.Throws = m_ThrowNo;
         v.ThrowSeat = m_ThrowSeat;
+        if (v.Ended == 1)
+            v.ResultMore.Copy(m_EndMore);
         return DgPublicText(v);
     }
 

@@ -95,6 +95,27 @@ class OZG_PokerState
     }
 }
 
+// The pots of a showdown as they were shared (OZG_Poker.Showdown), for their
+// words: each pot's chips and whether it was a bet given back (1); and a line
+// a share, who (by index) took how much of which pot. Never saved.
+class OZG_PokerPots
+{
+    ref array<int> Size;
+    ref array<int> Back;
+    ref array<int> TakePot;
+    ref array<int> TakeSeat;
+    ref array<int> TakeChips;
+
+    void OZG_PokerPots()
+    {
+        Size = new array<int>();
+        Back = new array<int>();
+        TakePot = new array<int>();
+        TakeSeat = new array<int>();
+        TakeChips = new array<int>();
+    }
+}
+
 class OZG_Poker : OZG_CardGame
 {
     protected ref OZG_PokerState m_S;
@@ -683,7 +704,11 @@ class OZG_Poker : OZG_CardGame
             score.Insert(sc);
         }
 
-        // Pot after pot: the smallest stake still in, from every seat.
+        // Pot after pot: the smallest stake still in, from every seat. Each
+        // pot is kept with who took what of it, for its words (PotLines). A
+        // pot that only its one taker paid into is his bet nobody matched:
+        // it goes back to him and is no win.
+        OZG_PokerPots pots = new OZG_PokerPots();
         int guard = 0;
         while (guard < 32)
         {
@@ -700,6 +725,7 @@ class OZG_Poker : OZG_CardGame
             if (level < 0)
                 break;
             int pot = 0;
+            int payers = 0;
             array<int> eligible = new array<int>();
             for (i = 0; i < n; i++)
             {
@@ -709,14 +735,21 @@ class OZG_Poker : OZG_CardGame
                 if (take <= 0)
                     continue;
                 pot = pot + take;
+                payers++;
                 left[i] = left[i] - take;
                 if (m_S.SeatList[i].Folded == 0 && take == level)
                     eligible.Insert(i);
             }
-            Share(pot, eligible, score);
+            int back = 0;
+            if (payers == 1 && eligible.Count() == 1)
+                back = 1;
+            int potNo = pots.Size.Count();
+            pots.Size.Insert(pot);
+            pots.Back.Insert(back);
+            Share(pot, eligible, score, potNo, pots);
         }
         // Chips of folded seats beyond every stake still in (none by the
-        // rules): to the best hand.
+        // rules): to the best hand, with the main pot.
         int spill = 0;
         for (i = 0; i < n; i++)
         {
@@ -731,23 +764,22 @@ class OZG_Poker : OZG_CardGame
                 if (m_S.SeatList[i].Folded == 0)
                     all.Insert(i);
             }
-            Share(spill, all, score);
+            if (pots.Size.Count() == 0)
+            {
+                pots.Size.Insert(0);
+                pots.Back.Insert(0);
+            }
+            pots.Size[0] = pots.Size[0] + spill;
+            Share(spill, all, score, 0, pots);
         }
-        // A line a winner.
-        for (i = 0; i < n; i++)
-        {
-            OZG_PokerSeat w = m_S.SeatList[i];
-            if (w.Won <= 0)
-                continue;
-            string hand = OZG_Words.KeyArg(HandKey(score[i]));
-            m_S.Results.Insert(OZG_Words.W3("STR_OZG_POKER_TOOK", OZG_Words.SeatArg(w.SeatNo), OZG_Words.NumArg(w.Won), hand));
-        }
+        PotLines(pots, score);
         Finish();
     }
 
     // One pot to the best of `eligible`, an odd chip to the first winner
-    // after the button.
-    protected void Share(int pot, array<int> eligible, array<int> score)
+    // after the button; who took what kept in `pots` under the pot's number.
+    // A bet given back (pots.Back) is the seat's chips again, not a win.
+    protected void Share(int pot, array<int> eligible, array<int> score, int potNo, OZG_PokerPots pots)
     {
         if (pot <= 0 || eligible.Count() == 0)
             return;
@@ -768,6 +800,7 @@ class OZG_Poker : OZG_CardGame
         }
         if (winners.Count() == 0)
             return;
+        bool back = pots.Back[potNo] == 1;
         int part = pot / winners.Count();
         int odd = pot - part * winners.Count();
         for (i = 0; i < winners.Count(); i++)
@@ -775,9 +808,91 @@ class OZG_Poker : OZG_CardGame
             int give = part;
             if (i < odd)
                 give = give + 1;
-            OZG_PokerSeat s = m_S.SeatList[winners[i]];
+            int at = winners[i];
+            OZG_PokerSeat s = m_S.SeatList[at];
             s.Chips = s.Chips + give;
-            s.Won = s.Won + give;
+            if (!back)
+                s.Won = s.Won + give;
+            pots.TakePot.Insert(potNo);
+            pots.TakeSeat.Insert(at);
+            pots.TakeChips.Insert(give);
+        }
+    }
+
+    // The words of a showdown (the owner, 2026-11-30: the side pots are told
+    // too). One pot played for: a line a winner, as ever. Side pots: a line a
+    // pot and taker, the main pot first, the side pots numbered when there are
+    // more than one. Last, a bet nobody matched, given back.
+    protected void PotLines(OZG_PokerPots pots, array<int> score)
+    {
+        int played = 0;
+        int p;
+        for (p = 0; p < pots.Size.Count(); p++)
+        {
+            if (pots.Back[p] == 0 && pots.Size[p] > 0)
+                played++;
+        }
+        int k;
+        int i;
+        if (played <= 1)
+        {
+            for (i = 0; i < m_S.SeatList.Count(); i++)
+            {
+                OZG_PokerSeat w = m_S.SeatList[i];
+                if (w.Won <= 0)
+                    continue;
+                string hand = OZG_Words.KeyArg(HandKey(score[i]));
+                string who = OZG_Words.SeatArg(w.SeatNo);
+                string won = OZG_Words.NumArg(w.Won);
+                m_S.Results.Insert(OZG_Words.W3("STR_OZG_POKER_TOOK", who, won, hand));
+            }
+        }
+        else
+        {
+            int sides = played - 1;
+            int side = 0;
+            for (p = 0; p < pots.Size.Count(); p++)
+            {
+                if (pots.Back[p] == 1 || pots.Size[p] <= 0)
+                    continue;
+                string key = "STR_OZG_POKER_TOOK_MAIN";
+                string number = "";
+                if (p > 0)
+                {
+                    side++;
+                    key = "STR_OZG_POKER_TOOK_SIDE";
+                    if (sides > 1)
+                    {
+                        key = "STR_OZG_POKER_TOOK_SIDE_N";
+                        number = side.ToString();
+                    }
+                }
+                for (k = 0; k < pots.TakePot.Count(); k++)
+                {
+                    if (pots.TakePot[k] != p)
+                        continue;
+                    int seatAt = pots.TakeSeat[k];
+                    int seatNo = m_S.SeatList[seatAt].SeatNo;
+                    string taker = OZG_Words.SeatArg(seatNo);
+                    string chips = OZG_Words.NumArg(pots.TakeChips[k]);
+                    string handOf = OZG_Words.KeyArg(HandKey(score[seatAt]));
+                    if (number == "")
+                        m_S.Results.Insert(OZG_Words.W3(key, taker, chips, handOf));
+                    else
+                        m_S.Results.Insert(OZG_Words.W4(key, taker, chips, handOf, number));
+                }
+            }
+        }
+        for (k = 0; k < pots.TakePot.Count(); k++)
+        {
+            int backNo = pots.TakePot[k];
+            if (pots.Back[backNo] != 1)
+                continue;
+            int backAt = pots.TakeSeat[k];
+            int backSeat = m_S.SeatList[backAt].SeatNo;
+            string backWho = OZG_Words.SeatArg(backSeat);
+            string returned = OZG_Words.NumArg(pots.TakeChips[k]);
+            m_S.Results.Insert(OZG_Words.W2("STR_OZG_POKER_BACK", backWho, returned));
         }
     }
 
@@ -1357,6 +1472,10 @@ class OZG_Poker : OZG_CardGame
             v.Ended = 1;
             if (m_S.Results.Count() > 0)
                 v.Result = m_S.Results[0];
+            // The other lines under it: the side pots, a split pot's other
+            // takers, a bet given back (PotLines).
+            for (int more = 1; more < m_S.Results.Count(); more++)
+                v.ResultMore.Insert(m_S.Results[more]);
             v.Status = v.Result;
         }
         else if (m_S.Turn >= 0)

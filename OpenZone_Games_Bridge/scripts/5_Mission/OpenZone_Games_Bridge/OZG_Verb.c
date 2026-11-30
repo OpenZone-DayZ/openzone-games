@@ -128,6 +128,8 @@ class OZG_VerbOps
             return OZG_WorldOps.OpSound(args, detail);
         if (op == "sleightcfg")
             return OZG_WorldOps.OpSleightCfg(args, detail);
+        if (op == "posecfg")
+            return OZG_WorldOps.OpPoseCfg(args, detail);
         if (op == "cheat")
             return OZG_Bench.OpCheat(args, detail);
         if (op == "dice")

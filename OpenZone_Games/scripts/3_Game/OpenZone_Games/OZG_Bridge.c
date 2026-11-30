@@ -78,11 +78,20 @@ class OZG_BridgeState
     // The names of the cards sleights took out of the deal, never given to a
     // card again in this deal (since 2026-11-30; a game saved before has none).
     ref array<string> Gone;
+    // The trick finished last, kept to be seen until the next card is led
+    // (since 2026-11-30): its cards, the hand each came from, who took it.
+    // Only a sight: its cards are in Played.
+    ref array<string> LastCards;
+    ref array<int> LastBy;
+    int LastWinner;
 
     void OZG_BridgeState()
     {
         ShownHands = new array<int>();
         Gone = new array<string>();
+        LastCards = new array<string>();
+        LastBy = new array<int>();
+        LastWinner = -1;
         SeatList = new array<ref OZG_BridgeSeat>();
         Calls = new array<string>();
         TrickCards = new array<string>();
@@ -553,6 +562,9 @@ class OZG_Bridge : OZG_CardGame
     {
         array<string> held = m_S.SeatList[hand].Held;
         held.RemoveItem(card);
+        // A card led: the trick before leaves the table.
+        if (m_S.TrickCards.Count() == 0)
+            OZG_CardGame.LastTrickClear(m_S.LastCards, m_S.LastBy);
         m_S.TrickCards.Insert(card);
         m_S.TrickBy.Insert(hand);
         m_S.DummyOpen = 1;
@@ -570,6 +582,9 @@ class OZG_Bridge : OZG_CardGame
             m_S.TricksEW = m_S.TricksEW + 1;
         for (int k = 0; k < m_S.TrickCards.Count(); k++)
             m_S.Played.Insert(m_S.TrickCards[k]);
+        m_S.LastCards.Copy(m_S.TrickCards);
+        m_S.LastBy.Copy(m_S.TrickBy);
+        m_S.LastWinner = winner;
         m_S.TrickCards.Clear();
         m_S.TrickBy.Clear();
         HearSound(OZG_SoundIds.SWEEP);
@@ -1022,9 +1037,23 @@ class OZG_Bridge : OZG_CardGame
                 v.Awaited.Insert(s.SeatNo);
         }
         array<int> by = new array<int>();
-        for (i = 0; i < m_S.TrickBy.Count(); i++)
-            by.Insert(SeatNoAt(m_S.TrickBy[i]));
-        v.Zones.Insert(ZoneOf("trick", OZG_Words.W0("STR_OZG_G_TRICK"), m_S.TrickCards, by));
+        if (m_S.TrickCards.Count() == 0 && m_S.LastCards.Count() > 0)
+        {
+            // The trick finished last, until the next card is led.
+            for (i = 0; i < m_S.LastBy.Count(); i++)
+                by.Insert(SeatNoAt(m_S.LastBy[i]));
+            int lastSeat = -1;
+            if (m_S.LastWinner >= 0)
+                lastSeat = SeatNoAt(m_S.LastWinner);
+            string lastLabel = OZG_CardGame.LastTrickLabel(lastSeat);
+            v.Zones.Insert(ZoneOf("trick", lastLabel, m_S.LastCards, by));
+        }
+        else
+        {
+            for (i = 0; i < m_S.TrickBy.Count(); i++)
+                by.Insert(SeatNoAt(m_S.TrickBy[i]));
+            v.Zones.Insert(ZoneOf("trick", OZG_Words.W0("STR_OZG_G_TRICK"), m_S.TrickCards, by));
+        }
 
         bool vulNS = Vulnerable(0, m_S.DealNo, m_S.Dealer);
         bool vulEW = Vulnerable(1, m_S.DealNo, m_S.Dealer);
@@ -1169,6 +1198,10 @@ class OZG_Bridge : OZG_CardGame
         s.Dealt = made;
         s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
         s.Gone = OZG_CardGame.NamesRead(s.Gone);
+        s.LastCards = OZG_CardGame.NamesRead(s.LastCards);
+        s.LastBy = OZG_CardGame.IntsRead(s.LastBy);
+        if (s.LastCards.Count() != s.LastBy.Count())
+            OZG_CardGame.LastTrickClear(s.LastCards, s.LastBy);
         OZG_BridgeState before = m_S;
         m_S = s;
         string why;

@@ -120,6 +120,14 @@ modded class MissionGameplay
             return;
         }
 
+        // The game's paper read (OZG_GamePaper): its text, in its own window.
+        if (op == OZG_Const.OP_PAPER)
+        {
+            if (ok)
+                OZG_PaperMenu.Answer(json);
+            return;
+        }
+
         OZG_GameMenu menu = OZG_GameMenu.Current();
 
         if (!ok)
@@ -364,6 +372,12 @@ modded class MissionGameplay
         if (id == OZG_Const.MENU_KIT)
         {
             menu = new OZG_KitMenu();
+            menu.SetID(id);
+            return menu;
+        }
+        if (id == OZG_Const.MENU_PAPER)
+        {
+            menu = new OZG_PaperMenu();
             menu.SetID(id);
             return menu;
         }

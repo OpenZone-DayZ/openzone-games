@@ -285,6 +285,8 @@ STR_OZG_G_N,%1,%1
 STR_OZG_G_STOCK,колода,stock
 STR_OZG_G_DISCARDS,Скинуті,Discarded
 STR_OZG_G_TRICK,взятка,trick
+STR_OZG_G_LAST_TRICK,Взятку забирає %1,%1 takes the trick
+STR_OZG_G_LAST_TRICK_NONE,Цю взятку не забирає ніхто,Nobody takes this trick
 STR_OZG_G_SAY,%1,%1
 STR_OZG_G_LOG_PLAY,%1: хід %2,%1: plays %2
 STR_OZG_G_ST_WAIT,Хід гравця: %1,Waiting for: %1
@@ -409,6 +411,10 @@ STR_OZG_POKER_ROLE_WON,виграв %1,won %1
 STR_OZG_POKER_ST_TURN,Хід гравця: %1,%1 to act
 STR_OZG_POKER_TOOK,%1 забирає %2 (%3),%1 takes %2 (%3)
 STR_OZG_POKER_TOOK_UNSEEN,%1 забирає %2,%1 takes %2
+STR_OZG_POKER_TOOK_MAIN,%1 забирає %2 з основного банку (%3),%1 takes %2 of the main pot (%3)
+STR_OZG_POKER_TOOK_SIDE,%1 забирає %2 з побічного банку (%3),%1 takes %2 of the side pot (%3)
+STR_OZG_POKER_TOOK_SIDE_N,%1 забирає %2 з побічного банку %4 (%3),%1 takes %2 of side pot %4 (%3)
+STR_OZG_POKER_BACK,%1 забирає назад %2: ставку ніхто не зрівняв,%1 takes back %2: nobody matched the bet
 STR_OZG_POKER_YOU,У вас: %1,You have: %1
 STR_OZG_POKER_HAND_0,старша карта,high card
 STR_OZG_POKER_HAND_1,пара,a pair
@@ -698,6 +704,12 @@ STR_OZG_DICE_YOUR_TURN,Ваш хід,Your turn
 STR_OZG_DICE_CHIPS,Фішок: %1,Chips: %1
 STR_OZG_DICE_POT,Банк,Pot
 STR_OZG_DICE_POT_LINE,%1 фішок,%1 chips
+STR_OZG_DICE_TOOK_MAIN,%1 забирає основний банк: %2,%1 takes the main pot: %2
+STR_OZG_DICE_TOOK_SIDE,%1 забирає побічний банк: %2,%1 takes the side pot: %2
+STR_OZG_DICE_TOOK_SIDE_N,%1 забирає побічний банк %3: %2,%1 takes side pot %3: %2
+STR_OZG_DICE_SHARE_SIDE,%1 ділить побічний банк: %2,%1 shares the side pot: %2
+STR_OZG_DICE_SHARE_SIDE_N,%1 ділить побічний банк %3: %2,%1 shares side pot %3: %2
+STR_OZG_DICE_BACK,%1 забирає назад %2: ставку ніхто не зрівняв,%1 takes back %2: nobody matched the bet
 STR_OZG_DICE_BTN_THROW,Кинути,Throw
 STR_OZG_DICE_RULE_ON,так,on
 STR_OZG_DICE_RULE_OFF,ні,off
@@ -958,6 +970,10 @@ STR_OZG_DWIN_SUB_PIG,"одна кістка · кидайте, доки не з�
 STR_OZG_DWIN_SUB_HIGHROLL,кожен кидає свої кості · найбільша сума забирає банк · нічию перекидають,everybody throws his dice · the highest total takes the pot · a tie is thrown again
 STR_OZG_DWIN_SUB_PERUDO,свої кості під банкою · ставка на весь стіл · одиниці — будь-яка грань,own dice under the can · a bid on the whole table · ones are any face
 STR_OZG_KIT_OPEN,Відкрити набір,Open the kit
+STR_OZG_PAPER_NAME,Папірець гри,Game paper
+STR_OZG_PAPER_DESC,"Хто скільки фішок заніс у гру і скільки мав наприкінці. Прочитати можна, взявши в руки.",Who brought how many chips into the game and who had how many at the end. Take it in your hands to read it.
+STR_OZG_PAPER_READ,Прочитати,Read
+STR_OZG_PAPER_CLOSE,Закрити,Close
 STR_OZG_KWIN_TITLE,Шулерський набір,Card sharp's kit
 STR_OZG_KWIN_SUB,"ваші карти й кістки — у кишенях, у колоді й банці, які ви несете","your cards and dice — in your pockets, in the deck and the can you carry"
 STR_OZG_KWIN_USES,Лишилось використань,Uses left
