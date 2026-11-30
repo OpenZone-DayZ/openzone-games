@@ -273,6 +273,7 @@ class OZG_Const
     static const string SAY_SEAT_TAKEN  = "STR_OZG_SAY_SEAT_TAKEN";
     static const string SAY_TOO_FAR     = "STR_OZG_SAY_TOO_FAR";
     static const string SAY_NOT_HOST    = "STR_OZG_SAY_NOT_HOST";
+    static const string SAY_NOT_DEALER  = "STR_OZG_SAY_NOT_DEALER";
     static const string SAY_NO_PLACE    = "STR_OZG_SAY_NO_PLACE";
     static const string SAY_NOT_SEATED  = "STR_OZG_SAY_NOT_SEATED";
     static const string SAY_PLAYING     = "STR_OZG_SAY_PLAYING";

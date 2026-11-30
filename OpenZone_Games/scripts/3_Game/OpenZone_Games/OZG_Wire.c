@@ -277,6 +277,10 @@ class OZG_WView
     string HostName;
     int    IsHost;      // 1 when this client is the host
     int    HostFree;    // 1 when the role may be taken
+    // Who deals the next deal by the game's rules (OZG_Session.NextDealer,
+    // the owner's word of 2026-11-30); -1 while a deal is played, when none
+    // can be made, and for a game that names no dealer (the host starts it).
+    int    DealerSeat;
     int    Mode;
     int    Kind;
     ref array<ref OZG_WSeat> Seats;
@@ -426,6 +430,7 @@ class OZG_WView
         GameIds = new array<string>();
         Mine = -1;
         HostSeat = -1;
+        DealerSeat = -1;
     }
 }
 

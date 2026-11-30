@@ -350,14 +350,39 @@ opened no face; a save loads back with it, and a few more are tried after a deal
 Hold'em and ochko take every sleight and the dealer's three, preferans and bridge the swap
 alone (`2026-11-30-sleights-later-games.md`). The window is durak's: the pockets, the panel
 "Спритність рук" (preferans and bridge: "Підмінити карту" alone), the dealer's frame before
-the host's deal; a thrown card lies on the heap "Скинуті" (hold'em's muck). "Витягти з колоди
+the dealer's deal; a thrown card lies on the heap "Скинуті" (hold'em's muck). "Витягти з колоди
 в кишеню" and a click on the deck draws a card by chance at once: it lies in the pockets face
 up until the deal takes it there. By script:
 
     oz_games {"op":"ask","id":"<place>","who":"me","ask":"deckdraw"}     a card drawn by chance for the dealer
-    oz_games {"op":"deckreads","id":"<place>","who":"me"}                 the head: drawn cards with their keys, the kinds
+    oz_games {"op":"deckreads","id":"<place>","who":"me"}                 the head: drawn cards with their keys, the kinds, the dealer's seat
     oz_games {"op":"gfuzz","game":"poker","deals":"300","players":"6","sleights":"150","picks":"1","opt":"blinds=5-10"}
     oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","sleights":"150"}
+
+## Who deals (2026-11-30)
+
+The dealer by the game's rules deals, not the host (`2026-11-30-dealer-by-rules.md`):
+hold'em's button, ochko's banker, the next seat round preferans and bridge (the same one
+again after a bridge deal passed out), durak's durak of the game before; the first deal of
+a game, the host. Only the dealer sees "Роздати" and the dealer's frame; the others read
+"Роздає <name>" where the status stands, and the log says "<name> роздає". A bot whose turn
+it is to deal deals by itself (bots on), three steps after the last deal ended.
+
+    oz_games {"op":"deckreads","id":"<place>","who":"me"}               "dealer seat <n>": who deals next (-1 while a deal is played)
+    oz_games {"op":"ask","id":"<place>","who":"dealer","ask":"deal"}     the deal, by whoever deals it
+    oz_games {"op":"stack","id":"<place>","who":"dealer","in":"5c Jd"}   the dealer's three, by the dealer
+
+`gfuzz` checks every deal: the seat the game names before the deal (what the session asks)
+is the seat that dealt it, and says how many seats dealt and how often the deal passed.
+
+**A deck with cards alike** (the owner's ask, 2026-11-30): `twins=<n>` on `fuzz` (durak)
+and `gfuzz` puts n copies of faces by chance into the deck of every deal, named as a deal
+names a second card of a face (`5c.1`); with sleights and the dealer's picks they play
+through every rule:
+
+    oz_games {"op":"fuzz","game":"durak","games":"100","seed":"7","twins":"30","sleights":"40"}
+    oz_games {"op":"gfuzz","game":"poker","deals":"300","players":"8","twins":"30","sleights":"150","picks":"1","opt":"blinds=5-10"}
+    oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","twins":"30","sleights":"150"}
 
 ## Boards and dice (2026-11-26)
 

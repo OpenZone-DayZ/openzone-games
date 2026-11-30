@@ -165,6 +165,22 @@ class OZG_Durak : OZG_Game
     // Who lays the first card of the game (rule 2). After a game with a durak
     // the seat before him, so that he defends; otherwise the holder of the
     // lowest trump; with no trump dealt, the first seat after the host.
+    // Who deals (the owner's word, 2026-11-30): the durak of the game before
+    // -- the durak deals -- else, at the first game, after a draw or when he
+    // is not dealt in, the host; else the first seat.
+    override int DealerSeat(array<int> seats, string hint)
+    {
+        if (seats.Count() == 0)
+            return -1;
+        int durak = OZG_Game.HintInt(hint, OZG_DurakConst.HINT_DURAK, -1);
+        if (durak >= 0 && seats.Find(durak) >= 0)
+            return durak;
+        int host = OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1);
+        if (seats.Find(host) >= 0)
+            return host;
+        return seats[0];
+    }
+
     protected int FirstOpener(string hint)
     {
         int n = m_S.SeatList.Count();

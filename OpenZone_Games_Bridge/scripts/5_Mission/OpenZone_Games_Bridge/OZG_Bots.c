@@ -132,7 +132,14 @@ class OZG_Bots
         for (int i = 0; i < OZG_Sessions.Count(); i++)
         {
             OZG_Session s = OZG_Sessions.At(i);
-            if (!s || !s.m_Game || s.m_R.St != OZG_Const.ST_PLAYING)
+            if (!s)
+                continue;
+            if (s.m_R.St != OZG_Const.ST_PLAYING)
+            {
+                DealIfBot(s);
+                continue;
+            }
+            if (!s.m_Game)
                 continue;
             for (int k = 0; k < s.m_R.Seats.Count(); k++)
             {
@@ -155,6 +162,46 @@ class OZG_Bots
                 break;
             }
         }
+    }
+
+    // The steps a session has waited, between deals, for the bot whose turn
+    // it is to deal.
+    protected static ref map<string, int> s_DealWaits = new map<string, int>();
+    // How many steps a bot dealer waits: the end of a deal stays in sight.
+    static const int DEAL_STEPS = 3;
+
+    // Between deals the bot the game's rules make the dealer deals (the
+    // dealer by the rules, 2026-11-30); a person dealer is left to deal.
+    protected static void DealIfBot(OZG_Session s)
+    {
+        string id = s.Id();
+        int dealer = s.NextDealer();
+        if (dealer < 0 || dealer >= s.m_R.Seats.Count())
+        {
+            s_DealWaits.Remove(id);
+            return;
+        }
+        string uid = s.m_R.Seats[dealer].Uid;
+        if (!IsBot(uid))
+        {
+            s_DealWaits.Remove(id);
+            return;
+        }
+        int waited = 0;
+        s_DealWaits.Find(id, waited);
+        waited++;
+        if (waited < DEAL_STEPS)
+        {
+            s_DealWaits.Set(id, waited);
+            return;
+        }
+        s_DealWaits.Remove(id);
+        PlayerBase body = OZG_Sessions.PlayerOf(uid);
+        if (!body)
+            return;
+        OZG_WAsk ask = new OZG_WAsk();
+        ask.PlaceId = id;
+        s.Ask(body, OZG_Const.OP_DEAL, ask);
     }
 
     // A bot on a free seat of a session. Returns its name, "" when there is

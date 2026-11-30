@@ -66,6 +66,19 @@ class OZG_WorldOps
         return OZG_Sessions.PlayerOf(uid);
     }
 
+    // Who at a session: `who=dealer` is whoever deals its next deal by the
+    // game's rules (since 2026-11-30 not always the host); else as Who.
+    protected static PlayerBase WhoAt(OZG_Session s, map<string, string> args, out string uid)
+    {
+        if (OZG_VerbOps.Arg(args, "who", "me") != "dealer")
+            return Who(args, uid);
+        PlayerBase p = DealerBody(s);
+        uid = "dealer";
+        if (p)
+            uid = OZG_Who.Uid(p);
+        return p;
+    }
+
     protected static OZG_Session Sess(map<string, string> args, out string detail)
     {
         string id = OZG_VerbOps.Arg(args, "id", "");
@@ -355,7 +368,7 @@ class OZG_WorldOps
         if (!s)
             return false;
         string uid;
-        PlayerBase p = Who(args, uid);
+        PlayerBase p = WhoAt(s, args, uid);
         if (!p)
         {
             detail = "ask: nobody is '" + uid + "'";
@@ -989,19 +1002,20 @@ class OZG_WorldOps
         return "";
     }
 
-    // stack id=<place> [who=me|<id>] [in=<faces>] [out=<n>|<faces>]
+    // stack id=<place> [who=me|dealer|<id>] [in=<faces>] [out=<n>|<faces>]
     // [picks=<faces>] [after=<ms>]: the dealer deals with his three (card
     // sharp's design §6.5), as the window sends them with "Deal": the cards
     // of those faces he carries put into the deck, n cards out of it by
     // chance or the cards of those faces he reads, the cards of those faces
-    // he reads dealt to him first. Faces are parted by spaces.
+    // he reads dealt to him first. Faces are parted by spaces. Only the
+    // dealer by the rules may deal (since 2026-11-30).
     static bool OpStack(map<string, string> args, out string detail)
     {
         OZG_Session s = Sess(args, detail);
         if (!s)
             return false;
         string uid;
-        PlayerBase p = Who(args, uid);
+        PlayerBase p = WhoAt(s, args, uid);
         if (!p)
         {
             detail = "stack: nobody is '" + uid + "'";
@@ -1133,6 +1147,9 @@ class OZG_WorldOps
             detail = detail + " " + d.Key + "=" + d.Face;
         }
         detail = detail + "; kinds " + v.SleightKinds;
+        // Who deals the next deal by the rules (-1 while one is played).
+        string dealerSeat = v.DealerSeat.ToString();
+        detail = detail + "; dealer seat " + dealerSeat;
         return true;
     }
 
@@ -1543,10 +1560,20 @@ class OZG_WorldOps
         return n;
     }
 
+    // The body of the player who deals the next deal by the game's rules (the
+    // owner's word, 2026-11-30); the host's where the game names none.
+    protected static PlayerBase DealerBody(OZG_Session s)
+    {
+        int dealer = s.NextDealer();
+        if (dealer >= 0 && dealer < s.m_R.Seats.Count())
+            return OZG_Sessions.PlayerOf(s.m_R.Seats[dealer].Uid);
+        return OZG_Sessions.PlayerOf(s.m_R.HostUid);
+    }
+
     // redeal id=<place> [n=10]: n deals in a row, as fast as the server runs
     // them. The game in play is ended where it stands (the stand's shortcut:
-    // no move is played, nothing is said) and the host deals the next, as
-    // "Deal" in the window does; the last deal is left in play. For every
+    // no move is played, nothing is said) and the dealer by the rules deals
+    // the next, as "Deal" in the window does; the last deal is left in play. For every
     // seated player a deal that counted towards noticing is a trial at the
     // chance his count gives, and one more card he notices is a hit (design
     // §5). Answers the trials and hits at no chance (the grace), between, and
@@ -1597,7 +1624,13 @@ class OZG_WorldOps
                 s.m_R.St = OZG_Const.ST_FINISHED;
             OZG_WAsk ask = new OZG_WAsk();
             ask.PlaceId = s.Id();
-            string why = s.Ask(host, OZG_Const.OP_DEAL, ask);
+            PlayerBase dealing = DealerBody(s);
+            if (!dealing)
+            {
+                detail = "redeal: deal " + d.ToString() + ": the dealer is not here";
+                return true;
+            }
+            string why = s.Ask(dealing, OZG_Const.OP_DEAL, ask);
             if (why != "")
             {
                 detail = "redeal: deal " + d.ToString() + " refused " + why;

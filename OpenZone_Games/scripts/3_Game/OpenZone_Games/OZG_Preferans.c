@@ -379,6 +379,38 @@ class OZG_Preferans : OZG_CardGame
 
     // ---- the deal -------------------------------------------------------------
 
+    // The dealer of a deal to `seats` (an index into them): the seat after
+    // the one that dealt before, else the host's, else the first. Begin and
+    // DealerSeat both ask it.
+    protected int DealerFor(array<int> seats, string hint)
+    {
+        int n = seats.Count();
+        if (n == 0)
+            return -1;
+        int at = seats.Find(OZG_Game.HintInt(hint, OZG_PrefConst.HINT_DEALER, -1));
+        if (at >= 0)
+            return (at + 1) % n;
+        int d = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
+        if (d < 0)
+            d = 0;
+        return d;
+    }
+
+    override int DealerSeat(array<int> seats, string hint)
+    {
+        int d = DealerFor(seats, hint);
+        if (d < 0)
+            return -1;
+        return seats[d];
+    }
+
+    override int DealtBy()
+    {
+        if (!m_S || m_S.Dealer < 0)
+            return -1;
+        return SeatNoAt(m_S.Dealer);
+    }
+
     override bool Begin(array<int> seats, map<string, string> options, OZG_Random chance, string hint, out string refusal)
     {
         refusal = "";
@@ -454,16 +486,7 @@ class OZG_Preferans : OZG_CardGame
             s.PoolTarget = target;
             s.RaspasyRun = 0;
         }
-        if (at >= 0)
-        {
-            s.Dealer = (at + 1) % 3;
-        }
-        else
-        {
-            s.Dealer = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
-            if (s.Dealer < 0)
-                s.Dealer = 0;
-        }
+        s.Dealer = DealerFor(seats, hint);
         s.Phase = OZG_PrefConst.AUCTION;
         m_S = s;
         m_S.Turn = FirstHand();

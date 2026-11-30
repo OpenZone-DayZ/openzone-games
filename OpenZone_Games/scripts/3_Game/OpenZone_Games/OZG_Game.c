@@ -541,6 +541,27 @@ class OZG_Game
         return true;
     }
 
+    // ---- who deals (the owner's word, 2026-11-30) ------------------------------
+    //
+    // "The dealer must be the one on whom it falls by the rules": not the host
+    // every time. A card game names the seat that deals a deal to `seats` with
+    // `hint` (what Begin is handed, the stacks taken first at a game for
+    // stakes), by the same rule Begin itself follows; that player presses
+    // "Deal" and does the dealer's three. -1: the game names none (dice,
+    // boards), and the host starts it.
+
+    int DealerSeat(array<int> seats, string hint)
+    {
+        return -1;
+    }
+
+    // The seat that dealt the deal in play, as Begin chose it; -1 for none.
+    // The stand checks it against DealerSeat.
+    int DealtBy()
+    {
+        return -1;
+    }
+
     // The kinds this game takes, joined by commas: what a view tells the
     // window, which offers those alone.
     string SleightKinds()

@@ -141,7 +141,8 @@ before and the four through this view.
   all-in: the board runs out. At the showdown every hand still in shows; the best five of
   seven win each pot -- the main pot and the side pots by what each seat put in -- split
   evenly, an odd chip to the first winner after the button.
-- A hand is one deal; the host deals the next.
+- A hand is one deal; the host deals the next. (Since 2026-11-30 the button deals it, as
+  the owner asked: `2026-11-30-dealer-by-rules.md`.)
 
 ## 7. Bridge and preferans
 

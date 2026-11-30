@@ -156,6 +156,36 @@ class OZG_Ochko : OZG_CardGame
         return n;
     }
 
+    // The banker of a deal to `seats` (an index into them), the seat that
+    // deals it: the one the round before named, else the host's, else the
+    // first. Begin and DealerSeat both ask it.
+    protected int BankerFor(array<int> seats, string hint)
+    {
+        if (seats.Count() == 0)
+            return -1;
+        int b = seats.Find(OZG_Game.HintInt(hint, OZG_OchkoConst.HINT_BANKER, -1));
+        if (b < 0)
+            b = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
+        if (b < 0)
+            b = 0;
+        return b;
+    }
+
+    override int DealerSeat(array<int> seats, string hint)
+    {
+        int b = BankerFor(seats, hint);
+        if (b < 0)
+            return -1;
+        return seats[b];
+    }
+
+    override int DealtBy()
+    {
+        if (!m_S || m_S.Banker < 0)
+            return -1;
+        return SeatNoAt(m_S.Banker);
+    }
+
     // ---- what the base asks ---------------------------------------------------
 
     override protected array<ref OZG_DealCard> DealtList()
@@ -403,14 +433,12 @@ class OZG_Ochko : OZG_CardGame
         int named = OZG_Game.HintInt(hint, OZG_OchkoConst.HINT_BANKER, -1);
         int bank = OZG_Game.HintInt(hint, OZG_OchkoConst.HINT_BANK, 0);
         int rounds = OZG_Game.HintInt(hint, OZG_OchkoConst.HINT_ROUNDS, 0);
-        int b = seats.Find(named);
-        if (b < 0)
+        // The banker deals (BankerFor); a new one puts up a new bank.
+        int b = BankerFor(seats, hint);
+        if (seats.Find(named) < 0)
         {
             bank = 0;
             rounds = 0;
-            b = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
-            if (b < 0)
-                b = 0;
         }
         OZG_OchkoSeat banker = s.SeatList[b];
         if (bank > banker.Chips)

@@ -9,7 +9,7 @@ when the dealer did not see what he drew.
 
 ## The rule
 
-| game | in play | before a deal (the dealer, the host on his seat) |
+| game | in play | before a deal (the dealer: by the game's rules since the same evening, `2026-11-30-dealer-by-rules.md`) |
 |---|---|---|
 | durak | slip, swap, throw | deck-in, deck-out, pick |
 | hold'em | slip, swap, throw | deck-in, deck-out, pick |

@@ -48,6 +48,10 @@ class OZG_GFuzz
         // every deal, and hold'em must deal them to him.
         int sleightRate = OZG_VerbOps.Arg(args, "sleights", "0").ToInt();
         bool picks = OZG_VerbOps.Arg(args, "picks", "0") == "1";
+        // twins=<n>: the deck of every deal holds n cards more, copies of faces
+        // of the game's set by chance (the owner's ask, 2026-11-30: do the card
+        // games bear a deck with cards alike?).
+        int twins = OZG_VerbOps.Arg(args, "twins", "0").ToInt();
         s_Sleights = 0;
         s_SleightsRefused = 0;
         s_Picks = 0;
@@ -77,6 +81,11 @@ class OZG_GFuzz
         int closed = 0;
         string hint = "";
         string last = "";
+        // The dealers by the rules: the seats that dealt, and how many times
+        // the deal passed to another seat.
+        array<int> dealersSeen = new array<int>();
+        int dealerTurns = 0;
+        int lastDealer = -1;
         for (int d = 0; d < deals; d++)
         {
             OZG_Game game = OZG_Games.Create(id);
@@ -98,9 +107,21 @@ class OZG_GFuzz
                 total = total + amounts[i];
             if (game.UsesStakes())
                 game.TakeStacks(dealt, amounts);
+            if (twins > 0 && game.SetKind() == OZG_Const.SET_CARDS)
+            {
+                array<ref OZG_DealCard> deckCards = new array<ref OZG_DealCard>();
+                WithTwins(game, twins, chance, deckCards);
+                game.TakeCards(deckCards);
+            }
             string fullHint = OZG_Const.HINT_HOST + "=0";
             if (hint != "")
                 fullHint = hint + ";" + fullHint;
+            // Who deals by the rules (the owner's word, 2026-11-30): the
+            // session asks this before the deal; the deal must agree.
+            int dealer = game.DealerSeat(dealt, fullHint);
+            int choosing = dealer;
+            if (choosing < 0)
+                choosing = dealt[0];
             array<string> chosen = new array<string>();
             if (picks && game.SleightKind(OZG_Const.SLEIGHT_PICK))
             {
@@ -112,7 +133,7 @@ class OZG_GFuzz
                     chosen.Insert(setOf[pickAt]);
                     setOf.Remove(pickAt);
                 }
-                game.DealFirst(dealt[0], chosen);
+                game.DealFirst(choosing, chosen);
             }
             string refusal;
             if (!game.Begin(dealt, options, chance, fullHint, refusal))
@@ -121,9 +142,22 @@ class OZG_GFuzz
                 return true;
             }
             string defect = Check(game, dealt, total);
+            int dealtBy = game.DealtBy();
+            if (defect == "" && dealer != dealtBy)
+            {
+                string named = dealer.ToString();
+                string byWhom = dealtBy.ToString();
+                defect = "the dealer by the rules was seat " + named;
+                defect = defect + ", the deal was dealt by seat " + byWhom;
+            }
+            if (dealer >= 0 && dealersSeen.Find(dealer) < 0)
+                dealersSeen.Insert(dealer);
+            if (dealer >= 0 && dealer != lastDealer)
+                dealerTurns++;
+            lastDealer = dealer;
             // Hold'em deals the dealer's choice into his own two at once.
             if (defect == "" && chosen.Count() > 0 && id == OZG_PokerConst.GAME_ID)
-                defect = PicksHeld(game, dealt[0], chosen);
+                defect = PicksHeld(game, choosing, chosen);
             if (defect != "")
             {
                 detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after the deal: " + defect;
@@ -250,10 +284,20 @@ class OZG_GFuzz
             detail = detail + ", pools closed " + closed.ToString();
         if (showRate > 0)
             detail = detail + OZG_ShowFuzz.Said();
+        if (twins > 0)
+            detail = detail + ", a deck of " + twins.ToString() + " cards more, copies";
         if (sleightRate > 0)
             detail = detail + ", sleights " + s_Sleights.ToString() + " (refused " + s_SleightsRefused.ToString() + ")";
         if (s_Picks > 0)
             detail = detail + ", dealer's picks held " + s_Picks.ToString();
+        if (dealersSeen.Count() > 0)
+        {
+            int dealerKinds = dealersSeen.Count();
+            string kindsText = dealerKinds.ToString();
+            string turnsText = dealerTurns.ToString();
+            detail = detail + ", dealt by " + kindsText + " seats";
+            detail = detail + " (the deal passed " + turnsText + " times)";
+        }
         detail = detail + ", 0 defects, " + ms.ToString() + " ms; last hint " + hint;
         return true;
     }
@@ -261,6 +305,35 @@ class OZG_GFuzz
     protected static int s_Sleights;
     protected static int s_SleightsRefused;
     protected static int s_Picks;
+
+    // The game's set of cards and `twins` more: copies of faces of the set by
+    // chance, each named as a deal names a second card of a face
+    // (OZG_Cards.CopyNamed: "5c.1"), its look by chance -- what a deck holds
+    // when a card of another deck was put into it.
+    static void WithTwins(OZG_Game game, int twins, OZG_Random chance, array<ref OZG_DealCard> into)
+    {
+        into.Clear();
+        // Not "set": a local named after a template type does not compile.
+        array<string> ofGame = new array<string>();
+        game.CardsUsed(ofGame);
+        int i;
+        for (i = 0; i < ofGame.Count(); i++)
+            into.Insert(OZG_DealCard.Make(ofGame[i], 0));
+        if (ofGame.Count() == 0)
+            return;
+        map<string, int> copies = new map<string, int>();
+        for (i = 0; i < twins; i++)
+        {
+            int at = chance.Below(ofGame.Count());
+            string face = ofGame[at];
+            int made = 0;
+            copies.Find(face, made);
+            made++;
+            copies.Set(face, made);
+            string twinName = OZG_Cards.CopyNamed(face, made);
+            into.Insert(OZG_DealCard.Make(twinName, chance.Below(2)));
+        }
+    }
 
     // One sleight's change, a seat, a kind and a card by chance: slip, a card
     // out, swap or throw. A refusal is counted, not a defect -- unless the game

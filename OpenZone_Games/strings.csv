@@ -67,6 +67,7 @@ STR_OZG_SAY_NOT_NOW,Це місце зараз зайняти не можна,Th
 STR_OZG_SAY_SEAT_TAKEN,Це місце вже зайняте,This seat is already taken
 STR_OZG_SAY_TOO_FAR,Ви надто далеко,You are too far away
 STR_OZG_SAY_NOT_HOST,Це може лише господар гри,Only the host can do that
+STR_OZG_SAY_NOT_DEALER,Зараз роздає інший гравець,Another player deals now
 STR_OZG_SAY_NO_PLACE,Цієї гри вже немає,This game is no longer there
 STR_OZG_SAY_NOT_SEATED,Ви не сидите за цією грою,You have no seat at this game
 STR_OZG_SAY_PLAYING,Партія триває,A game is in progress
@@ -106,6 +107,9 @@ STR_OZG_WIN_STAND_DISCARD,Встати: мої карти скинути,Stand u
 STR_OZG_WIN_STAND_LEAVE,Встати: лишити місце з картами,Stand up: leave the seat with the cards
 STR_OZG_WIN_FOLD,Згорнути гру,Fold the game
 STR_OZG_WIN_FOLD_YES,"Так, згорнути: партія пропаде","Yes, fold: the game will be lost"
+STR_OZG_WIN_SHOW,Відкрити карти,Show my cards
+STR_OZG_WIN_SHOW_YES,"Так, відкрити","Yes, show them"
+STR_OZG_WIN_HIDE,Закрити карти,Hide my cards
 STR_OZG_WIN_VARIANT,Варіант: %1,Variant: %1
 STR_OZG_WIN_POSE,Поза: %1,Pose: %1
 STR_OZG_WIN_HOST,Господар: %1,Host: %1
@@ -114,6 +118,7 @@ STR_OZG_WIN_SEAT_LEFT,карти чекають,cards waiting
 STR_OZG_WIN_SEAT_NO,місце %1,seat %1
 STR_OZG_WIN_YOU,ви,you
 STR_OZG_WIN_AWAY,відійшов,away
+STR_OZG_WIN_SHOWN_MARK,карти відкриті,cards shown
 STR_OZG_WIN_HOST_MARK,господар,host
 STR_OZG_WIN_ROLE_ATTACK,ходить,attacks
 STR_OZG_WIN_ROLE_DEFEND,відбивається,defends
@@ -129,6 +134,8 @@ STR_OZG_WIN_FOOT,"Esc — закрити вікно, місце лишаєтьс
 # -- whose move
 STR_OZG_ST_LOBBY_HOST,Оберіть варіант і роздавайте,Choose the variant and deal
 STR_OZG_ST_LOBBY,"Чекаємо, поки господар роздасть",Waiting for the host to deal
+STR_OZG_ST_DEALER,Роздає %1,%1 deals
+STR_OZG_ST_YOU_DEAL,Ваша черга роздавати,Your turn to deal
 STR_OZG_ST_NEED_TWO,Потрібно щонайменше двоє гравців,At least two players are needed
 STR_OZG_ST_ATTACK,Ваш хід: ходіть,Your move: attack
 STR_OZG_ST_DEFEND,Ваш хід: бийте карти або беріть,Your move: beat the cards or take
@@ -141,6 +148,7 @@ STR_OZG_ST_WATCHER,Ви спостерігаєте,You are watching
 STR_OZG_ST_PICK,"Оберіть на столі карту, яку б'єте, або «Перевести»","Choose the card on the table to beat, or Move on"
 # -- the log
 STR_OZG_LOG_DEAL,Роздано,Dealt
+STR_OZG_LOG_DEAL_BY,%1 роздає,%1 deals
 STR_OZG_LOG_SIT,%1 сідає,%1 sits down
 STR_OZG_LOG_OVER,%1 сідає на місце з картами,%1 takes over a seat with cards
 STR_OZG_LOG_STAND,Місце %1 звільнилось,Seat %1 is free
@@ -152,6 +160,8 @@ STR_OZG_LOG_BEAT,%1: б'є %2,%1: beats with %2
 STR_OZG_LOG_TRANSFER,%1: переводить %2,%1: moves on with %2
 STR_OZG_LOG_TAKE,%1: бере,%1: takes
 STR_OZG_LOG_PASS,%1: пас,%1: passes
+STR_OZG_LOG_SHOW,%1: відкриває карти,%1: shows their cards
+STR_OZG_LOG_HIDE,%1: закриває карти,%1: hides their cards
 # -- cards in words
 STR_OZG_RANK_J,В,J
 STR_OZG_RANK_Q,Д,Q
@@ -237,6 +247,7 @@ STR_OZG_SAY_SLEIGHT_OFF,Хитрощі на цьому сервері вимкн
 STR_OZG_SAY_SLEIGHT_NO_MORE,У цій роздачі хитрощів більше не можна,No more sleights in this deal
 STR_OZG_SAY_SLEIGHT_NO_CARD,Такої карти тут немає,There is no such card here
 STR_OZG_SAY_SLEIGHT_NOT_GAME,Ця карта не для цієї гри,That card is not of this game
+STR_OZG_SAY_SLEIGHT_NO_KIND,У цій грі такої хитрості немає,No such sleight at this game
 STR_OZG_SAY_SLEIGHT_NO_ROOM,"У колоді й поруч немає місця","There is no room in the deck or beside it"
 STR_OZG_WIN_POCKETS,У кишенях,In your pockets
 STR_OZG_WIN_POCKETS_NONE,Карт у кишенях немає,No cards in your pockets
@@ -272,6 +283,7 @@ STR_OZG_G_LINE_CHIPS,фішок %1,chips %1
 STR_OZG_G_LINE_CHIPS_BET,фішок %1 · ставка %2,chips %1 · bet %2
 STR_OZG_G_N,%1,%1
 STR_OZG_G_STOCK,колода,stock
+STR_OZG_G_DISCARDS,Скинуті,Discarded
 STR_OZG_G_TRICK,взятка,trick
 STR_OZG_G_SAY,%1,%1
 STR_OZG_G_LOG_PLAY,%1: хід %2,%1: plays %2
@@ -483,7 +495,7 @@ STR_OZG_VPP_PAGE_POSES,Пози,Poses
 STR_OZG_VPP_SET_TITLE,Налаштування ігор,Games settings
 STR_OZG_VPP_SET_SUB,"Які ігри є за столами, стіл і місця, присутність і час. Усе це — файл OZ_Games_Settings.json.","Which games are played, the table and its seats, presence and time. All of it is the file OZ_Games_Settings.json."
 STR_OZG_VPP_OPEN_FILE,Відкрити як файл,Open as a file
-STR_OZG_VPP_GAMES_NOTE,"Вимкнену гру господар не вибере й не роздасть; роздача, що вже йде, догравається.",The host can neither choose nor deal a game that is switched off; a deal already under way is played out.
+STR_OZG_VPP_GAMES_NOTE,"Вимкнену гру господар не вибере, і ніхто її не роздасть; роздача, що вже йде, догравається.","A game switched off can be neither chosen by the host nor dealt; a deal already under way is played out."
 STR_OZG_VPP_DEBUG,Докладний журнал мода,Detailed log of the mod
 STR_OZG_VPP_DEBUG_NOTE,"Докладні рядки ігор у журналі сервера, навіть коли налагодження ядра вимкнене.","The games' detailed lines in the server's log, even with the core's debugging off."
 STR_OZG_VPP_CANCEL,Скасувати,Cancel

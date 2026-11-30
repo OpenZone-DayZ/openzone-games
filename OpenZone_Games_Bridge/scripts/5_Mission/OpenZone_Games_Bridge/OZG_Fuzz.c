@@ -17,6 +17,7 @@ class OZG_Fuzz
     protected static int s_Sleights;
     protected static int s_SleightsRefused;
     protected static int s_ShowRate;
+    protected static int s_Twins;
 
     // fuzz game=<id> games=<n> players=<n; 0: by chance> opt=<id=value;..>
     //      seed=<n; 0: the real chance> drop=<per mille of moves>
@@ -43,6 +44,9 @@ class OZG_Fuzz
         int dropRate = OZG_VerbOps.Arg(args, "drop", "0").ToInt();
         int awayRate = OZG_VerbOps.Arg(args, "away", "0").ToInt();
         int sleightRate = OZG_VerbOps.Arg(args, "sleights", "0").ToInt();
+        // twins=<n>: the deck of every game holds n cards more, copies of
+        // faces of the set by chance (OZG_GFuzz.WithTwins).
+        s_Twins = OZG_VerbOps.Arg(args, "twins", "0").ToInt();
         // Per mille of moves: a hand opened or closed by chance (show-hand
         // design), and every view checked against what the game says of it.
         s_ShowRate = OZG_VerbOps.Arg(args, "show", "0").ToInt();
@@ -85,6 +89,8 @@ class OZG_Fuzz
             detail = detail + ", sleights " + s_Sleights.ToString() + " (refused " + s_SleightsRefused.ToString() + ")";
         if (s_ShowRate > 0)
             detail = detail + OZG_ShowFuzz.Said();
+        if (s_Twins > 0)
+            detail = detail + ", a deck of " + s_Twins.ToString() + " cards more, copies";
         detail = detail + ", with a loser " + s_WithLoser.ToString() + ", without " + s_NoLoser.ToString();
         detail = detail + ", 0 defects, " + ms.ToString() + " ms";
         return true;
@@ -149,6 +155,12 @@ class OZG_Fuzz
         for (i = 0; i < n; i++)
             seats.Insert(i);
 
+        if (s_Twins > 0)
+        {
+            array<ref OZG_DealCard> deckCards = new array<ref OZG_DealCard>();
+            OZG_GFuzz.WithTwins(game, s_Twins, chance, deckCards);
+            game.TakeCards(deckCards);
+        }
         string refusal;
         if (!game.Begin(seats, options, chance, "host=0", refusal))
             return "the deal for " + n.ToString() + " was refused with " + refusal;

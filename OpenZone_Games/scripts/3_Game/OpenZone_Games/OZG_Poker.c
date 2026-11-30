@@ -325,6 +325,81 @@ class OZG_Poker : OZG_CardGame
         return s.Folded == 0;
     }
 
+    // The button of a deal to `seats` (an index into them), the seat that
+    // deals it: the seat after the one that had it, else the host's; a seat
+    // with no chips sits the hand out and takes no button. A button whose
+    // seat is out of this deal moves to the first seat with chips after his
+    // place, round the table. Begin and DealerSeat both ask it, the stacks
+    // taken first.
+    protected int ButtonFor(array<int> seats, string hint)
+    {
+        int n = seats.Count();
+        if (n == 0)
+            return -1;
+        int was = OZG_Game.HintInt(hint, OZG_PokerConst.HINT_BUTTON, -1);
+        int b = -1;
+        int k;
+        if (was >= 0)
+        {
+            int at = seats.Find(was);
+            if (at >= 0)
+            {
+                b = ChipsAfter(seats, at);
+            }
+            else
+            {
+                for (k = 0; k < n; k++)
+                {
+                    if (seats[k] > was && StakeFor(seats[k]) > 0)
+                    {
+                        b = k;
+                        break;
+                    }
+                }
+                if (b < 0)
+                    b = ChipsAfter(seats, n - 1);
+            }
+        }
+        if (b < 0)
+        {
+            b = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
+            if (b < 0 || StakeFor(seats[b]) <= 0)
+                b = ChipsAfter(seats, n - 1);
+        }
+        if (b < 0)
+            b = 0;
+        return b;
+    }
+
+    // The next index after `from` whose seat has chips, round the list; -1
+    // for none.
+    protected int ChipsAfter(array<int> seats, int from)
+    {
+        int n = seats.Count();
+        for (int k = 1; k <= n; k++)
+        {
+            int j = (from + k) % n;
+            if (StakeFor(seats[j]) > 0)
+                return j;
+        }
+        return -1;
+    }
+
+    override int DealerSeat(array<int> seats, string hint)
+    {
+        int b = ButtonFor(seats, hint);
+        if (b < 0)
+            return -1;
+        return seats[b];
+    }
+
+    override int DealtBy()
+    {
+        if (!m_S || m_S.Button < 0)
+            return -1;
+        return SeatNoAt(m_S.Button);
+    }
+
     // The next seat after `from` still in the hand; -1 for none.
     protected int NextIn(int from)
     {
@@ -439,36 +514,8 @@ class OZG_Poker : OZG_CardGame
         s.StockCards.Copy(deck);
         m_S = s;
 
-        // The button: the seat after the one that had it, else the host's.
-        int was = OZG_Game.HintInt(hint, OZG_PokerConst.HINT_BUTTON, -1);
-        int b = -1;
-        if (was >= 0)
-        {
-            int at = seats.Find(was);
-            if (at >= 0)
-            {
-                b = NextIn(at);
-            }
-            else
-            {
-                for (i = 0; i < n; i++)
-                {
-                    if (seats[i] > was && Active(i))
-                    {
-                        b = i;
-                        break;
-                    }
-                }
-            }
-        }
-        if (b < 0)
-        {
-            b = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
-            if (b < 0 || !Active(b))
-                b = NextIn(n - 1);
-        }
-        if (b < 0)
-            b = 0;
+        // The button, who deals (ButtonFor).
+        int b = ButtonFor(seats, hint);
         s.Button = b;
 
         for (i = 0; i < n; i++)

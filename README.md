@@ -89,7 +89,12 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
 - **Four more games** (2026-11-25): ochko (twenty-one with a bank), Texas hold'em with no
   limit, preferans by the Sochi convention (three players) and bridge (four, Chicago
   vulnerability, each deal scored as in duplicate). The host chooses the game between
-  deals; the window draws them from one table view every game shares. Their rules were
+  deals; the window draws them from one table view every game shares. **Who deals** is the
+  game's own rule (2026-11-30): hold'em's button, ochko's banker, the next seat round
+  preferans and bridge, durak's durak of the game before; the host deals the first deal.
+  Only the dealer presses "Deal" and does the dealer's sleights; a deck holding cards alike
+  (put in from another deck) plays through every game
+  ([docs/2026-11-30-dealer-by-rules.md](docs/2026-11-30-dealer-by-rules.md)). Their rules were
   played by script on the stand, thousands of deals each with every card and every chip
   accounted for after every move, and all four were played in the window, in English and
   in Ukrainian

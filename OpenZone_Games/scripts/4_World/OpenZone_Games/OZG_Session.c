@@ -532,6 +532,9 @@ class OZG_Session
         v.OptVals.Copy(m_R.OptVals);
         v.HostSeat = SeatOf(m_R.HostUid);
         v.HostName = m_R.HostName;
+        // Who deals the next deal, by the game's rules: his window shows
+        // "Deal" and the dealer's frame, the others' who deals.
+        v.DealerSeat = NextDealer();
         v.HostFree = 0;
         if (HostFree())
             v.HostFree = 1;
@@ -718,9 +721,9 @@ class OZG_Session
             m_Game.NoticesFor(seat, uid, v.Notices);
         }
         // Sleights (card sharp's design §6, §10): in play, for a player dealt
-        // in; between deals, for the dealer, who is the host on his seat, with
-        // the cards of the deck he reads. Each head is made for its player
-        // alone, as the reads are.
+        // in; between deals, for the dealer by the rules (the head's
+        // DealerSeat), with the cards of the deck he reads. Each head is made
+        // for its player alone, as the reads are.
         SleightHead(v, uid, seat, dealt);
         StakeHead(v, uid);
         // What this player may do with his hand (show-hand design): set for
@@ -1524,6 +1527,15 @@ class OZG_Session
             return "";
         }
 
+        // The deal is the dealer's by the rules (the owner's word,
+        // 2026-11-30); the host's only where the game names no dealer.
+        if (op == OZG_Const.OP_DEAL)
+        {
+            if (!MayDeal(uid))
+                return OZG_Const.SAY_NOT_DEALER;
+            return Deal(player, uid, ask.Stack);
+        }
+
         // The rest is the host's.
         if (!IsHost(uid))
             return OZG_Const.SAY_NOT_HOST;
@@ -1539,9 +1551,6 @@ class OZG_Session
 
         if (op == OZG_Const.OP_OPT)
             return Opt(ask.OptId, ask.OptValue);
-
-        if (op == OZG_Const.OP_DEAL)
-            return Deal(player, uid, ask.Stack);
 
         if (op == OZG_Const.OP_KICK)
         {
@@ -1615,6 +1624,100 @@ class OZG_Session
         return OZG_Const.SAY_BAD_OPTION;
     }
 
+    // The seats a deal would take now: the taken ones (a kept seat is not
+    // dealt in), and at a game for stakes those with chips, their chips in
+    // `amounts` (design §3). "" or why not.
+    protected string DealSeats(OZG_Game game, array<int> seats, array<int> amounts)
+    {
+        seats.Clear();
+        amounts.Clear();
+        int i;
+        for (i = 0; i < m_R.Seats.Count(); i++)
+        {
+            if (m_R.Seats[i].St == OZG_Const.SEAT_TAKEN)
+                seats.Insert(i);
+        }
+        if (seats.Count() < game.MinPlayers() || seats.Count() > game.MaxPlayers())
+            return OZG_Const.NO_PLAYERS;
+        if (!game.UsesStakes())
+            return "";
+        array<int> withChips = new array<int>();
+        for (i = 0; i < seats.Count(); i++)
+        {
+            int chips = ChipsOf(m_R.Seats[seats[i]].Uid);
+            if (chips <= 0)
+                continue;
+            withChips.Insert(seats[i]);
+            amounts.Insert(chips);
+        }
+        if (withChips.Count() < game.MinPlayers())
+            return OZG_Const.SAY_NO_CHIPS;
+        seats.Copy(withChips);
+        return "";
+    }
+
+    // What the next deal should know: the host's seat, and what the game
+    // that ended said -- unless the seat it named has another player now. A
+    // seat that is out of the deal (a hold'em player with no chips) or free
+    // keeps the hint: hold'em moves its button past it, and the games that
+    // name a player (the durak, the banker) find him not dealt in and begin
+    // afresh. (Before 2026-11-30 a seat out of the deal dropped the hint, and
+    // the button went back to the host.)
+    protected string DealHint()
+    {
+        string hint = "";
+        int hostSeat = SeatOf(m_R.HostUid);
+        if (hostSeat >= 0)
+            hint = OZG_Const.HINT_HOST + "=" + hostSeat.ToString();
+        if (m_R.Hint == "" || m_R.HintUid == "")
+            return hint;
+        int eq = m_R.Hint.IndexOf("=");
+        if (eq <= 0)
+            return hint;
+        int named = m_R.Hint.Substring(eq + 1, m_R.Hint.Length() - eq - 1).ToInt();
+        if (named < 0 || named >= m_R.Seats.Count())
+            return hint;
+        string holder = m_R.Seats[named].Uid;
+        if (holder != "" && holder != m_R.HintUid)
+            return hint;
+        if (hint != "")
+            hint = hint + ";";
+        return hint + m_R.Hint;
+    }
+
+    // Who deals the next deal (the owner's word, 2026-11-30: "the dealer must
+    // be the one on whom it falls by the rules"): the seat the game's own
+    // rules name for the seats a deal would take now -- hold'em's button,
+    // ochko's banker, the next dealer round preferans and bridge, durak's
+    // durak. -1 while a deal is played, when no deal can be made, and for a
+    // game that names none (dice, boards: the host starts them).
+    int NextDealer()
+    {
+        if (m_R.St == OZG_Const.ST_PLAYING)
+            return -1;
+        OZG_Game game = OZG_Games.Create(m_R.GameId);
+        if (!game)
+            return -1;
+        array<int> seats = new array<int>();
+        array<int> amounts = new array<int>();
+        if (DealSeats(game, seats, amounts) != "")
+            return -1;
+        if (game.UsesStakes())
+            game.TakeStacks(seats, amounts);
+        string hint = DealHint();
+        return game.DealerSeat(seats, hint);
+    }
+
+    // May this player press "Deal": the dealer by the rules, or, where the
+    // game names none (or no deal can be made yet), the host.
+    protected bool MayDeal(string uid)
+    {
+        int dealer = NextDealer();
+        if (dealer < 0)
+            return IsHost(uid);
+        return uid != "" && SeatOf(uid) == dealer;
+    }
+
     protected string Deal(PlayerBase player, string uid, string stackText)
     {
         if (m_R.St == OZG_Const.ST_PLAYING)
@@ -1627,33 +1730,12 @@ class OZG_Session
         if (!game)
             return OZG_Const.NO_GAME;
 
-        // A kept seat is not dealt in.
         array<int> seats = new array<int>();
-        int i;
-        for (i = 0; i < m_R.Seats.Count(); i++)
-        {
-            if (m_R.Seats[i].St == OZG_Const.SEAT_TAKEN)
-                seats.Insert(i);
-        }
-        if (seats.Count() < game.MinPlayers() || seats.Count() > game.MaxPlayers())
-            return OZG_Const.NO_PLAYERS;
-        // A game for stakes deals the seats with chips (design §3).
         array<int> amounts = new array<int>();
-        if (game.UsesStakes())
-        {
-            array<int> withChips = new array<int>();
-            for (i = 0; i < seats.Count(); i++)
-            {
-                int chips = ChipsOf(m_R.Seats[seats[i]].Uid);
-                if (chips <= 0)
-                    continue;
-                withChips.Insert(seats[i]);
-                amounts.Insert(chips);
-            }
-            if (withChips.Count() < game.MinPlayers())
-                return OZG_Const.SAY_NO_CHIPS;
-            seats.Copy(withChips);
-        }
+        string seatsWhy = DealSeats(game, seats, amounts);
+        if (seatsWhy != "")
+            return seatsWhy;
+        int i;
 
         map<string, string> options = new map<string, string>();
         for (i = 0; i < m_R.OptIds.Count(); i++)
@@ -1662,28 +1744,7 @@ class OZG_Session
                 options.Set(m_R.OptIds[i], m_R.OptVals[i]);
         }
 
-        // What the next deal should know: the host's seat, and what the game
-        // that ended said -- unless the seat it named has another player now.
-        string hint = "";
-        int hostSeat = SeatOf(m_R.HostUid);
-        if (hostSeat >= 0)
-            hint = OZG_Const.HINT_HOST + "=" + hostSeat.ToString();
-        if (m_R.Hint != "" && m_R.HintUid != "")
-        {
-            int named = SeatOf(m_R.HintUid);
-            bool same = named >= 0 && seats.Find(named) >= 0;
-            if (same)
-            {
-                int eq = m_R.Hint.IndexOf("=");
-                same = eq > 0 && m_R.Hint.Substring(eq + 1, m_R.Hint.Length() - eq - 1).ToInt() == named;
-            }
-            if (same)
-            {
-                if (hint != "")
-                    hint = hint + ";";
-                hint = hint + m_R.Hint;
-            }
-        }
+        string hint = DealHint();
 
         // The cards of this deal are the cards the deck holds that are of the
         // game's set, however many of a face there are. A place that lost its
@@ -1767,7 +1828,17 @@ class OZG_Session
             m_Draws.Clear();
         if (!stack.Empty())
             CountSleight(uid, stack.Sleights());
-        AddLog("deal");
+        // Who dealt, for the log ("Taras роздає"): his seat and his name then.
+        if (dealer >= 0)
+        {
+            string dealerLine = "deal " + dealer.ToString();
+            dealerLine = dealerLine + " " + m_R.Seats[dealer].Name;
+            AddLog(dealerLine);
+        }
+        else
+        {
+            AddLog("deal");
+        }
         Settle();
         // Noticing (design §5): after the deal and before anybody is sent it,
         // so that a card noticed now is in the first view of this deal.
@@ -2215,10 +2286,10 @@ class OZG_Session
             return OZG_Const.SAY_SLEIGHT_OFF;
         if (mine < 0 || m_R.Seats[mine].St != OZG_Const.SEAT_TAKEN)
             return OZG_Const.SAY_NOT_SEATED;
-        if (!IsHost(uid))
-            return OZG_Const.SAY_NOT_HOST;
         if (m_R.St == OZG_Const.ST_PLAYING)
             return OZG_Const.SAY_PLAYING;
+        if (mine != NextDealer())
+            return OZG_Const.SAY_NOT_DEALER;
         if (!Present(player))
             return OZG_Const.SAY_TOO_FAR;
         OZG_Game kind = OZG_Games.Sample(m_R.GameId);
@@ -2340,8 +2411,9 @@ class OZG_Session
 
     // What a head says of sleights to its player (card sharp's design §10):
     // in play, how many he did and may, when he was dealt in; between deals,
-    // to the dealer -- the host on his own seat -- the same, how many cards he
-    // may choose, and the cards of the deck he reads.
+    // to the dealer -- by the game's rules since 2026-11-30, the host on his
+    // own seat before -- the same, how many cards he may choose, and the
+    // cards of the deck he reads.
     protected void SleightHead(OZG_WView v, string uid, int seat, bool dealt)
     {
         v.SleightsUsed = 0;
@@ -2374,7 +2446,7 @@ class OZG_Session
         // his three.
         if (!kind.DealerSleights())
             return;
-        if (!IsHost(uid) || m_R.Seats[seat].St != OZG_Const.SEAT_TAKEN)
+        if (seat != v.DealerSeat || m_R.Seats[seat].St != OZG_Const.SEAT_TAKEN)
             return;
         v.SleightsMost = cfg.SleightsPerDeal;
         if (kind.SleightKind(OZG_Const.SLEIGHT_PICK))

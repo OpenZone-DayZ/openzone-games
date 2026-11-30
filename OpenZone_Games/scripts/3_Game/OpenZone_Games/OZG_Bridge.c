@@ -349,6 +349,42 @@ class OZG_Bridge : OZG_CardGame
 
     // ---- the deal -------------------------------------------------------------
 
+    // The dealer of a deal to `seats` (an index into them): the seat after
+    // the one that dealt before -- the same one again for a deal passed out
+    // -- else the host's, else the first. Begin and DealerSeat both ask it.
+    protected int DealerFor(array<int> seats, string hint)
+    {
+        int n = seats.Count();
+        if (n == 0)
+            return -1;
+        int at = seats.Find(OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_DEALER, -1));
+        if (at >= 0)
+        {
+            if (OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_REDEAL, 0) == 1)
+                return at;
+            return (at + 1) % n;
+        }
+        int d = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
+        if (d < 0)
+            d = 0;
+        return d;
+    }
+
+    override int DealerSeat(array<int> seats, string hint)
+    {
+        int d = DealerFor(seats, hint);
+        if (d < 0)
+            return -1;
+        return seats[d];
+    }
+
+    override int DealtBy()
+    {
+        if (!m_S || m_S.Dealer < 0)
+            return -1;
+        return SeatNoAt(m_S.Dealer);
+    }
+
     override bool Begin(array<int> seats, map<string, string> options, OZG_Random chance, string hint, out string refusal)
     {
         refusal = "";
@@ -392,32 +428,24 @@ class OZG_Bridge : OZG_CardGame
         for (i = 0; i < 4; i++)
             SortBySuit(s.SeatList[i].Held, "shcd");
 
-        // The dealer, the deal of the set, the totals.
+        // The dealer (DealerFor), the deal of the set, the totals.
         int was = OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_DEALER, -1);
         int at = seats.Find(was);
+        s.Dealer = DealerFor(seats, hint);
         if (at >= 0)
         {
             s.TotalNS = OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_NS, 0);
             s.TotalEW = OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_EW, 0);
             int k0 = OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_DEAL, 0);
             if (OZG_Game.HintInt(hint, OZG_BridgeConst.HINT_REDEAL, 0) == 1)
-            {
-                s.Dealer = at;
                 s.DealNo = k0;
-            }
             else
-            {
-                s.Dealer = (at + 1) % 4;
                 s.DealNo = k0 % 4 + 1;
-            }
             if (s.DealNo < 1 || s.DealNo > 4)
                 s.DealNo = 1;
         }
         else
         {
-            s.Dealer = seats.Find(OZG_Game.HintInt(hint, OZG_Const.HINT_HOST, -1));
-            if (s.Dealer < 0)
-                s.Dealer = 0;
             s.DealNo = 1;
         }
         s.Phase = OZG_BridgeConst.AUCTION;

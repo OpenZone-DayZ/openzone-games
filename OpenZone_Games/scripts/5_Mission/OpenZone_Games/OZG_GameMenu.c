@@ -2633,17 +2633,12 @@ class OZG_GameMenu : UIScriptedMenu
             }
             if (seated < 2)
                 status = Tr("STR_OZG_ST_NEED_TWO");
-            else if (m_V.IsHost == 1)
-                status = Tr("STR_OZG_ST_LOBBY_HOST");
             else
-                status = Tr("STR_OZG_ST_LOBBY");
+                status = DealStatus();
         }
         else if (m_Pub && m_Pub.Ended == 1)
         {
-            if (m_V.IsHost == 1)
-                status = Tr("STR_OZG_ST_LOBBY_HOST");
-            else
-                status = Tr("STR_OZG_ST_LOBBY");
+            status = DealStatus();
         }
         else if (m_Pub)
         {
@@ -2786,6 +2781,9 @@ class OZG_GameMenu : UIScriptedMenu
         string later = GenLogWord(head, rest);
         if (later != "")
             return later;
+        // "deal <seat>": who dealt (since 2026-11-30); a log of before says "deal".
+        if (head == "deal" && rest != "")
+            return Tr1("STR_OZG_LOG_DEAL_BY", LogWho(rest));
         if (head == "deal")
             return Tr("STR_OZG_LOG_DEAL");
         if (head == "sit")
@@ -2899,12 +2897,11 @@ class OZG_GameMenu : UIScriptedMenu
         // A game with no variant (bridge) has no button for it.
         string variant = VariantLabel();
         SetLabel(m_BtnVariant, Caps(Tr1("STR_OZG_WIN_VARIANT", variant)));
-        if (host && !playing)
-        {
-            if (variant != "")
-                shown.Insert(m_BtnVariant);
+        if (host && !playing && variant != "")
+            shown.Insert(m_BtnVariant);
+        // "Deal" is the dealer's by the rules (IDeal), the host's no more.
+        if (IDeal() && !playing)
             shown.Insert(m_BtnDeal);
-        }
         if (!host && seated && m_V.HostFree == 1)
             shown.Insert(m_BtnTakeHost);
         if (pickTaken)
@@ -3033,7 +3030,36 @@ class OZG_GameMenu : UIScriptedMenu
     {
         if (!m_V || m_V.St == OZG_Const.ST_PLAYING)
             return false;
-        return m_V.IsHost == 1 && m_V.Mine >= 0 && m_V.SleightsMost > 0;
+        return IDeal() && m_V.Mine >= 0 && m_V.SleightsMost > 0;
+    }
+
+    // Does this player deal the next deal: the dealer by the game's rules
+    // (the head's DealerSeat; the owner's word, 2026-11-30), or the host
+    // where the head names none (no deal can be made yet: his press is told
+    // why).
+    protected bool IDeal()
+    {
+        if (!m_V)
+            return false;
+        if (m_V.DealerSeat >= 0)
+            return m_V.Mine >= 0 && m_V.Mine == m_V.DealerSeat;
+        return m_V.IsHost == 1;
+    }
+
+    // The status line between deals, when the table may deal: the dealer is
+    // told to deal (the host who deals, to choose the variant first), the
+    // others who deals.
+    protected string DealStatus()
+    {
+        if (IDeal())
+        {
+            if (m_V.IsHost == 1 && VariantLabel() != "")
+                return Tr("STR_OZG_ST_LOBBY_HOST");
+            return Tr("STR_OZG_ST_YOU_DEAL");
+        }
+        if (m_V.DealerSeat >= 0)
+            return Tr1("STR_OZG_ST_DEALER", SeatName(m_V.DealerSeat));
+        return Tr("STR_OZG_ST_LOBBY");
     }
 
     protected bool PlayMode(string mode)
@@ -4795,6 +4821,10 @@ class OZG_GameMenu : UIScriptedMenu
         string own = "";
         if (m_GOwn && m_V.St != OZG_Const.ST_LOBBY)
             own = Words(m_GOwn.Status);
+        // The dealer's frame lies where the line stands ("У вас: пара" of the
+        // deal that ended lay over the row of cards he reads: seen on the stand).
+        if (Dealing())
+            own = "";
         m_Hint.SetText(own);
 
         string status = "";
@@ -4820,12 +4850,8 @@ class OZG_GameMenu : UIScriptedMenu
                 status = Tr1("STR_OZG_G_ST_NEED", least.ToString());
             else if (seated > most)
                 status = Tr1("STR_OZG_G_ST_TOO_MANY", most.ToString());
-            else if (m_V.IsHost == 1 && VariantLabel() == "")
-                status = Tr("STR_OZG_G_ST_DEAL");
-            else if (m_V.IsHost == 1)
-                status = Tr("STR_OZG_ST_LOBBY_HOST");
             else
-                status = Tr("STR_OZG_ST_LOBBY");
+                status = DealStatus();
         }
         else
         {
