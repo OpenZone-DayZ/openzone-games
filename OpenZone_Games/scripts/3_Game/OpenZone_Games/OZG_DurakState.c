@@ -105,9 +105,16 @@ class OZG_DurakState
     // The names of the cards sleights took out of the deal, never given to a
     // card again in this deal.
     ref array<string> Gone;
+    // The seats whose players laid their hands open by choice, by index
+    // (show-hand design). Kept here and not on the seat, and no VERSION of its
+    // own: a game saved before it has none, and the state, made with `new`
+    // before the file is read into it, keeps its own empty list (a seat the
+    // loader makes would hold raw memory in a field the file lacks).
+    ref array<int> ShownHands;
 
     void OZG_DurakState()
     {
+        ShownHands = new array<int>();
         SeatList = new array<ref OZG_DurakSeat>();
         StockCards = new array<string>();
         DiscardCards = new array<string>();
@@ -131,10 +138,16 @@ class OZG_DurakSeatPublic
     // The look of each card's back, the lowest first: what anybody at the
     // table sees of a hand.
     ref array<int> Backs;
+    // A hand its player laid open (show-hand design): its cards and the look
+    // of each, Backs then empty.
+    ref array<string> Faces;
+    ref array<int> FaceLooks;
 
     void OZG_DurakSeatPublic()
     {
         Backs = new array<int>();
+        Faces = new array<string>();
+        FaceLooks = new array<int>();
     }
 }
 

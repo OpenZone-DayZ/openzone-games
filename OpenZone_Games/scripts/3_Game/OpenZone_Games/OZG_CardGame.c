@@ -27,13 +27,14 @@ class OZG_CardGame : OZG_Game
         return -1;
     }
 
-    // The cards seat index i holds that lie face down for the others.
+    // The cards seat index i holds that the rules lay face down for the
+    // others (a hand its player laid open by choice: FaceDownAt).
     protected void HiddenAt(int i, array<string> into)
     {
         into.Clear();
     }
 
-    // The cards of seat index i that lie face up for everybody.
+    // The cards of seat index i that the rules lay face up for everybody.
     protected void ShownAt(int i, array<string> into)
     {
         into.Clear();
@@ -55,6 +56,102 @@ class OZG_CardGame : OZG_Game
     protected void AllCards(array<string> into)
     {
         into.Clear();
+    }
+
+    // The seats whose players laid their hands open by choice (show-hand
+    // design), by index: the state's own list, so that a save keeps it.
+    protected array<int> ShownList()
+    {
+        return null;
+    }
+
+    // ---- a hand shown by choice ----------------------------------------------
+    //
+    // HiddenAt and ShownAt say what the rules lay face down and face up; a hand
+    // its player laid open lies face up whatever the rules say. Everything the
+    // base makes of a hand asks these two.
+
+    protected bool ChoseOpen(int i)
+    {
+        array<int> shown = ShownList();
+        return shown && shown.Find(i) >= 0;
+    }
+
+    protected void FaceDownAt(int i, array<string> into)
+    {
+        HiddenAt(i, into);
+        if (ChoseOpen(i))
+            into.Clear();
+    }
+
+    protected void FaceUpAt(int i, array<string> into)
+    {
+        ShownAt(i, into);
+        if (!ChoseOpen(i))
+            return;
+        array<string> down = new array<string>();
+        HiddenAt(i, down);
+        for (int k = 0; k < down.Count(); k++)
+            into.Insert(down[k]);
+    }
+
+    override int ShowState(int seat)
+    {
+        int i = IndexOfSeatNo(seat);
+        if (i < 0)
+            return OZG_Const.HAND_NOTHING;
+        // Nothing the rules lay face down: no cards, or a hand the rules
+        // opened (a dummy, a showdown), which no choice closes.
+        array<string> down = new array<string>();
+        HiddenAt(i, down);
+        if (down.Count() == 0)
+            return OZG_Const.HAND_NOTHING;
+        if (ChoseOpen(i))
+            return OZG_Const.HAND_MAY_CLOSE;
+        return OZG_Const.HAND_MAY_OPEN;
+    }
+
+    override bool ShowHand(int seat, bool open, out string refusal)
+    {
+        refusal = OZG_Const.SAY_CANNOT;
+        array<int> shown = ShownList();
+        int i = IndexOfSeatNo(seat);
+        if (!shown || i < 0)
+            return false;
+        int state = ShowState(seat);
+        if (open)
+        {
+            if (state != OZG_Const.HAND_MAY_OPEN)
+                return false;
+            shown.Insert(i);
+            HearSound(OZG_SoundIds.TRUMP);
+        }
+        else
+        {
+            if (state != OZG_Const.HAND_MAY_CLOSE)
+                return false;
+            shown.RemoveItem(i);
+            HearSound(OZG_SoundIds.PICKUP);
+        }
+        refusal = "";
+        return true;
+    }
+
+    // A list of shown hands as a reloaded state carries it: kept when it is
+    // there and holds seat indices only, a new empty one otherwise (a game
+    // saved before 2026-11-30 has none).
+    static array<int> ShownRead(array<int> loaded, int seats)
+    {
+        array<int> into = new array<int>();
+        if (!loaded)
+            return into;
+        for (int i = 0; i < loaded.Count(); i++)
+        {
+            int at = loaded[i];
+            if (at >= 0 && at < seats && into.Find(at) < 0)
+                into.Insert(at);
+        }
+        return into;
     }
 
     // ---- the cards of a deal -------------------------------------------------
@@ -246,7 +343,7 @@ class OZG_CardGame : OZG_Game
             int other = SeatNoAt(i);
             if (other == seat)
                 continue;
-            HiddenAt(i, hidden);
+            FaceDownAt(i, hidden);
             for (int h = 0; h < hidden.Count(); h++)
                 ReadOne(other, hidden[h], uid, into);
         }
@@ -288,7 +385,7 @@ class OZG_CardGame : OZG_Game
             int other = SeatNoAt(i);
             if (other == seat)
                 continue;
-            HiddenAt(i, cards);
+            FaceDownAt(i, cards);
             for (h = 0; h < cards.Count(); h++)
                 NoticeBack(other, cards[h], uid, into);
         }
@@ -299,13 +396,13 @@ class OZG_CardGame : OZG_Game
         int mine = IndexOfSeatNo(seat);
         if (mine >= 0)
         {
-            HiddenAt(mine, cards);
+            FaceDownAt(mine, cards);
             for (h = 0; h < cards.Count(); h++)
                 NoticeFace(cards[h], uid, into);
         }
         for (i = 0; i < n; i++)
         {
-            ShownAt(i, cards);
+            FaceUpAt(i, cards);
             for (h = 0; h < cards.Count(); h++)
                 NoticeFace(cards[h], uid, into);
         }
@@ -382,12 +479,12 @@ class OZG_CardGame : OZG_Game
         OZG_GSeat g = new OZG_GSeat();
         g.SeatNo = SeatNoAt(i);
         array<string> cards = new array<string>();
-        HiddenAt(i, cards);
+        FaceDownAt(i, cards);
         int k;
         for (k = 0; k < cards.Count(); k++)
             g.Backs.Insert(LookOf(cards[k]));
         g.Backs.Sort();
-        ShownAt(i, cards);
+        FaceUpAt(i, cards);
         for (k = 0; k < cards.Count(); k++)
         {
             g.Faces.Insert(cards[k]);
@@ -421,9 +518,9 @@ class OZG_CardGame : OZG_Game
     protected void OwnHand(int i, OZG_GPrivate v)
     {
         array<string> cards = new array<string>();
-        HiddenAt(i, cards);
+        FaceDownAt(i, cards);
         array<string> open = new array<string>();
-        ShownAt(i, open);
+        FaceUpAt(i, open);
         for (int k = 0; k < open.Count(); k++)
         {
             if (cards.Find(open[k]) < 0)

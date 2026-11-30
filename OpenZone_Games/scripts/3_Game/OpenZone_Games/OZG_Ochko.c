@@ -70,12 +70,17 @@ class OZG_OchkoState
     // 1: the bank went to nothing this round.
     int Broken;
     ref array<ref OZG_DealCard> Dealt;
+    // The seats whose players laid their hands open by choice, by index
+    // (show-hand design); kept here, not on the seat, so that a game saved
+    // before it loads with none (OZG_CardGame.ShownRead).
+    ref array<int> ShownHands;
 
     void OZG_OchkoState()
     {
         SeatList = new array<ref OZG_OchkoSeat>();
         StockCards = new array<string>();
         Dealt = new array<ref OZG_DealCard>();
+        ShownHands = new array<int>();
         Turn = -1;
     }
 }
@@ -159,6 +164,13 @@ class OZG_Ochko : OZG_CardGame
         if (!m_S || i < 0 || i >= m_S.SeatList.Count())
             return -1;
         return m_S.SeatList[i].SeatNo;
+    }
+
+    override protected array<int> ShownList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.ShownHands;
     }
 
     protected bool Open(int i)
@@ -1158,6 +1170,7 @@ class OZG_Ochko : OZG_CardGame
         array<ref OZG_DealCard> made = new array<ref OZG_DealCard>();
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
+        s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
         OZG_OchkoState before = m_S;
         m_S = s;
         string why;

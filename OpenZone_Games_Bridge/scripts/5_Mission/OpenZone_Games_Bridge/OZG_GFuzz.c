@@ -38,6 +38,10 @@ class OZG_GFuzz
         int every = OZG_VerbOps.Arg(args, "reload", "7").ToInt();
         if (every < 1)
             every = 7;
+        // Per mille of moves: a hand opened or closed by chance before the move
+        // (the show-hand design), and after the deal's end a few more.
+        int showRate = OZG_VerbOps.Arg(args, "show", "0").ToInt();
+        OZG_ShowFuzz.Reset();
         map<string, string> options = new map<string, string>();
         OZG_VerbOps.Pairs(OZG_VerbOps.Arg(args, "opt", ""), options);
 
@@ -129,6 +133,17 @@ class OZG_GFuzz
                     detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " seat " + actor.ToString() + " is waited for with no move: " + game.Brief();
                     return true;
                 }
+                if (showRate > 0 && chance.Below(1000) < showRate)
+                {
+                    defect = OZG_ShowFuzz.ShowOne(game, dealt, chance);
+                    if (defect == "")
+                        defect = Check(game, dealt, total);
+                    if (defect != "")
+                    {
+                        detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after a hand shown: " + defect;
+                        return true;
+                    }
+                }
                 string move;
                 if (chance.Below(100) < wild)
                     move = can[chance.Below(can.Count())];
@@ -160,6 +175,20 @@ class OZG_GFuzz
                     }
                 }
             }
+            // A hand may be shown after the deal's end too, until the next deal.
+            for (int after = 0; showRate > 0 && after < 3; after++)
+            {
+                defect = OZG_ShowFuzz.ShowOne(game, dealt, chance);
+                if (defect == "")
+                    defect = Check(game, dealt, total);
+                if (defect == "")
+                    defect = Reload(id, game);
+                if (defect != "")
+                {
+                    detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " a hand shown after the end: " + defect;
+                    return true;
+                }
+            }
             ended++;
             if (steps > longest)
                 longest = steps;
@@ -180,6 +209,8 @@ class OZG_GFuzz
             detail = detail + ", rebuys " + rebuys.ToString();
         if (id == OZG_PrefConst.GAME_ID)
             detail = detail + ", pools closed " + closed.ToString();
+        if (showRate > 0)
+            detail = detail + OZG_ShowFuzz.Said();
         detail = detail + ", 0 defects, " + ms.ToString() + " ms; last hint " + hint;
         return true;
     }
@@ -217,7 +248,11 @@ class OZG_GFuzz
             if (!JsonFileLoader<OZG_GPrivate>.LoadData(own, gv, err))
                 return "the view of seat " + dealt[k].ToString() + " does not read: " + err;
         }
-        return "";
+        // Every hand of cards as the game says it lies (show-hand design); a
+        // board's or dice's view has no hand to lay open.
+        if (game.SetKind() != OZG_Const.SET_CARDS)
+            return "";
+        return OZG_ShowFuzz.CheckGeneric(game, dealt);
     }
 
     // hold'em's hands on known cases: each line "cards > cards" or "cards =

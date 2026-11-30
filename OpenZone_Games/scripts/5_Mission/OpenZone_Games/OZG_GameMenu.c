@@ -162,6 +162,10 @@ class OZG_GameMenu : UIScriptedMenu
     protected int m_PickedSeat;
     protected bool m_AskStand;
     protected bool m_AskFold;
+    // The player's own hand laid open for the table (show-hand design): the
+    // button under the moment's, and whether a first click armed it.
+    protected Widget m_BtnShow;
+    protected bool m_AskShow;
 
     // ---- the card sharp's phase 4 (design §6, §10) ---------------------------
     // The pockets' strip, the panel of sleights, the dealer's frame.
@@ -1308,6 +1312,19 @@ class OZG_GameMenu : UIScriptedMenu
         return OZG_CardSpot.Make(cx, cy, w, h, a);
     }
 
+    // A card of a hand laid open at the seat `no` (PaintOpenFan): as SpotOfFan,
+    // the faces being larger than backs.
+    OZG_CardSpot SpotOfOpenFan(OZG_WView v, int no, int index, int count)
+    {
+        OZG_CardSpot s = SpotOfFan(v, no, index, count);
+        if (s)
+        {
+            s.W = s.W * OPEN_FAN;
+            s.H = s.H * OPEN_FAN;
+        }
+        return s;
+    }
+
     // The index-th of `count` cards of the player's own hand, faces, in the
     // order the window shows them (SortHand).
     OZG_CardSpot SpotOfHand(int index, int count)
@@ -1738,6 +1755,7 @@ class OZG_GameMenu : UIScriptedMenu
         PaintTable();
         PaintHand();
         PaintMoment();
+        PaintShow();
         PaintColumn();
         PaintLog();
         PaintSleights();
@@ -1912,7 +1930,13 @@ class OZG_GameMenu : UIScriptedMenu
         if (Generic())
             GenSeatCards(no, spot.X, spot.Y, spot.Turn, spot.Scale);
         else if (BacksOf(no, g) && !Dealing())
-            PaintFan(spot.X, spot.Y, spot.Turn, spot.Scale, g.CardCount, g.Backs, no);
+        {
+            // A hand its player laid open shows its faces (show-hand design).
+            if (g.Faces && g.Faces.Count() > 0)
+                PaintOpenFan(spot.X, spot.Y, spot.Turn, spot.Scale, g, no);
+            else
+                PaintFan(spot.X, spot.Y, spot.Turn, spot.Scale, g.CardCount, g.Backs, no);
+        }
 
         string root = "OZG_PlateClassic";
         if (m_Style == "stalker")
@@ -2073,14 +2097,15 @@ class OZG_GameMenu : UIScriptedMenu
         m_MyName.SetText(Caps(name));
         bool turn;
         string roleText;
-        float plateW = m_Look.MyPlateW;
         if (Generic())
-        {
             roleText = GenRole(no, turn);
-            plateW = GenPlateWidth(roleText, plateW);
-        }
         else
             roleText = RoleOf(no, turn);
+        // The player's own hand lying face up for the table (show-hand design):
+        // his plate says so, and grows to hold the line as a later game's does.
+        if (no == m_V.Mine && MyHandOpen())
+            roleText = Joined(roleText, Tr("STR_OZG_WIN_SHOWN_MARK"));
+        float plateW = GenPlateWidth(roleText, m_Look.MyPlateW);
         m_MyRole.SetText(roleText);
         FitMyPlate(plateW);
         if (turn)
@@ -2096,7 +2121,28 @@ class OZG_GameMenu : UIScriptedMenu
         }
         OZG_DurakSeatPublic g;
         if (m_V.Mine < 0 && BacksOf(no, g))
-            PaintFan(m_Look.HandX, m_Look.HandY + 20, 0, 1, g.CardCount, g.Backs, no);
+        {
+            if (g.Faces && g.Faces.Count() > 0)
+                PaintOpenFan(m_Look.HandX, m_Look.HandY + 20, 0, 1, g, no);
+            else
+                PaintFan(m_Look.HandX, m_Look.HandY + 20, 0, 1, g.CardCount, g.Backs, no);
+        }
+    }
+
+    // Does the player's own hand lie face up for the table now: laid open by
+    // him (show-hand design), or by the rules (a dummy, a showdown, ochko's
+    // bank)?
+    protected bool MyHandOpen()
+    {
+        if (!m_V || m_V.Mine < 0 || m_V.St == OZG_Const.ST_LOBBY)
+            return false;
+        if (Generic())
+        {
+            OZG_GSeat gs = GenSeat(m_V.Mine);
+            return gs && gs.Faces.Count() > 0 && gs.Backs.Count() == 0;
+        }
+        OZG_DurakSeatPublic ds = GameSeat(m_V.Mine);
+        return ds && ds.Faces && ds.Faces.Count() > 0;
     }
 
     protected void PaintTable()
@@ -2589,6 +2635,59 @@ class OZG_GameMenu : UIScriptedMenu
         if (Dealing())
             status = "";
         m_Status.SetText(Caps(status));
+    }
+
+    // ------------------------------------------------------------ the hand shown (show-hand design)
+
+    // The player's own hand laid open for the table, or closed again: one
+    // button under the moment's, right of the hand, where the moves' buttons
+    // stack upwards from. Opening asks twice -- "Відкрити карти" arms it, "Так,
+    // відкрити" sends it, any other click takes the arming back; closing asks
+    // once.
+    protected void PaintShow()
+    {
+        int state = OZG_Const.HAND_NOTHING;
+        if (m_V && m_V.Mine >= 0 && m_V.St != OZG_Const.ST_LOBBY && !Dealing())
+            state = m_V.ShowHand;
+        if (state != OZG_Const.HAND_MAY_OPEN)
+            m_AskShow = false;
+        if (state == OZG_Const.HAND_NOTHING)
+        {
+            if (m_BtnShow)
+                m_BtnShow.Show(false);
+            return;
+        }
+        if (!m_BtnShow)
+        {
+            m_BtnShow = GenMake("Btn");
+            if (!m_BtnShow)
+                return;
+        }
+        string key = "STR_OZG_WIN_SHOW";
+        if (state == OZG_Const.HAND_MAY_CLOSE)
+            key = "STR_OZG_WIN_HIDE";
+        else if (m_AskShow)
+            key = "STR_OZG_WIN_SHOW_YES";
+        SetLabel(m_BtnShow, Caps(Tr(key)));
+        GenHot(m_BtnShow, m_AskShow);
+        PutAt(m_BtnShow, m_Look.MomentX, m_Look.MomentY + m_Look.MomentStep, GEN_BTN_W, GEN_BTN_H);
+    }
+
+    protected void ClickShow()
+    {
+        if (!m_V)
+            return;
+        if (m_V.ShowHand == OZG_Const.HAND_MAY_CLOSE)
+        {
+            Send(OZG_Const.OP_HIDE, "", -1, "", "", "", 0);
+            return;
+        }
+        if (m_V.ShowHand != OZG_Const.HAND_MAY_OPEN)
+            return;
+        m_AskShow = !m_AskShow;
+        if (!m_AskShow)
+            Send(OZG_Const.OP_SHOW, "", -1, "", "", "", 0);
+        PaintShow();
     }
 
     // The player a seat line of the log names: "<seat> <name>" since
@@ -3762,6 +3861,9 @@ class OZG_GameMenu : UIScriptedMenu
     // picks and, at a game for stakes, the requests and the chips.
 
     protected static const float GEN_BTN_W = 170;
+    // How much larger than a back a face is in a fan at a seat round the table
+    // (a dummy, a hand laid open): the faces are read, the backs counted.
+    static const float OPEN_FAN = 1.25;
     // A later game's plate grows to hold its line, at most this wide, and stays
     // between these edges of the table (layout units).
     protected static const float GEN_PLATE_MOST = 330;
@@ -4049,6 +4151,7 @@ class OZG_GameMenu : UIScriptedMenu
         m_GenColTexts.Clear();
         m_GenEdit = null;
         m_StakeEdit = null;
+        m_BtnShow = null;
         m_GenEditMove = "";
         m_GenFaceCodes.Clear();
         m_GenFaceX.Clear();
@@ -4096,13 +4199,42 @@ class OZG_GameMenu : UIScriptedMenu
     // pointer, a face this player may play lit.
     protected void GenFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat)
     {
+        PaintFaces(x, y, turn, scale, faces, looks, seat, false);
+    }
+
+    // A durak hand its player laid open (show-hand design): its faces as a
+    // fan, sorted as the player's own hand is (SortHand), every face keeping
+    // its fan's key for the flights.
+    protected void PaintOpenFan(float x, float y, float turn, float scale, OZG_DurakSeatPublic g, int seat)
+    {
+        string trumpSuit = "";
+        if (m_Pub)
+            trumpSuit = OZG_Cards.SuitOf(m_Pub.TrumpCard);
+        array<string> faces = new array<string>();
+        SortHand(g.Faces, trumpSuit, faces);
+        array<int> looks = new array<int>();
+        for (int i = 0; i < faces.Count(); i++)
+        {
+            string card = faces[i];
+            int at = g.Faces.Find(card);
+            looks.Insert(LookAt(g.FaceLooks, at));
+        }
+        PaintFaces(x, y, turn, scale, faces, looks, seat, true);
+    }
+
+    // A fan of faces at a seat round the table: a little larger than backs, a
+    // face this player may play lit (the dummy), the signs he notices on the
+    // faces drawn on them (card sharp's design §4.5); `keyed`: each face takes
+    // the key of its place in the fan (SlotOfFan), for the flights.
+    protected void PaintFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat, bool keyed)
+    {
         int count = faces.Count();
         float spread = m_Look.FanSpread;
         if (count > 1 && spread * (count - 1) > m_Look.FanFan)
             spread = m_Look.FanFan / (count - 1);
         float r = m_Look.FanR * scale;
-        float w = m_Look.FanW * scale * 1.25;
-        float h = m_Look.FanH * scale * 1.25;
+        float w = m_Look.FanW * scale * OPEN_FAN;
+        float h = m_Look.FanH * scale * OPEN_FAN;
         float fx;
         float fy;
         float fturn;
@@ -4130,7 +4262,19 @@ class OZG_GameMenu : UIScriptedMenu
             int glow = 0;
             if (can.Count() > 0)
                 glow = m_Look.Glow;
-            Card(m_FanPics, PictureOf(face, look), cx, cy, w, h, a + turn, glow, true, "", RegionOfSeat(seat));
+            string slot = "";
+            if (keyed)
+                slot = SlotOfFan(seat, i);
+            Widget pic = Card(m_FanPics, PictureOf(face, look), cx, cy, w, h, a + turn, glow, true, slot, RegionOfSeat(seat));
+            int noticed = NoticeOn(card);
+            if (pic && noticed >= 0)
+            {
+                // Every face but the last has the next one over its right side.
+                OZG_Cover over = null;
+                if (i < count - 1)
+                    over = OZG_Cover.MakeFan(r, spread, w, h);
+                SpeckFace(pic, w, h, m_V.Notices[noticed], over);
+            }
             m_GenFaceCodes.Insert(card);
             m_GenFaceX.Insert(cx);
             m_GenFaceY.Insert(cy);
@@ -4779,6 +4923,19 @@ class OZG_GameMenu : UIScriptedMenu
     {
         if (!w || button != MouseState.LEFT || !m_V)
             return false;
+
+        // The hand shown (show-hand design): any other click takes the arming
+        // of "Відкрити карти" back.
+        if (m_BtnShow && w == m_BtnShow)
+        {
+            ClickShow();
+            return true;
+        }
+        if (m_AskShow)
+        {
+            m_AskShow = false;
+            PaintShow();
+        }
 
         if (w == m_Hit)
         {

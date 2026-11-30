@@ -323,6 +323,28 @@ bridge's scores, preferans' pools and a closed pool's balance):
 
 The numbers of 2026-11-25 are in `2026-11-25-stakes-and-games-record.md`.
 
+## Showing a hand (2026-11-30)
+
+At any card game a player dealt in sees, under the move buttons right of his hand, "Show
+my cards" ("Відкрити карти"): the first click arms it ("Yes, show them"), the second sends
+it, any other click takes the arming back. His hand then lies face up for everybody who
+sees the table, his plate says "cards shown", the log "<name>: shows their cards"; "Hide
+my cards" closes it with one click. No button where nothing lies face down: no cards, or a
+hand the rules lay open (ochko's banker and a settled seat, the hold'em showdown, the bridge
+dummy, an open whist). A new deal starts with every hand closed. A bot shows or hides only
+when told:
+
+    oz_games {"op":"ask","id":"<place>","who":"bot4","ask":"show"}
+    oz_games {"op":"ask","id":"<place>","who":"bot4","ask":"hide"}
+
+The rules check it by script: `show=<per mille of moves>` on `fuzz` (durak) and `gfuzz`
+opens and closes hands by chance (now and then it asks for the wrong one, which must be
+refused) and checks after every change that a hand laid open shows no back, one that may be
+opened no face; a save loads back with it, and a few more are tried after a deal's end.
+
+    oz_games {"op":"fuzz","game":"durak","games":"200","seed":"1","show":"120","drop":"5","sleights":"20"}
+    oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","seed":"1","show":"150"}
+
 ## Boards and dice (2026-11-26)
 
 The board and the can are laid out like a deck ("Choose placement", "Lay out the game"):

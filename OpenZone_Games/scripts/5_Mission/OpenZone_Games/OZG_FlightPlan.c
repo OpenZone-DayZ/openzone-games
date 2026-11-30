@@ -44,6 +44,11 @@ class OZG_FlightPlan
     protected ref array<int> m_HandUsed;
     protected ref array<string> m_Taken;
     protected ref array<string> m_MineDrawn;
+    // A hand its player laid open (show-hand design) is known as mine is: the
+    // places of its new fan a card already flies to, by seat; the cards the
+    // taker took when he holds his hand open.
+    protected ref map<int, ref array<int>> m_OpenUsed;
+    protected ref array<string> m_OpenTaken;
 
     void OZG_FlightPlan()
     {
@@ -53,6 +58,8 @@ class OZG_FlightPlan
         m_Hand = new array<string>();
         m_HandUsed = new array<int>();
         m_Taken = new array<string>();
+        m_OpenUsed = new map<int, ref array<int>>();
+        m_OpenTaken = new array<string>();
         m_Dropped = -1;
     }
 
@@ -157,6 +164,82 @@ class OZG_FlightPlan
             return i;
         }
         return -1;
+    }
+
+    // ------------------------------------------------------------ a hand laid open (show-hand design)
+
+    // The cards of the seat `no`'s hand as a view lays it open, in the order the
+    // window draws them (OZG_GameMenu.PaintOpenFan); false when that hand is
+    // backs there.
+    protected bool OpenFaces(OZG_DurakPublic pub, int no, array<string> into)
+    {
+        into.Clear();
+        OZG_DurakSeatPublic g = SeatIn(pub, no);
+        if (!g || !g.Faces || g.Faces.Count() == 0)
+            return false;
+        m_Menu.SortHand(g.Faces, m_Trump, into);
+        return true;
+    }
+
+    // The look of a card of a hand laid open (FaceLooks lies beside Faces).
+    protected static int OpenLook(OZG_DurakPublic pub, int no, string card)
+    {
+        OZG_DurakSeatPublic g = SeatIn(pub, no);
+        if (!g || !g.Faces)
+            return -1;
+        return LookIn(g.FaceLooks, g.Faces.Find(card));
+    }
+
+    // The place of `card` in the seat `no`'s new open fan that no flight lands
+    // on yet; -1 when it is not there.
+    protected int OpenPlaceOf(int no, string card, array<string> fan)
+    {
+        array<int> used;
+        if (!m_OpenUsed.Find(no, used) || !used)
+        {
+            used = new array<int>();
+            m_OpenUsed.Set(no, used);
+        }
+        for (int i = 0; i < fan.Count(); i++)
+        {
+            if (fan[i] != card || used.Find(i) >= 0)
+                continue;
+            used.Insert(i);
+            return i;
+        }
+        return -1;
+    }
+
+    // The j-th card the seat `no`, its hand open both before and now, drew in
+    // this change: its new fan less what it held before and what it took, in
+    // the order the fan is drawn; "" when that cannot be told.
+    protected string OpenDrawn(int no, int j, bool took)
+    {
+        array<string> before = new array<string>();
+        array<string> now = new array<string>();
+        if (!OpenFaces(m_Was, no, before) || !OpenFaces(m_Now, no, now))
+            return "";
+        array<string> known = new array<string>();
+        known.Copy(before);
+        if (took)
+        {
+            for (int t = 0; t < m_OpenTaken.Count(); t++)
+                known.Insert(m_OpenTaken[t]);
+        }
+        int k = 0;
+        for (int i = 0; i < now.Count(); i++)
+        {
+            int at = known.Find(now[i]);
+            if (at >= 0)
+            {
+                known.Remove(at);
+                continue;
+            }
+            if (k == j)
+                return now[i];
+            k++;
+        }
+        return "";
     }
 
     // ------------------------------------------------------------ the deal
@@ -360,17 +443,19 @@ class OZG_FlightPlan
         return LookIn(m_Now.AttackLooks, where);
     }
 
-    // My card shows its face all the way; another seat's is a back until
-    // halfway.
+    // My card shows its face all the way, and so does a card of a hand laid
+    // open; another seat's is a back until halfway.
     protected string FirstPicture(int seat, string card, int look)
     {
-        if (seat == m_NowV.Mine)
+        array<string> open = new array<string>();
+        if (seat == m_NowV.Mine || OpenFaces(m_Was, seat, open))
             return m_Menu.PictureOfFace(card, look);
         return m_Menu.PictureOfBack(look);
     }
 
     // Where a card a seat laid comes from: mine from its place in my hand as
-    // it was, another seat's from the middle of its fan as it was.
+    // it was, a hand laid open's from its place in that fan, another seat's
+    // from the middle of its fan as it was.
     protected OZG_CardSpot FromSeat(int seat, string card)
     {
         if (seat == m_WasV.Mine && m_WasOwn)
@@ -380,6 +465,13 @@ class OZG_FlightPlan
             int at = before.Find(card);
             if (at >= 0)
                 return m_Menu.SpotOfHand(at, before.Count());
+        }
+        array<string> open = new array<string>();
+        if (OpenFaces(m_Was, seat, open))
+        {
+            int place = open.Find(card);
+            if (place >= 0)
+                return m_Menu.SpotOfOpenFan(m_WasV, seat, place, open.Count());
         }
         OZG_CardSpot fan = m_Menu.SpotOfFan(m_WasV, seat, -1, 0);
         if (fan)
@@ -428,8 +520,18 @@ class OZG_FlightPlan
             int held = 0;
             if (g)
                 held = g.CardCount;
+            // A hand laid open leaves as its faces, from their places.
+            array<string> open = new array<string>();
+            bool known = OpenFaces(m_Was, m_Dropped, open) && open.Count() == held;
             for (i = 0; i < held; i++)
             {
+                if (known)
+                {
+                    froms.Insert(m_Menu.SpotOfOpenFan(m_WasV, m_Dropped, i, held));
+                    cards.Insert(open[i]);
+                    looks.Insert(OpenLook(m_Was, m_Dropped, open[i]));
+                    continue;
+                }
                 froms.Insert(m_Menu.SpotOfFan(m_WasV, m_Dropped, i, held));
                 cards.Insert("");
                 looks.Insert(LookIn(g.Backs, i));
@@ -494,8 +596,26 @@ class OZG_FlightPlan
             if (firstIdx < 0)
                 firstIdx = 0;
             OZG_DurakSeatPublic g = SeatIn(m_Now, taker);
+            // A taker whose hand lies open: each card lands face up at its own
+            // place in his fan.
+            array<string> open = new array<string>();
+            bool openNow = OpenFaces(m_Now, taker, open);
             for (int j = 0; j < n; j++)
             {
+                if (openNow && cards[j] != "")
+                {
+                    m_OpenTaken.Insert(cards[j]);
+                    // Names apart from the other branch's: a local is the
+                    // function's, whichever block declares it.
+                    int landAt = OpenPlaceOf(taker, cards[j], open);
+                    if (landAt < 0)
+                        continue;
+                    int seenLook = OpenLook(m_Now, taker, cards[j]);
+                    string seen = m_Menu.PictureOfFace(cards[j], seenLook);
+                    OZG_CardSpot landSpot = m_Menu.SpotOfOpenFan(m_NowV, taker, landAt, open.Count());
+                    FlyOne(seen, "", froms[j], landSpot, start + j * GROUP_GAP, GROUP, OZG_GameMenu.SlotOfFan(taker, landAt));
+                    continue;
+                }
                 int idx = firstIdx + j;
                 if (idx >= count)
                     idx = count - 1;
@@ -572,15 +692,16 @@ class OZG_FlightPlan
             for (int j = 0; j < got && k < drawn; j++)
             {
                 bool last = k == drawn - 1 && m_Now.StockCount == 0;
-                FlyDrawn(no, got, j, k, last, start);
+                FlyDrawn(no, got, j, k, last, start, no == taker);
                 k++;
             }
         }
         SayCount("drawn", k);
     }
 
-    // The j-th of the `got` cards the seat `no` drew, the k-th drawn of all.
-    protected void FlyDrawn(int no, int got, int j, int k, bool last, float start)
+    // The j-th of the `got` cards the seat `no` drew, the k-th drawn of all;
+    // `took`: that seat took the table in this change as well.
+    protected void FlyDrawn(int no, int got, int j, int k, bool last, float start, bool took)
     {
         OZG_CardSpot from = m_Menu.SpotOfStock(m_Was.StockCount - k);
         if (last)
@@ -602,6 +723,26 @@ class OZG_FlightPlan
             OZG_CardSpot mine = m_Menu.SpotOfHand(place, m_Hand.Count());
             FlyOne(myFirst, myFace, from, mine, at, DRAW, OZG_GameMenu.SlotOfHand(place));
             return;
+        }
+        // A hand laid open before and now: the card is known, and lands face
+        // up at its own place in that fan.
+        string openCard = OpenDrawn(no, j, took);
+        if (openCard != "")
+        {
+            array<string> open = new array<string>();
+            OpenFaces(m_Now, no, open);
+            int openPlace = OpenPlaceOf(no, openCard, open);
+            if (openPlace >= 0)
+            {
+                int openLook = OpenLook(m_Now, no, openCard);
+                string openFace = m_Menu.PictureOfFace(openCard, openLook);
+                string openFirst = m_Menu.PictureOfBack(openLook);
+                if (last)
+                    openFirst = openFace;
+                OZG_CardSpot openSpot = m_Menu.SpotOfOpenFan(m_NowV, no, openPlace, open.Count());
+                FlyOne(openFirst, openFace, from, openSpot, at, DRAW, OZG_GameMenu.SlotOfFan(no, openPlace));
+                return;
+            }
         }
         int count = CountIn(m_Now, no);
         int idx = count - got + j;

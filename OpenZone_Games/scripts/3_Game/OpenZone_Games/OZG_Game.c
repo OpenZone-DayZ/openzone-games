@@ -355,6 +355,26 @@ class OZG_Game
         return 0;
     }
 
+    // ---- a hand shown by choice (show-hand design, 2026-11-30) ----------------
+
+    // What the seat's player may do with his hand now: OZG_Const.HAND_NOTHING
+    // (no cards that lie face down, by choice or by the rules), HAND_MAY_OPEN
+    // (they lie face down and may be laid open) or HAND_MAY_CLOSE (he laid
+    // them open and may close them). A game without hands says nothing.
+    int ShowState(int seat)
+    {
+        return OZG_Const.HAND_NOTHING;
+    }
+
+    // The seat's hand laid open for everybody, the cards it takes later
+    // included, or closed again; to the end of the deal at most. False with a
+    // key of the string table.
+    bool ShowHand(int seat, bool open, out string refusal)
+    {
+        refusal = OZG_Const.SAY_CANNOT;
+        return false;
+    }
+
     // Does the game stand still until this seat moves?
     bool Waits(int seat)
     {

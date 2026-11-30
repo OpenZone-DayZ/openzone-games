@@ -85,6 +85,12 @@ class OZG_Const
     static const string HOW_DISCARD = "discard";
     static const string HOW_LEAVE   = "leave";
 
+    // What a player may do with his hand now (OZG_Game.ShowState, the
+    // show-hand design): nothing, lay it open for the table, close it again.
+    static const int HAND_NOTHING   = 0;
+    static const int HAND_MAY_OPEN  = 1;
+    static const int HAND_MAY_CLOSE = 2;
+
     // The session file: its version, and the longest string in it (the JSON
     // loader's wall is 1023 bytes a string).
     static const int    FILE_VERSION = 1;
@@ -137,6 +143,10 @@ class OZG_Const
     static const string OP_LET    = "let";
     static const string OP_REFUSE = "refuse";
     static const string OP_CHIPS  = "chips";
+    // A player lays his hand open for the table, or closes it again (the
+    // show-hand design): his own seat, from the deal to the next one.
+    static const string OP_SHOW = "show";
+    static const string OP_HIDE = "hide";
     // The most chips one buy-in or rebuy may bring.
     static const int STAKE_MOST = 1000000;
 

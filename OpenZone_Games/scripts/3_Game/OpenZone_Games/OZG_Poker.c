@@ -70,6 +70,10 @@ class OZG_PokerState
     // Words, a line each: who took what.
     ref array<string> Results;
     ref array<ref OZG_DealCard> Dealt;
+    // The seats whose players laid their hands open by choice, by index
+    // (show-hand design); kept here, not on the seat, so that a game saved
+    // before it loads with none (OZG_CardGame.ShownRead).
+    ref array<int> ShownHands;
 
     void OZG_PokerState()
     {
@@ -79,6 +83,7 @@ class OZG_PokerState
         Muck = new array<string>();
         Results = new array<string>();
         Dealt = new array<ref OZG_DealCard>();
+        ShownHands = new array<int>();
         Turn = -1;
     }
 }
@@ -179,6 +184,13 @@ class OZG_Poker : OZG_CardGame
         if (!m_S || i < 0 || i >= m_S.SeatList.Count())
             return -1;
         return m_S.SeatList[i].SeatNo;
+    }
+
+    override protected array<int> ShownList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.ShownHands;
     }
 
     override protected void HiddenAt(int i, array<string> into)
@@ -1337,6 +1349,7 @@ class OZG_Poker : OZG_CardGame
         array<ref OZG_DealCard> made = new array<ref OZG_DealCard>();
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
+        s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
         OZG_PokerState before = m_S;
         m_S = s;
         string why;

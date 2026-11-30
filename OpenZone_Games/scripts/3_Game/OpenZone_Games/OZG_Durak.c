@@ -897,6 +897,52 @@ class OZG_Durak : OZG_Game
         return m_S.SeatList[at].Held.Count();
     }
 
+    // ---- a hand shown by choice (show-hand design) ---------------------------
+
+    // Did the player of seat index i lay his hand open? Durak's rules lay no
+    // hand open: every other hand is backs.
+    protected bool ChoseOpen(int i)
+    {
+        return m_S && m_S.ShownHands && m_S.ShownHands.Find(i) >= 0;
+    }
+
+    override int ShowState(int seat)
+    {
+        if (!m_S)
+            return OZG_Const.HAND_NOTHING;
+        int i = IndexOfSeat(seat);
+        if (i < 0 || m_S.SeatList[i].Held.Count() == 0)
+            return OZG_Const.HAND_NOTHING;
+        if (ChoseOpen(i))
+            return OZG_Const.HAND_MAY_CLOSE;
+        return OZG_Const.HAND_MAY_OPEN;
+    }
+
+    override bool ShowHand(int seat, bool open, out string refusal)
+    {
+        refusal = OZG_Const.SAY_CANNOT;
+        int i = IndexOfSeat(seat);
+        if (!m_S || !m_S.ShownHands || i < 0)
+            return false;
+        int state = ShowState(seat);
+        if (open)
+        {
+            if (state != OZG_Const.HAND_MAY_OPEN)
+                return false;
+            m_S.ShownHands.Insert(i);
+            HearSound(OZG_SoundIds.TRUMP);
+        }
+        else
+        {
+            if (state != OZG_Const.HAND_MAY_CLOSE)
+                return false;
+            m_S.ShownHands.RemoveItem(i);
+            HearSound(OZG_SoundIds.PICKUP);
+        }
+        refusal = "";
+        return true;
+    }
+
     // The game stands still for: the opener while the table is empty; the
     // defender while a card lies unbeaten and he has not said "take"; and, once
     // the bout could close, every seat that may still throw in and has not
@@ -1198,8 +1244,21 @@ class OZG_Durak : OZG_Game
             OZG_DurakSeatPublic shown = new OZG_DurakSeatPublic();
             shown.SeatNo = seat.SeatNo;
             shown.CardCount = seat.Held.Count();
+            // A hand its player laid open shows its faces, every other its
+            // backs (show-hand design).
+            bool open = ChoseOpen(i);
             for (int b = 0; b < seat.Held.Count(); b++)
-                shown.Backs.Insert(LookOf(seat.Held[b]));
+            {
+                if (open)
+                {
+                    shown.Faces.Insert(seat.Held[b]);
+                    shown.FaceLooks.Insert(LookOf(seat.Held[b]));
+                }
+                else
+                {
+                    shown.Backs.Insert(LookOf(seat.Held[b]));
+                }
+            }
             shown.Backs.Sort();
             shown.Gone = seat.Gone;
             shown.Passed = seat.Passed;
@@ -1238,7 +1297,8 @@ class OZG_Durak : OZG_Game
         for (int i = 0; i < m_S.SeatList.Count(); i++)
         {
             OZG_DurakSeat other = m_S.SeatList[i];
-            if (other.SeatNo == seat)
+            // A hand laid open shows faces: there is no back to read.
+            if (other.SeatNo == seat || ChoseOpen(i))
                 continue;
             for (int h = 0; h < other.Held.Count(); h++)
                 ReadOne(other.SeatNo, other.Held[h], uid, into);
@@ -1290,19 +1350,22 @@ class OZG_Durak : OZG_Game
         for (i = 0; i < m_S.SeatList.Count(); i++)
         {
             OZG_DurakSeat other = m_S.SeatList[i];
-            if (other.SeatNo == seat)
+            if (other.SeatNo == seat || ChoseOpen(i))
                 continue;
             for (h = 0; h < other.Held.Count(); h++)
                 NoticeBack(other.SeatNo, other.Held[h], uid, into);
         }
         if (m_S.StockCards.Count() > 1)
             NoticeBack(-1, m_S.StockCards[0], uid, into);
-        // Faces: the seat's own hand, the table, the trump while it lies
-        // under the stock (the window draws it there only then).
+        // Faces: the seat's own hand, every hand laid open, the table, the
+        // trump while it lies under the stock (the window draws it there only
+        // then).
         int mine = IndexOfSeat(seat);
-        if (mine >= 0)
+        for (i = 0; i < m_S.SeatList.Count(); i++)
         {
-            array<string> held = m_S.SeatList[mine].Held;
+            if (i != mine && !ChoseOpen(i))
+                continue;
+            array<string> held = m_S.SeatList[i].Held;
             for (h = 0; h < held.Count(); h++)
                 NoticeFace(held[h], uid, into);
         }
@@ -1402,6 +1465,7 @@ class OZG_Durak : OZG_Game
             if (!s.SeatList[i] || !s.SeatList[i].Held)
                 return false;
         }
+        s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
 
         OZG_DurakState before = m_S;
         m_S = s;

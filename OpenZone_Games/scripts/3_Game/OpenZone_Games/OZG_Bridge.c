@@ -71,9 +71,14 @@ class OZG_BridgeState
     int PassedOut;
     int Ended;
     ref array<ref OZG_DealCard> Dealt;
+    // The seats whose players laid their hands open by choice, by index
+    // (show-hand design); kept here, not on the seat, so that a game saved
+    // before it loads with none (OZG_CardGame.ShownRead).
+    ref array<int> ShownHands;
 
     void OZG_BridgeState()
     {
+        ShownHands = new array<int>();
         SeatList = new array<ref OZG_BridgeSeat>();
         Calls = new array<string>();
         TrickCards = new array<string>();
@@ -142,6 +147,13 @@ class OZG_Bridge : OZG_CardGame
         if (!m_S || i < 0 || i >= m_S.SeatList.Count())
             return -1;
         return m_S.SeatList[i].SeatNo;
+    }
+
+    override protected array<int> ShownList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.ShownHands;
     }
 
     protected bool DummyShown(int i)
@@ -1088,6 +1100,7 @@ class OZG_Bridge : OZG_CardGame
         array<ref OZG_DealCard> made = new array<ref OZG_DealCard>();
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
+        s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
         OZG_BridgeState before = m_S;
         m_S = s;
         string why;

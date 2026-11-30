@@ -92,6 +92,12 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   accounted for after every move, and all four were played in the window, in English and
   in Ukrainian
   ([docs/2026-11-25-stakes-and-games-record.md](docs/2026-11-25-stakes-and-games-record.md)).
+- **Showing one's cards** (2026-11-30): at any card game a player may lay his hand open
+  for the table, "Show my cards" under the move buttons, and close it again; until he
+  does, everybody who sees the table -- players and watchers -- sees its faces, the cards
+  it takes later included. A new deal starts with every hand closed. The log says who
+  showed and who hid, the table hears it, a restart keeps it
+  ([docs/2026-11-30-show-hand-design.md](docs/2026-11-30-show-hand-design.md)).
 - **Stakes** (ochko and hold'em; of the dice games, dice poker and high roll): no money is
   touched. The host writes how many chips a
   player brings in, lets in those who ask to sit and gives rebuys; when the game is folded

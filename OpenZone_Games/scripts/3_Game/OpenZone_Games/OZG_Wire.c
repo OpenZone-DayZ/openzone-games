@@ -289,6 +289,10 @@ class OZG_WView
     int    SleightsMost;
     int    PicksMost;
     ref array<ref OZG_WDeckCard> DeckReads;
+    // What this player may do with his own hand now (show-hand design):
+    // OZG_Const.HAND_NOTHING, HAND_MAY_OPEN or HAND_MAY_CLOSE; nothing for a
+    // watcher. Made apart for every player, as the reads.
+    int    ShowHand;
     // Stakes (stakes-and-games design §3): 1 when the game plays for them;
     // this player's own chips and what he brought in; 1 when he asked for
     // chips and waits; for the host alone, the requests waiting: who, his

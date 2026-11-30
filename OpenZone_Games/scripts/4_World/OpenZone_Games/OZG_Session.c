@@ -723,6 +723,11 @@ class OZG_Session
         // alone, as the reads are.
         SleightHead(v, uid, seat, dealt);
         StakeHead(v, uid);
+        // What this player may do with his hand (show-hand design): set for
+        // every player of a push, the head being one.
+        v.ShowHand = OZG_Const.HAND_NOTHING;
+        if (m_Game && m_R.St != OZG_Const.ST_LOBBY && dealt)
+            v.ShowHand = m_Game.ShowState(seat);
 
         string head;
         string err;
@@ -1471,6 +1476,9 @@ class OZG_Session
 
         if (op == OZG_Const.OP_ACT)
             return Act(player, uid, mine, ask.Move);
+
+        if (op == OZG_Const.OP_SHOW || op == OZG_Const.OP_HIDE)
+            return ShowHandAsk(player, uid, mine, op == OZG_Const.OP_SHOW);
 
         if (op == OZG_Const.OP_SLIP)
             return Slip(player, uid, mine, ask);
@@ -2552,6 +2560,38 @@ class OZG_Session
         for (int k = 0; k < said.Count(); k++)
             AddLog("say " + said[k]);
         Settle();
+        Changed();
+        return "";
+    }
+
+    // A player lays his hand open for the table, or closes it again (the
+    // show-hand design): his own seat, dealt into the game on the table, from
+    // the deal to the next one; the game says whether there is a hand to open
+    // or to close. Said in the log and heard on the place, as a move is.
+    protected string ShowHandAsk(PlayerBase player, string uid, int mine, bool open)
+    {
+        if (mine < 0)
+            return OZG_Const.SAY_NOT_SEATED;
+        if (!m_Game || m_R.St == OZG_Const.ST_LOBBY)
+            return OZG_Const.SAY_CANNOT;
+        if (m_R.Dealt.Find(mine) < 0)
+            return OZG_Const.NO_SEAT;
+        if (!Present(player))
+            return OZG_Const.SAY_TOO_FAR;
+        string refusal;
+        if (!m_Game.ShowHand(mine, open, refusal))
+            return refusal;
+        string key = "STR_OZG_LOG_SHOW";
+        string done = "showed";
+        if (!open)
+        {
+            key = "STR_OZG_LOG_HIDE";
+            done = "hid";
+        }
+        AddLog("say " + OZG_Words.W1(key, OZG_Words.SeatArg(mine)));
+        string line = "hand: " + uid + " " + done + " the cards of seat " + mine.ToString();
+        line = line + ", place " + m_R.PlaceId;
+        OZG_Log.Info(line);
         Changed();
         return "";
     }

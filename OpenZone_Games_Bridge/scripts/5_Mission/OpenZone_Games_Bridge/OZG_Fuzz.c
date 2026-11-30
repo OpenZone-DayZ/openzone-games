@@ -16,6 +16,7 @@ class OZG_Fuzz
     protected static int s_NoLoser;
     protected static int s_Sleights;
     protected static int s_SleightsRefused;
+    protected static int s_ShowRate;
 
     // fuzz game=<id> games=<n> players=<n; 0: by chance> opt=<id=value;..>
     //      seed=<n; 0: the real chance> drop=<per mille of moves>
@@ -42,6 +43,10 @@ class OZG_Fuzz
         int dropRate = OZG_VerbOps.Arg(args, "drop", "0").ToInt();
         int awayRate = OZG_VerbOps.Arg(args, "away", "0").ToInt();
         int sleightRate = OZG_VerbOps.Arg(args, "sleights", "0").ToInt();
+        // Per mille of moves: a hand opened or closed by chance (show-hand
+        // design), and every view checked against what the game says of it.
+        s_ShowRate = OZG_VerbOps.Arg(args, "show", "0").ToInt();
+        OZG_ShowFuzz.Reset();
         map<string, string> options = new map<string, string>();
         OZG_VerbOps.Pairs(OZG_VerbOps.Arg(args, "opt", ""), options);
 
@@ -78,6 +83,8 @@ class OZG_Fuzz
         detail = detail + ", drops " + s_Drops.ToString() + ", skipped " + s_Skips.ToString();
         if (sleightRate > 0)
             detail = detail + ", sleights " + s_Sleights.ToString() + " (refused " + s_SleightsRefused.ToString() + ")";
+        if (s_ShowRate > 0)
+            detail = detail + OZG_ShowFuzz.Said();
         detail = detail + ", with a loser " + s_WithLoser.ToString() + ", without " + s_NoLoser.ToString();
         detail = detail + ", 0 defects, " + ms.ToString() + " ms";
         return true;
@@ -198,6 +205,17 @@ class OZG_Fuzz
                 SleightOne(game, n, chance);
                 continue;
             }
+            // Now and then a hand opened or closed; every view checked.
+            if (s_ShowRate > 0)
+            {
+                string shown = "";
+                if (chance.Below(1000) < s_ShowRate)
+                    shown = OZG_ShowFuzz.ShowOne(game, seats, chance);
+                if (shown == "")
+                    shown = OZG_ShowFuzz.CheckDurak(game, seats);
+                if (shown != "")
+                    return "a hand shown: " + shown + ": " + game.Brief();
+            }
             if (awayRate > 0 && chance.Below(1000) < awayRate)
             {
                 absent.Clear();
@@ -232,6 +250,15 @@ class OZG_Fuzz
 
         if (!game.Sound(why))
             return "the state does not add up at the end (" + why + "): " + game.Brief();
+        // A hand may be shown after the end too, until the next deal.
+        for (int after = 0; s_ShowRate > 0 && after < 3; after++)
+        {
+            string late = OZG_ShowFuzz.ShowOne(game, seats, chance);
+            if (late == "")
+                late = OZG_ShowFuzz.CheckDurak(game, seats);
+            if (late != "")
+                return "a hand shown after the end: " + late + ": " + game.Brief();
+        }
         s_Moves = s_Moves + moves;
         if (moves > s_Longest)
             s_Longest = moves;
