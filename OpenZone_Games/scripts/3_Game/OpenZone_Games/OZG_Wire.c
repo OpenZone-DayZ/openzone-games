@@ -154,6 +154,17 @@ class OZG_WDeckCard
     }
 }
 
+// A card drawn out of the deck by chance for the dealer (OZG_Const.OP_DECK_DRAW):
+// the place, and the card -- its key, to be named in the stack, its face and the
+// look of its back. Told to him alone.
+class OZG_WDrawn
+{
+    string PlaceId;
+    string Key;
+    string Face;
+    int    Look;
+}
+
 // What the one who did a sleight is told (card sharp's design §6.1, §9): the
 // kind, the card that came into his hand and the cards that went out of it,
 // by their names in the game, and the sound to play for him. Never sent to
@@ -289,6 +300,13 @@ class OZG_WView
     int    SleightsMost;
     int    PicksMost;
     ref array<ref OZG_WDeckCard> DeckReads;
+    // The kinds of sleight this game takes (OZG_Game.SleightKinds), joined by
+    // commas: the window offers those alone (preferans and bridge the swap).
+    string SleightKinds;
+    // For the dealer between deals: the cards drawn out of the deck by chance
+    // for him (OP_DECK_DRAW), kept until his deal -- what the window plans
+    // into his pockets, face up, also after it was shut and opened again.
+    ref array<ref OZG_WDeckCard> Drawn;
     // What this player may do with his own hand now (show-hand design):
     // OZG_Const.HAND_NOTHING, HAND_MAY_OPEN or HAND_MAY_CLOSE; nothing for a
     // watcher. Made apart for every player, as the reads.
@@ -401,6 +419,7 @@ class OZG_WView
         Reads = new array<ref OZG_WRead>();
         Notices = new array<ref OZG_WNotice>();
         DeckReads = new array<ref OZG_WDeckCard>();
+        Drawn = new array<ref OZG_WDeckCard>();
         ReqUids = new array<string>();
         ReqNames = new array<string>();
         ReqSeats = new array<int>();

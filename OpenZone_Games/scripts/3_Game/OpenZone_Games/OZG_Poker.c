@@ -74,9 +74,16 @@ class OZG_PokerState
     // (show-hand design); kept here, not on the seat, so that a game saved
     // before it loads with none (OZG_CardGame.ShownRead).
     ref array<int> ShownHands;
+    // The names of the cards sleights took out of the deal, never given to a
+    // card again in this deal (since 2026-11-30; a game saved before has none).
+    ref array<string> Gone;
+    // 1: a sleight changed a hand in this deal, which may then hold any
+    // number of cards (Sound).
+    int Sleighted;
 
     void OZG_PokerState()
     {
+        Gone = new array<string>();
         SeatList = new array<ref OZG_PokerSeat>();
         StockCards = new array<string>();
         BoardCards = new array<string>();
@@ -191,6 +198,52 @@ class OZG_Poker : OZG_CardGame
         if (!m_S)
             return null;
         return m_S.ShownHands;
+    }
+
+    // ---- sleights (the owner's word, 2026-11-30: every kind) ------------------
+
+    override bool SleightKind(string kind)
+    {
+        return true;
+    }
+
+    override protected array<string> HandList(int i)
+    {
+        if (!m_S || i < 0 || i >= m_S.SeatList.Count())
+            return null;
+        return m_S.SeatList[i].Held;
+    }
+
+    override protected array<string> GoneList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.Gone;
+    }
+
+    // A seat still in a hand not over: folded cards lie in the muck.
+    override protected bool SleightSeatOk(int i, out string refusal)
+    {
+        refusal = OZG_Const.NO_OVER;
+        if (m_S.Ended == 1)
+            return false;
+        refusal = OZG_Const.NO_SEAT;
+        return m_S.SeatList[i].Folded == 0;
+    }
+
+    // A card thrown goes into the muck, face down among the folded hands.
+    override protected array<string> ThrowList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.Muck;
+    }
+
+    // A hand of any length from now on; the best five of whatever it holds
+    // and the board still decide (BestScore takes any number).
+    override protected void SleightMend(int i)
+    {
+        m_S.Sleighted = 1;
     }
 
     override protected void HiddenAt(int i, array<string> into)
@@ -422,8 +475,11 @@ class OZG_Poker : OZG_CardGame
         {
             if (Active(i))
                 Draw(s.StockCards, s.SeatList[i].Held, 2);
-            SortBySuit(s.SeatList[i].Held, "shdc");
         }
+        // The dealer's choice: the cards he chose come to his own two.
+        PickedIntoHand(s.StockCards);
+        for (i = 0; i < n; i++)
+            SortBySuit(s.SeatList[i].Held, "shdc");
 
         // The blinds; heads up the button posts the small one.
         int sb = NextIn(b);
@@ -1244,6 +1300,10 @@ class OZG_Poker : OZG_CardGame
         OZG_GZone pot = ZoneOf("pot", OZG_Words.W0("STR_OZG_POKER_POT"), null, null);
         pot.Line = OZG_Words.W1("STR_OZG_G_N", OZG_Words.NumArg(PotTotal()));
         v.Zones.Insert(pot);
+        // The muck, folded hands and thrown cards face down: the window lays
+        // it as durak's discards (since 2026-11-30, the sleights' throw).
+        if (m_S.Muck.Count() > 0)
+            v.Zones.Insert(HeapZone(m_S.Muck));
         v.Score.Copy(m_S.Results);
         if (m_S.Ended == 1)
         {
@@ -1350,6 +1410,7 @@ class OZG_Poker : OZG_CardGame
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
         s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
+        s.Gone = OZG_CardGame.NamesRead(s.Gone);
         OZG_PokerState before = m_S;
         m_S = s;
         string why;
@@ -1393,7 +1454,9 @@ class OZG_Poker : OZG_CardGame
                 why = "chips out of order at seat " + s.SeatNo.ToString();
                 return false;
             }
-            if (s.Folded == 0 && m_S.Ended == 0 && s.Held.Count() != 2)
+            // Two cards in every hand still in -- unless sleights changed the
+            // deal: a card slipped in or thrown leaves a hand of any length.
+            if (s.Folded == 0 && m_S.Ended == 0 && m_S.Sleighted == 0 && s.Held.Count() != 2)
             {
                 why = "seat " + s.SeatNo.ToString() + " holds " + s.Held.Count().ToString();
                 return false;

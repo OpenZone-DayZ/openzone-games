@@ -153,6 +153,19 @@ modded class MissionGameplay
             return;
         }
 
+        // A card drawn out of the deck by chance for this dealer: it flies into
+        // his pockets face up.
+        if (op == OZG_Const.OP_DECK_DRAW)
+        {
+            OZG_WDrawn drawn;
+            string badDraw;
+            if (!JsonFileLoader<OZG_WDrawn>.LoadData(json, drawn, badDraw) || !drawn)
+                return;
+            if (menu && menu.PlaceId() == drawn.PlaceId)
+                menu.DeckDrawn(drawn);
+            return;
+        }
+
         if (op == OZG_Const.OP_MINE)
         {
             OZG_WMine mine;

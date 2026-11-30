@@ -137,6 +137,298 @@ class OZG_CardGame : OZG_Game
         return true;
     }
 
+    // ---- sleights (card sharp's design §6.7; the later games since 2026-11-30) --
+    //
+    // The same changes durak takes, kept true here for the four later games:
+    // a game below says where a seat's hand lies, which names its deal has
+    // used up, whether a seat may be touched now, where a thrown card goes and
+    // what the rules settle after a change (SleightKind says which kinds it
+    // takes at all). Every card of the deal stays somewhere exactly once: a
+    // card brought in joins the records, a card taken out leaves them and its
+    // name is never given again in this deal.
+
+    // The hand of seat index i: the state's own array; null for no such seat.
+    protected array<string> HandList(int i)
+    {
+        return null;
+    }
+
+    // The names sleights took out of the deal: the state's own array.
+    protected array<string> GoneList()
+    {
+        return null;
+    }
+
+    // May a sleight touch seat index i now? Says why not.
+    protected bool SleightSeatOk(int i, out string refusal)
+    {
+        refusal = OZG_Const.NO_OVER;
+        return false;
+    }
+
+    override bool SleightOpenTo(int seat)
+    {
+        int i = IndexOfSeatNo(seat);
+        if (i < 0)
+            return false;
+        string why;
+        return SleightSeatOk(i, why);
+    }
+
+    // Where a card thrown to the discards goes: the state's own pile.
+    protected array<string> ThrowList()
+    {
+        return null;
+    }
+
+    // After a sleight changed the hand of seat index i: what the rules
+    // settle (a hand gone over twenty-one at ochko).
+    protected void SleightMend(int i)
+    {
+    }
+
+    // Any card with a rank and a suit; a card of a rank the game does not deal
+    // is simply a low one. A joker has neither.
+    override bool SleightTakes(string face)
+    {
+        return OZG_Cards.RankOf(face) >= 0 && OZG_Cards.SuitOf(face) != "";
+    }
+
+    override string SleightName(string face)
+    {
+        string plain = OZG_Cards.FaceOf(face);
+        array<string> gone = GoneList();
+        if (plain == "" || !gone)
+            return "";
+        for (int k = 0; k < 100000; k++)
+        {
+            string name = OZG_Cards.CopyNamed(plain, k);
+            if (!RecOf(name) && gone.Find(name) < 0)
+                return name;
+        }
+        return "";
+    }
+
+    override bool SleightHolds(int seat, string card)
+    {
+        int i = IndexOfSeatNo(seat);
+        if (i < 0 || card == "")
+            return false;
+        array<string> held = HandList(i);
+        return held && held.Find(card) >= 0;
+    }
+
+    // The index of a seat a sleight of this kind may touch now, or -1 with
+    // the refusal.
+    protected int SleightSeatAt(int seat, string kind, out string refusal)
+    {
+        refusal = OZG_Const.SAY_SLEIGHT_NO_KIND;
+        if (!SleightKind(kind) || !GoneList() || !DealtList())
+            return -1;
+        int i = IndexOfSeatNo(seat);
+        if (i < 0 || !HandList(i))
+        {
+            refusal = OZG_Const.NO_SEAT;
+            return -1;
+        }
+        if (!SleightSeatOk(i, refusal))
+            return -1;
+        refusal = "";
+        return i;
+    }
+
+    // A card that may come in: one the game takes, by a name the deal has not
+    // used.
+    protected bool Newcomer(OZG_DealCard card, out string refusal)
+    {
+        refusal = OZG_Const.NO_CARD;
+        if (!card || !OZG_Cards.IsCard(card.Name) || !SleightTakes(card.Name))
+            return false;
+        if (RecOf(card.Name) || GoneList().Find(card.Name) >= 0)
+            return false;
+        refusal = "";
+        return true;
+    }
+
+    // The record of a card of the deal out, its name kept among the gone.
+    protected void Forget(string card)
+    {
+        array<ref OZG_DealCard> dealt = DealtList();
+        for (int d = 0; d < dealt.Count(); d++)
+        {
+            if (dealt[d] && dealt[d].Name == card)
+            {
+                dealt.RemoveOrdered(d);
+                break;
+            }
+        }
+        array<string> gone = GoneList();
+        if (gone.Find(card) < 0)
+            gone.Insert(card);
+    }
+
+    override bool SleightIn(int seat, OZG_DealCard card, out string refusal)
+    {
+        int i = SleightSeatAt(seat, OZG_Const.SLEIGHT_SLIP, refusal);
+        if (i < 0)
+            return false;
+        if (!Newcomer(card, refusal))
+            return false;
+        DealtList().Insert(card.Copy());
+        HandList(i).Insert(card.Name);
+        SleightMend(i);
+        return true;
+    }
+
+    // A card out of a hand and out of the deal: what changes a hand's count
+    // the way a slip does, so a game that takes no slip takes none of it.
+    override bool SleightOut(int seat, string card, out string refusal)
+    {
+        int i = SleightSeatAt(seat, OZG_Const.SLEIGHT_SLIP, refusal);
+        if (i < 0)
+            return false;
+        array<string> held = HandList(i);
+        int at = held.Find(card);
+        if (at < 0)
+        {
+            refusal = OZG_Const.NO_CARD;
+            return false;
+        }
+        held.RemoveOrdered(at);
+        Forget(card);
+        SleightMend(i);
+        return true;
+    }
+
+    override bool SleightSwap(int seat, string card, OZG_DealCard instead, out string refusal)
+    {
+        int i = SleightSeatAt(seat, OZG_Const.SLEIGHT_SWAP, refusal);
+        if (i < 0)
+            return false;
+        array<string> held = HandList(i);
+        int at = held.Find(card);
+        if (at < 0)
+        {
+            refusal = OZG_Const.NO_CARD;
+            return false;
+        }
+        if (!Newcomer(instead, refusal))
+            return false;
+        // The new card takes the old one's place in the hand: the count, and
+        // the order, stay.
+        held[at] = instead.Name;
+        Forget(card);
+        DealtList().Insert(instead.Copy());
+        SleightMend(i);
+        return true;
+    }
+
+    override bool SleightDiscard(int seat, string card, out string refusal)
+    {
+        int i = SleightSeatAt(seat, OZG_Const.SLEIGHT_THROW, refusal);
+        if (i < 0)
+            return false;
+        array<string> pile = ThrowList();
+        array<string> held = HandList(i);
+        int at = held.Find(card);
+        if (!pile || at < 0)
+        {
+            refusal = OZG_Const.NO_CARD;
+            return false;
+        }
+        held.RemoveOrdered(at);
+        pile.Insert(card);
+        SleightMend(i);
+        return true;
+    }
+
+    override void DealtRecords(array<ref OZG_DealCard> into)
+    {
+        into.Clear();
+        array<ref OZG_DealCard> dealt = DealtList();
+        if (!dealt)
+            return;
+        for (int k = 0; k < dealt.Count(); k++)
+        {
+            if (dealt[k])
+                into.Insert(dealt[k].Copy());
+        }
+    }
+
+    // The dealer's choice after the cards are dealt (card sharp's design
+    // §6.5): each card he chose that the deal put elsewhere -- `stock`, or
+    // another seat's hand -- changes places with a card of his own hand he did
+    // not choose, so his hand keeps its count. A chosen card the deal does not
+    // hold is passed over.
+    protected void PickedIntoHand(array<string> stock)
+    {
+        if (!m_FirstCards || m_FirstCards.Count() == 0)
+            return;
+        int d = IndexOfSeatNo(m_FirstSeat);
+        array<string> mine = HandList(d);
+        if (d < 0 || !mine)
+            return;
+        int k;
+        for (int p = 0; p < m_FirstCards.Count(); p++)
+        {
+            string want = m_FirstCards[p];
+            if (mine.Find(want) >= 0)
+                continue;
+            int give = -1;
+            for (k = 0; k < mine.Count() && give < 0; k++)
+            {
+                string held = mine[k];
+                if (m_FirstCards.Find(held) < 0)
+                    give = k;
+            }
+            if (give < 0)
+                return;
+            string given = mine[give];
+            int there = -1;
+            if (stock)
+                there = stock.Find(want);
+            if (there >= 0)
+            {
+                stock[there] = given;
+                mine[give] = want;
+                continue;
+            }
+            for (int s = 0; s < SeatsIn(); s++)
+            {
+                array<string> other = HandList(s);
+                if (s == d || !other)
+                    continue;
+                int at = other.Find(want);
+                if (at < 0)
+                    continue;
+                other[at] = given;
+                mine[give] = want;
+                break;
+            }
+        }
+    }
+
+    // A pile of face-down cards the window lays as durak's discards: the muck,
+    // what sleights threw (zone "discards").
+    protected OZG_GZone HeapZone(array<string> pile)
+    {
+        OZG_GZone z = ZoneOf("discards", OZG_Words.W0("STR_OZG_G_DISCARDS"), null, null);
+        z.Backs = pile.Count();
+        if (z.Backs > 0)
+            z.BackLook = LookOf(pile[z.Backs - 1]);
+        return z;
+    }
+
+    // A list of names as a reloaded state carries it, made anew by script:
+    // empty when the save has none (a game saved before 2026-11-30).
+    static array<string> NamesRead(array<string> loaded)
+    {
+        array<string> into = new array<string>();
+        if (loaded)
+            into.Copy(loaded);
+        return into;
+    }
+
     // A list of shown hands as a reloaded state carries it: kept when it is
     // there and holds seat indices only, a new empty one otherwise (a game
     // saved before 2026-11-30 has none).

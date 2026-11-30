@@ -1357,16 +1357,43 @@ class OZG_GameMenu : UIScriptedMenu
         return OZG_CardSpot.Make(tx, ty, m_Look.PileW, m_Look.PileH, 90);
     }
 
-    // The k-th back of the discards' heap.
+    // The k-th back of the discards' heap. A later game's heap (the muck, the
+    // cards sleights threw) is smaller and lies right of the row, where a
+    // board of five leaves room (GenHeapX).
     OZG_CardSpot SpotOfDiscards(int k)
     {
         float dx;
         float dy;
         float dt;
         OZG_TableLook.HeapAt(k, dx, dy, dt);
+        if (Generic())
+        {
+            float s = GEN_HEAP_SCALE;
+            float gx = GenHeapX() + dx * s;
+            float gy = GenHeapY() + dy * s;
+            return OZG_CardSpot.Make(gx, gy, m_Look.DiscardW * s, m_Look.DiscardH * s, dt);
+        }
         float hx = m_Look.DiscardX + dx;
         float hy = m_Look.DiscardY + dy;
         return OZG_CardSpot.Make(hx, hy, m_Look.DiscardW, m_Look.DiscardH, dt);
+    }
+
+    // The middle of a later game's heap: halfway between the right edge of a
+    // row of five at the bout's place (GenRow) and the inner edge of the
+    // right-hand seat's fan, at the row's middle height. Measured on the stand:
+    // at durak's place the heap lay over hold'em's fifth card. A crowded table
+    // (OZG_TableLook.Spots) has plates above and below this band, which the
+    // heap's size keeps clear of.
+    protected float GenHeapX()
+    {
+        float rowRight = m_Look.BoutX + 2 * (m_Look.BoutW + 14) + m_Look.BoutW * 0.5;
+        float fanLeft = m_Look.RightX - m_Look.FanH * 0.5;
+        return (rowRight + fanLeft) * 0.5;
+    }
+
+    protected float GenHeapY()
+    {
+        return m_Look.BoutY + m_Look.BoutH * 0.5;
     }
 
     // The index-th attack card of a bout of `count` cards, or the card that
@@ -1734,9 +1761,22 @@ class OZG_GameMenu : UIScriptedMenu
             Said("#" + m_V.Note);
 
         // The dealer's plan lives between deals and on his seat only: a deal
-        // dealt, or the dealing gone to another, leaves none.
+        // dealt, or the dealing gone to another, leaves none. The cards the
+        // server drew by chance for him are in it, also after the window was
+        // shut and opened again.
         if (!Dealing())
+        {
             ClearPlan();
+        }
+        else if (m_V.Drawn)
+        {
+            for (int dr = 0; dr < m_V.Drawn.Count(); dr++)
+            {
+                OZG_WDeckCard drawnCard = m_V.Drawn[dr];
+                if (drawnCard)
+                    PlanDrawn(drawnCard.Key, drawnCard.Face, drawnCard.Look);
+            }
+        }
         if (m_PocketsLine == "")
         {
             OZG_PocketsRead.Into(m_PocketCards);
@@ -1928,7 +1968,10 @@ class OZG_GameMenu : UIScriptedMenu
         // Before the dealer's deal nothing of the game that ended lies on his
         // table (PaintTable): his frame takes it.
         if (Generic())
-            GenSeatCards(no, spot.X, spot.Y, spot.Turn, spot.Scale);
+        {
+            if (!Dealing())
+                GenSeatCards(no, spot.X, spot.Y, spot.Turn, spot.Scale);
+        }
         else if (BacksOf(no, g) && !Dealing())
         {
             // A hand its player laid open shows its faces (show-hand design).
@@ -2953,6 +2996,37 @@ class OZG_GameMenu : UIScriptedMenu
         return m_V && m_V.SleightsMost > 0 && MineInGame();
     }
 
+    // Does this game take the kind of sleight (the head's SleightKinds;
+    // preferans and bridge the swap alone)?
+    protected bool KindOn(string kind)
+    {
+        if (!m_V || m_V.SleightKinds == "")
+            return false;
+        array<string> kinds = new array<string>();
+        m_V.SleightKinds.Split(",", kinds);
+        return kinds.Find(kind) >= 0;
+    }
+
+    // How many cards lie on the discards now: durak's count, or a later
+    // game's heap (its zone "discards").
+    protected int DiscardsNow()
+    {
+        if (!Generic())
+        {
+            if (m_Pub)
+                return m_Pub.DiscardCount;
+            return 0;
+        }
+        if (!m_GPub)
+            return 0;
+        for (int z = 0; z < m_GPub.Zones.Count(); z++)
+        {
+            if (m_GPub.Zones[z].Id == "discards")
+                return m_GPub.Zones[z].Backs;
+        }
+        return 0;
+    }
+
     // The dealer's frame shows: between deals, to the host on his own seat,
     // when the head says he may do sleights.
     protected bool Dealing()
@@ -3200,9 +3274,6 @@ class OZG_GameMenu : UIScriptedMenu
         parts.Insert(m_SleightRule2);
         parts.Insert(m_SleightTitle);
         parts.Insert(m_SleightCount);
-        parts.Insert(m_BtnSlip);
-        parts.Insert(m_BtnSwap);
-        parts.Insert(m_BtnToss);
         int i;
         for (i = 0; i < parts.Count(); i++)
         {
@@ -3213,6 +3284,30 @@ class OZG_GameMenu : UIScriptedMenu
         {
             if (m_SleightHint[i])
                 m_SleightHint[i].Show(show);
+        }
+        // The buttons of the kinds this game takes, stacked from the first
+        // place (preferans and bridge: the swap alone, where the slip stands).
+        array<Widget> buttons = new array<Widget>();
+        array<string> kinds = new array<string>();
+        buttons.Insert(m_BtnSlip);
+        kinds.Insert(OZG_Const.SLEIGHT_SLIP);
+        buttons.Insert(m_BtnSwap);
+        kinds.Insert(OZG_Const.SLEIGHT_SWAP);
+        buttons.Insert(m_BtnToss);
+        kinds.Insert(OZG_Const.SLEIGHT_THROW);
+        int slot = 0;
+        for (i = 0; i < buttons.Count(); i++)
+        {
+            Widget b = buttons[i];
+            if (!b)
+                continue;
+            bool on = show && KindOn(kinds[i]);
+            b.Show(on);
+            if (!on)
+                continue;
+            float by = m_Look.SleightBtnY + slot * m_Look.SleightBtnStep;
+            b.SetPos(m_Look.SleightBtnX * m_K, by * m_K);
+            slot++;
         }
         if (!show)
             return;
@@ -3272,8 +3367,8 @@ class OZG_GameMenu : UIScriptedMenu
         int most = m_V.SleightsMost;
         m_DealCount.SetText(Tr2("STR_OZG_WIN_SLEIGHTS_USED", planned.ToString(), most.ToString()));
         bool spent = planned >= most;
-        m_BtnDeckIn.Show(true);
-        m_BtnDeckOut.Show(true);
+        m_BtnDeckIn.Show(KindOn(OZG_Const.SLEIGHT_DECK_IN));
+        m_BtnDeckOut.Show(KindOn(OZG_Const.SLEIGHT_DECK_OUT));
         SleightButton(m_BtnDeckIn, m_Sleight == OZG_Const.SLEIGHT_DECK_IN, spent);
         SleightButton(m_BtnDeckOut, m_Sleight == OZG_Const.SLEIGHT_DECK_OUT, spent);
 
@@ -3564,7 +3659,17 @@ class OZG_GameMenu : UIScriptedMenu
         float hy;
         HandMiddle(i, hx, hy);
         OZG_CardSpot spot = OZG_CardSpot.Make(hx, hy, m_Look.CardW, m_Look.CardH, m_HandA[i]);
-        int look = LookAt(m_Own.HeldLooks, m_Own.Held.Find(card));
+        int look = -1;
+        if (Generic() && m_GOwn)
+        {
+            int genAt = m_GOwn.Held.Find(card);
+            look = LookAt(m_GOwn.HeldLooks, genAt);
+        }
+        else if (m_Own)
+        {
+            int ownAt = m_Own.Held.Find(card);
+            look = LookAt(m_Own.HeldLooks, ownAt);
+        }
         string picture = PictureOfFace(card, look);
         OZG_SleightFly f = new OZG_SleightFly();
         f.HandSpot = spot;
@@ -3659,19 +3764,57 @@ class OZG_GameMenu : UIScriptedMenu
         RepaintSleights();
     }
 
-    // The deck, while a card is to be drawn: a card by chance out of it.
+    // The deck, while a card is to be drawn: a card by chance out of it. The
+    // server picks it now and tells its face (DeckDrawn): a card drawn into
+    // the pockets lies there face up, though he did not see what he drew (the
+    // owner's word, 2026-11-30; until then it was picked at the deal and lay
+    // in the strip as a back).
     protected void ClickDeck()
     {
         if (m_Sleight != OZG_Const.SLEIGHT_DECK_OUT || SleightsLeft() <= 0)
             return;
-        m_PlanOut.Insert(OZG_Const.ANY_CARD);
-        m_PlanOutFace.Insert("");
-        m_PlanOutLook.Insert(-1);
-        int n = m_PocketShown.Count() + 1;
-        Fly(PictureOfBack(-1), "", SpotOfDeck(), SpotOfPocket(n - 1, n), 0, 0.45, "");
-        OZG_Sounds.PlayLocal("deckout", null);
+        Send(OZG_Const.OP_DECK_DRAW, "", -1, "", "", "", 0);
         m_Sleight = "";
         RepaintSleights();
+    }
+
+    // The server drew this card by chance for him: planned out of the deck,
+    // into his pockets face up, flying there from the deck.
+    void DeckDrawn(OZG_WDrawn d)
+    {
+        if (!d || !Dealing())
+            return;
+        bool fresh = PlanDrawn(d.Key, d.Face, d.Look);
+        int n = m_PocketShown.Count();
+        if (fresh)
+            n++;
+        int at = n - 1;
+        for (int k = 0; k < m_PocketShown.Count(); k++)
+        {
+            if (m_PocketShown[k].Key == d.Key)
+                at = k;
+        }
+        // Each picture and each spot a local of its own: two calls of one
+        // function in one list of arguments hand the first the second's value.
+        string back = PictureOfBack(d.Look);
+        string face = PictureOfFace(d.Face, d.Look);
+        OZG_CardSpot from = SpotOfDeck();
+        OZG_CardSpot to = SpotOfPocket(at, n);
+        Fly(back, face, from, to, 0, 0.45, "");
+        OZG_Sounds.PlayLocal("deckout", null);
+        RepaintSleights();
+    }
+
+    // A card drawn by chance into the plan, once; true when it was not there.
+    protected bool PlanDrawn(string key, string face, int look)
+    {
+        if (key == "" || m_PlanOut.Find(key) >= 0)
+            return false;
+        m_PlanPick.RemoveItem(key);
+        m_PlanOut.Insert(key);
+        m_PlanOutFace.Insert(face);
+        m_PlanOutLook.Insert(look);
+        return true;
     }
 
     // The server did this player's sleight (design §6.1, §9): its sound for
@@ -3704,13 +3847,26 @@ class OZG_GameMenu : UIScriptedMenu
             return;
         OZG_SleightFly f = m_Flying[0];
         m_Flying.RemoveOrdered(0);
-        if (!f || f.Kind != w.Kind || !m_Own)
+        if (!f || f.Kind != w.Kind)
             return;
-        string trumpSuit = "";
-        if (m_Pub)
-            trumpSuit = OZG_Cards.SuitOf(m_Pub.TrumpCard);
+        // The hand as the window draws it: durak's sorted, a later game's in
+        // the order its view gives.
         array<string> hand = new array<string>();
-        SortHand(m_Own.Held, trumpSuit, hand);
+        if (Generic())
+        {
+            if (!m_GOwn)
+                return;
+            hand.Copy(m_GOwn.Held);
+        }
+        else
+        {
+            if (!m_Own)
+                return;
+            string trumpSuit = "";
+            if (m_Pub)
+                trumpSuit = OZG_Cards.SuitOf(m_Pub.TrumpCard);
+            SortHand(m_Own.Held, trumpSuit, hand);
+        }
         int flown = 0;
         if (w.CameIn != "" && f.PocketSpot)
         {
@@ -3726,9 +3882,10 @@ class OZG_GameMenu : UIScriptedMenu
             Fly(f.HandPicture, "", f.HandSpot, f.PocketSpot, 0, 0.45, "");
             flown++;
         }
-        if (w.Kind == OZG_Const.SLEIGHT_THROW && f.HandSpot && m_Pub)
+        int discards = DiscardsNow();
+        if (w.Kind == OZG_Const.SLEIGHT_THROW && f.HandSpot && discards > 0)
         {
-            int heap = HeapOf(m_Pub.DiscardCount) - 1;
+            int heap = HeapOf(discards) - 1;
             if (heap < 0)
                 heap = 0;
             Fly(f.HandPicture, PictureOfBack(f.HandLook), f.HandSpot, SpotOfDiscards(heap), 0, 0.45, SlotOfHeap(heap));
@@ -3796,12 +3953,37 @@ class OZG_GameMenu : UIScriptedMenu
         PointerAt(x, y);
         if (Generic())
         {
+            // The card sharp's strip, the dealer's frame and a sleight that
+            // takes a card of the hand, as at durak (since 2026-11-30). The
+            // names are this branch's own: a local is the function's.
+            int genPocket = PocketAt(x, y);
+            if (genPocket >= 0)
+            {
+                ClickPocket(genPocket);
+                return;
+            }
+            if (Dealing())
+            {
+                int genTile = TileAt(x, y);
+                if (genTile >= 0)
+                    ClickTile(genTile);
+                else if (OnDeck(x, y))
+                    ClickDeck();
+                return;
+            }
             int held = HandAt(x, y);
+            if (held >= 0 && m_Sleight != "")
+            {
+                ClickHandSleight(held);
+                return;
+            }
             if (held >= 0)
             {
                 GenClickCard(m_HandCodes[held]);
                 return;
             }
+            if (m_Sleight != "")
+                return;
             int shown = GenFaceAt(x, y);
             if (shown >= 0)
                 GenClickCard(m_GenFaceCodes[shown]);
@@ -3875,6 +4057,14 @@ class OZG_GameMenu : UIScriptedMenu
     protected static const float GEN_GRID_GAP = 6;
     protected static const float GEN_AMOUNT_X = 76;
     protected static const float GEN_AMOUNT_W = 210;
+    // The box's width right of the card sharp's strip: clear of a hand of
+    // three cards (hold'em's two and a card slipped in).
+    protected static const float GEN_AMOUNT_BY_POCKETS = 180;
+    // A later game's heap: its backs this much of durak's, and how far its
+    // turned backs reach above and below its middle (OZG_TableLook.HeapAt,
+    // at this size): the band between a crowded table's plates holds it.
+    protected static const float GEN_HEAP_SCALE = 0.7;
+    protected static const float GEN_HEAP_REACH = 53;
 
     protected bool Generic()
     {
@@ -4309,12 +4499,26 @@ class OZG_GameMenu : UIScriptedMenu
     {
         m_StockLabel.Show(false);
         m_DiscardLabel.Show(false);
+        // Before the dealer's deal his frame lies on the table and the deck at
+        // the stock's place (PaintDealer); nothing of the deal that ended.
+        if (Dealing())
+        {
+            m_StockLabel.Show(true);
+            return;
+        }
         if (!m_GPub || m_V.St == OZG_Const.ST_LOBBY)
             return;
         int texts = 0;
         for (int z = 0; z < m_GPub.Zones.Count(); z++)
         {
             OZG_GZone zone = m_GPub.Zones[z];
+            // The muck and the cards sleights threw: a heap where durak's
+            // discards lie.
+            if (zone.Id == "discards")
+            {
+                texts = GenHeap(zone, texts);
+                continue;
+            }
             if (zone.Id == "bank" || zone.Id == "pot")
             {
                 // One line under the row of cards, where the result stands
@@ -4391,6 +4595,42 @@ class OZG_GameMenu : UIScriptedMenu
                 return true;
         }
         return false;
+    }
+
+    // A heap right of the row (SpotOfDiscards), as durak's: a back for every
+    // two cards, each keeping its key for a thrown card's flight; its name
+    // over it, where a crowded table leaves room for a name.
+    protected int GenHeap(OZG_GZone zone, int texts)
+    {
+        int heap = HeapOf(zone.Backs);
+        for (int k = 0; k < heap; k++)
+        {
+            OZG_CardSpot spot = SpotOfDiscards(k);
+            int look = -1;
+            if (k == heap - 1)
+                look = zone.BackLook;
+            Card(m_TablePics, PictureOf("back", look), spot.X, spot.Y, spot.W, spot.H, spot.Turn, 0, true, SlotOfHeap(k), REGION_DISCARDS);
+        }
+        if (heap > 0 && OthersRound() <= 5)
+        {
+            float lx = GenHeapX() - 60;
+            float ly = GenHeapY() - GEN_HEAP_REACH - 24;
+            GenLine(texts, Words(zone.Label), lx, ly, 120, 22);
+            texts++;
+        }
+        return texts;
+    }
+
+    // How many other seats sit round the table: more than five crowd its
+    // sides with plates (OZG_TableLook.Spots).
+    protected int OthersRound()
+    {
+        int bottom = BottomSeat();
+        if (bottom < 0)
+            return 0;
+        array<int> round = new array<int>();
+        RoundOf(m_V, bottom, round);
+        return round.Count();
     }
 
     // A pile at the stock's place: its backs, the faces turned up beside it.
@@ -4478,6 +4718,14 @@ class OZG_GameMenu : UIScriptedMenu
     {
         if (!m_GOwn || !m_GOwn.Held || m_V.St == OZG_Const.ST_LOBBY)
             return;
+        // The hand the last deal left lies under the dealer's frame.
+        if (Dealing())
+            return;
+        // While a sleight that takes a card of the hand is armed, every card
+        // glows its colour, and nothing else (as durak's hand).
+        bool sleightHand = m_Sleight == OZG_Const.SLEIGHT_THROW;
+        if (m_Sleight == OZG_Const.SLEIGHT_SWAP && m_PickKey != "")
+            sleightHand = true;
         int n = m_GOwn.Held.Count();
         int i;
         float spread = m_Look.HandSpread;
@@ -4495,7 +4743,11 @@ class OZG_GameMenu : UIScriptedMenu
             float x = m_Look.HandX + r * Math.Sin(ar);
             float y = m_Look.HandY + r - r * Math.Cos(ar);
             int glow = 0;
-            if (Playing() && moves.Count() > 0)
+            if (sleightHand)
+                glow = m_Look.SleightGlow;
+            else if (m_Sleight != "")
+                glow = 0;
+            else if (Playing() && moves.Count() > 0)
                 glow = m_Look.Glow;
             string cardFace = "c_" + OZG_Cards.FaceOf(card);
             int cardLook = LookAt(m_GOwn.HeldLooks, i);
@@ -4581,6 +4833,10 @@ class OZG_GameMenu : UIScriptedMenu
             if (m_GPub.Trump != "")
                 status = status + " · " + Tr("STR_OZG_G_TRUMP_" + m_GPub.Trump);
         }
+        // The dealer's frame says what he does (its title), as durak's: the
+        // line lay over the row of cards he reads (seen on the stand).
+        if (Dealing())
+            status = "";
         m_Status.SetText(Caps(status));
 
         if (!m_GOwn || !Playing())
@@ -4624,9 +4880,18 @@ class OZG_GameMenu : UIScriptedMenu
                 PutAt(w, gx, gy, GEN_GRID_W, GEN_GRID_H);
             }
         }
-        // The amount: its box and the button that sends it, low on the left.
+        // The amount: its box and the button that sends it, low on the left;
+        // right of the card sharp's strip while it shows (the strip lies
+        // where the box would).
         if (m_GOwn.AmountMove == "")
             return;
+        float amountX = GEN_AMOUNT_X;
+        float amountW = GEN_AMOUNT_W;
+        if (SleightsInPlay())
+        {
+            amountX = m_Look.PocketsRight + 10;
+            amountW = GEN_AMOUNT_BY_POCKETS;
+        }
         if (!m_GenEdit)
             m_GenEdit = GenMake("Edit");
         EditBoxWidget box = GenEditBox(m_GenEdit);
@@ -4636,7 +4901,7 @@ class OZG_GameMenu : UIScriptedMenu
             box.SetText(m_GOwn.AmountStart.ToString());
             m_GenEditMove = bounds;
         }
-        PutAt(m_GenEdit, GEN_AMOUNT_X, m_Look.MomentY, GEN_AMOUNT_W, GEN_BTN_H);
+        PutAt(m_GenEdit, amountX, m_Look.MomentY, amountW, GEN_BTN_H);
         Widget send = GenButton(m_GenBtns, m_GenBtnMoves, used);
         if (send)
         {
@@ -4644,7 +4909,7 @@ class OZG_GameMenu : UIScriptedMenu
             string range = " (" + m_GOwn.AmountMin.ToString() + "-" + m_GOwn.AmountMax.ToString() + ")";
             SetLabel(send, Caps(Words(m_GOwn.AmountLabel)) + range);
             GenHot(send, false);
-            PutAt(send, GEN_AMOUNT_X, m_Look.MomentY - m_Look.MomentStep, GEN_AMOUNT_W, GEN_BTN_H);
+            PutAt(send, amountX, m_Look.MomentY - m_Look.MomentStep, amountW, GEN_BTN_H);
         }
     }
 

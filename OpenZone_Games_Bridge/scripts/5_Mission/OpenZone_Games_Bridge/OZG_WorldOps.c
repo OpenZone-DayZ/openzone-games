@@ -1121,6 +1121,18 @@ class OZG_WorldOps
             OZG_WDeckCard c = v.DeckReads[i];
             detail = detail + " " + c.Face + "/" + c.Look.ToString() + "/" + c.Sign.ToString();
         }
+        // The cards drawn out by chance for him (OP_DECK_DRAW), with their keys
+        // for a stack's out=.
+        int drawn = 0;
+        if (v.Drawn)
+            drawn = v.Drawn.Count();
+        detail = detail + "; drawn " + drawn.ToString() + ":";
+        for (int k = 0; k < drawn; k++)
+        {
+            OZG_WDeckCard d = v.Drawn[k];
+            detail = detail + " " + d.Key + "=" + d.Face;
+        }
+        detail = detail + "; kinds " + v.SleightKinds;
         return true;
     }
 

@@ -97,10 +97,14 @@ class OZG_PrefState
     // (show-hand design); kept here, not on the seat, so that a game saved
     // before it loads with none (OZG_CardGame.ShownRead).
     ref array<int> ShownHands;
+    // The names of the cards sleights took out of the deal, never given to a
+    // card again in this deal (since 2026-11-30; a game saved before has none).
+    ref array<string> Gone;
 
     void OZG_PrefState()
     {
         ShownHands = new array<int>();
+        Gone = new array<string>();
         SeatList = new array<ref OZG_PrefSeat>();
         Talon = new array<string>();
         Discards = new array<string>();
@@ -197,6 +201,40 @@ class OZG_Preferans : OZG_CardGame
         if (!m_S)
             return null;
         return m_S.ShownHands;
+    }
+
+    // ---- sleights: the swap alone (the owner's word, 2026-11-30) --------------
+    //
+    // A card more or fewer in a hand would leave tricks unplayable, so only a
+    // card for a card: the count stays.
+
+    override bool SleightKind(string kind)
+    {
+        return kind == OZG_Const.SLEIGHT_SWAP;
+    }
+
+    override protected array<string> HandList(int i)
+    {
+        if (!m_S || i < 0 || i >= m_S.SeatList.Count())
+            return null;
+        return m_S.SeatList[i].Held;
+    }
+
+    override protected array<string> GoneList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.Gone;
+    }
+
+    // Any seat of a deal not over, its hand holding a card.
+    override protected bool SleightSeatOk(int i, out string refusal)
+    {
+        refusal = OZG_Const.NO_OVER;
+        if (m_S.Ended == 1 || m_S.Phase == OZG_PrefConst.DONE)
+            return false;
+        refusal = OZG_Const.NO_CARD;
+        return m_S.SeatList[i].Held.Count() > 0;
     }
 
     // A defender's hand lying open for everybody.
@@ -1565,6 +1603,7 @@ class OZG_Preferans : OZG_CardGame
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
         s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
+        s.Gone = OZG_CardGame.NamesRead(s.Gone);
         OZG_PrefState before = m_S;
         m_S = s;
         string why;

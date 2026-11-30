@@ -678,13 +678,14 @@ class OZG_Durak : OZG_Game
     // nothing goes into the log: the session plays its sound for the one who
     // did it and for those who saw it alone.
 
-    // Any card with a rank and a suit: a card of a rank durak does not deal
-    // (a deuce) is simply a low one. A joker has neither.
-    override bool HasSleights()
+    // Every kind of sleight touches durak.
+    override bool SleightKind(string kind)
     {
         return true;
     }
 
+    // Any card with a rank and a suit: a card of a rank durak does not deal
+    // (a deuce) is simply a low one. A joker has neither.
     override bool SleightTakes(string face)
     {
         return OZG_Cards.RankOf(face) >= 0 && OZG_Cards.SuitOf(face) != "";

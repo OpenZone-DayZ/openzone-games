@@ -147,6 +147,11 @@ class OZG_Const
     // show-hand design): his own seat, from the deal to the next one.
     static const string OP_SHOW = "show";
     static const string OP_HIDE = "hide";
+    // The dealer draws a card out of the deck by chance, before his deal: the
+    // server picks it at once, keeps it for him and tells him its face (the
+    // owner's word, 2026-11-30: a card drawn into the pockets is seen face up
+    // there, though he did not see what he drew). Asked, and answered.
+    static const string OP_DECK_DRAW = "deckdraw";
     // The most chips one buy-in or rebuy may bring.
     static const int STAKE_MOST = 1000000;
 
@@ -210,6 +215,9 @@ class OZG_Const
     static const string SAY_SLEIGHT_NO_MORE = "STR_OZG_SAY_SLEIGHT_NO_MORE";
     static const string SAY_SLEIGHT_NO_CARD = "STR_OZG_SAY_SLEIGHT_NO_CARD";
     static const string SAY_SLEIGHT_NOT_GAME = "STR_OZG_SAY_SLEIGHT_NOT_GAME";
+    // A kind of sleight the game does not take (preferans and bridge: all but
+    // the swap; boards and dice: the card sharp's at all).
+    static const string SAY_SLEIGHT_NO_KIND = "STR_OZG_SAY_SLEIGHT_NO_KIND";
     static const string SAY_SLEIGHT_NO_ROOM = "STR_OZG_SAY_SLEIGHT_NO_ROOM";
     static const string SAY_BSLEIGHT_WAIT = "STR_OZG_SAY_BSLEIGHT_WAIT";
     static const string SAY_DSWAP_NOT_NOW = "STR_OZG_SAY_DSWAP_NOT_NOW";

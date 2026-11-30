@@ -1480,6 +1480,9 @@ class OZG_Session
         if (op == OZG_Const.OP_SHOW || op == OZG_Const.OP_HIDE)
             return ShowHandAsk(player, uid, mine, op == OZG_Const.OP_SHOW);
 
+        if (op == OZG_Const.OP_DECK_DRAW)
+            return DeckDraw(player, uid, mine);
+
         if (op == OZG_Const.OP_SLIP)
             return Slip(player, uid, mine, ask);
         if (op == OZG_Const.OP_SWAP)
@@ -1703,11 +1706,17 @@ class OZG_Session
         OZG_Stack stack = new OZG_Stack();
         stack.Read(stackText);
         int dealer = SeatOf(uid);
-        if (!stack.Empty() && !game.HasSleights())
-            return OZG_Const.SAY_SLEIGHT_NOT_GAME;
+        // Each of the dealer's three only where the game takes it (preferans
+        // and bridge take none of them: the owner's word, 2026-11-30).
+        if (stack.InCards.Count() > 0 && !game.SleightKind(OZG_Const.SLEIGHT_DECK_IN))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
+        if (stack.OutCards.Count() > 0 && !game.SleightKind(OZG_Const.SLEIGHT_DECK_OUT))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
+        if (stack.PickCards.Count() > 0 && !game.SleightKind(OZG_Const.SLEIGHT_PICK))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
         if (!stack.Empty())
         {
-            string why = StackCheck(player, uid, stack, game, seats, options, hint);
+            string why = StackCheck(player, uid, stack, game, seats, amounts, options, hint);
             if (why != "")
                 return why;
             StackApply(player, stack);
@@ -1753,6 +1762,9 @@ class OZG_Session
         m_R.SleightCounts.Clear();
         m_ThrowRev.Clear();
         m_ThrowCards.Clear();
+        // The cards drawn by chance for a dealer belonged to this deal's stack.
+        if (m_Draws)
+            m_Draws.Clear();
         if (!stack.Empty())
             CountSleight(uid, stack.Sleights());
         AddLog("deal");
@@ -2050,7 +2062,7 @@ class OZG_Session
     // no card named twice; a card out by chance picked now among the rest;
     // and the deal, with the deck as the stack will leave it, tried on a game
     // of paper. "" or the refusal.
-    protected string StackCheck(PlayerBase player, string uid, OZG_Stack stack, OZG_Game game, array<int> seats, map<string, string> options, string hint)
+    protected string StackCheck(PlayerBase player, string uid, OZG_Stack stack, OZG_Game game, array<int> seats, array<int> amounts, map<string, string> options, string hint)
     {
         OZG_Settings cfg = OZG_Cfg.Get();
         if (cfg.Cheating != 1)
@@ -2103,7 +2115,9 @@ class OZG_Session
                 continue;
             }
             card = OZG_Card_Base.Cast(OZG_Keys.Find(stack.OutKeys[i]));
-            bool known = card && placed.Find(card) >= 0 && card.OZG_Reads(uid);
+            // A card he reads, or one drawn by chance for him (OP_DECK_DRAW).
+            bool his = card && (card.OZG_Reads(uid) || DrawnFor(uid, stack.OutKeys[i]));
+            bool known = his && placed.Find(card) >= 0;
             if (!known || named.Find(card) >= 0)
                 return OZG_Const.SAY_SLEIGHT_NO_CARD;
             named.Insert(card);
@@ -2151,9 +2165,102 @@ class OZG_Session
         paper.TakeCards(paperCards);
         if (stack.PickCards.Count() > 0)
             paper.DealFirst(mine, NamesOf(stack.PickCards, paperAll, paperKeys));
+        // A game for stakes deals the seats with chips (measured 2026-11-30:
+        // hold'em on paper with no stacks folded every seat and refused).
+        if (paper.UsesStakes())
+            paper.TakeStacks(seats, amounts);
         string refusal;
         if (!paper.Begin(seats, options, new OZG_Random(), hint, refusal))
             return refusal;
+        return "";
+    }
+
+    // ---- the dealer draws by chance (the owner's word, 2026-11-30) ----------
+    //
+    // "Draw out of the deck" with no card named: the card is picked when the
+    // dealer asks, not at his deal, so that it lies face up in his pockets at
+    // once, though he did not see what he drew. It is kept for him (his key,
+    // named in the stack as a card he reads is) and nothing moves before the
+    // deal; a deal, his or anybody's, ends the keeping. No more of them than
+    // his sleights of a deal.
+    protected ref map<string, ref array<string>> m_Draws;
+
+    protected array<string> DrawsOf(string uid)
+    {
+        if (!m_Draws)
+            m_Draws = new map<string, ref array<string>>();
+        array<string> keys;
+        if (!m_Draws.Find(uid, keys) || !keys)
+        {
+            keys = new array<string>();
+            m_Draws.Set(uid, keys);
+        }
+        return keys;
+    }
+
+    protected bool DrawnFor(string uid, string key)
+    {
+        if (!m_Draws || key == "")
+            return false;
+        array<string> keys;
+        if (!m_Draws.Find(uid, keys) || !keys)
+            return false;
+        return keys.Find(key) >= 0;
+    }
+
+    protected string DeckDraw(PlayerBase player, string uid, int mine)
+    {
+        OZG_Settings cfg = OZG_Cfg.Get();
+        if (cfg.Cheating != 1)
+            return OZG_Const.SAY_SLEIGHT_OFF;
+        if (mine < 0 || m_R.Seats[mine].St != OZG_Const.SEAT_TAKEN)
+            return OZG_Const.SAY_NOT_SEATED;
+        if (!IsHost(uid))
+            return OZG_Const.SAY_NOT_HOST;
+        if (m_R.St == OZG_Const.ST_PLAYING)
+            return OZG_Const.SAY_PLAYING;
+        if (!Present(player))
+            return OZG_Const.SAY_TOO_FAR;
+        OZG_Game kind = OZG_Games.Sample(m_R.GameId);
+        if (!kind || !kind.SleightKind(OZG_Const.SLEIGHT_DECK_OUT))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
+        array<string> drawn = DrawsOf(uid);
+        if (drawn.Count() >= cfg.SleightsPerDeal)
+            return OZG_Const.SAY_SLEIGHT_NO_MORE;
+        // Any card of the place the game deals that is not drawn for him yet.
+        array<string> ofGame = new array<string>();
+        kind.CardsUsed(ofGame);
+        array<EntityAI> things = new array<EntityAI>();
+        OZG_DeckRead.ThingsOf(m_Place, things);
+        array<OZG_Card_Base> free = new array<OZG_Card_Base>();
+        for (int i = 0; i < things.Count(); i++)
+        {
+            OZG_Card_Base card = OZG_Card_Base.Cast(things[i]);
+            if (!card || ofGame.Find(card.OZG_Face()) < 0)
+                continue;
+            string key = OZG_Keys.Of(card);
+            if (drawn.Find(key) >= 0)
+                continue;
+            free.Insert(card);
+        }
+        if (free.Count() == 0)
+            return OZG_Const.SAY_SLEIGHT_NO_CARD;
+        OZG_Random dice = new OZG_Random();
+        OZG_Card_Base got = free[dice.Below(free.Count())];
+        string gotKey = OZG_Keys.Of(got);
+        drawn.Insert(gotKey);
+        OZG_Log.Info("sleight: " + uid + " drew " + got.OZG_Face() + " by chance for his deal, place " + m_R.PlaceId);
+
+        OZG_WDrawn w = new OZG_WDrawn();
+        w.PlaceId = m_R.PlaceId;
+        w.Key = gotKey;
+        w.Face = got.OZG_Face();
+        w.Look = got.OZG_Look();
+        string body;
+        string err;
+        JsonFileLoader<OZG_WDrawn>.MakeData(w, body, err, false);
+        SendTo(player, OZG_Const.OP_DECK_DRAW, body);
+        ViewTo(player);
         return "";
     }
 
@@ -2240,26 +2347,54 @@ class OZG_Session
         v.SleightsUsed = 0;
         v.SleightsMost = 0;
         v.PicksMost = 0;
+        v.SleightKinds = "";
         v.DeckReads.Clear();
+        v.Drawn.Clear();
         OZG_Settings cfg = OZG_Cfg.Get();
         if (cfg.Cheating != 1 || seat < 0 || uid == "")
             return;
         OZG_Game kind = OZG_Games.Sample(m_R.GameId);
         if (!kind || !kind.HasSleights())
             return;
+        // Which kinds the window offers (preferans and bridge: the swap alone).
+        v.SleightKinds = kind.SleightKinds();
         if (m_R.St == OZG_Const.ST_PLAYING)
         {
             if (!dealt || !m_Game)
+                return;
+            // A seat out of the deal (a hand folded at hold'em) is shown no
+            // panel: seen on the stand, its buttons stayed lit after a fold.
+            if (!m_Game.SleightOpenTo(seat))
                 return;
             v.SleightsUsed = SleightsOf(uid);
             v.SleightsMost = cfg.SleightsPerDeal;
             return;
         }
+        // Between deals, the dealer's frame: only where the game takes any of
+        // his three.
+        if (!kind.DealerSleights())
+            return;
         if (!IsHost(uid) || m_R.Seats[seat].St != OZG_Const.SEAT_TAKEN)
             return;
         v.SleightsMost = cfg.SleightsPerDeal;
-        v.PicksMost = cfg.DealerPicks;
+        if (kind.SleightKind(OZG_Const.SLEIGHT_PICK))
+            v.PicksMost = cfg.DealerPicks;
         DeckReadsFor(uid, v.DeckReads);
+        // The cards drawn by chance for him, kept until his deal.
+        if (m_Draws && m_Draws.Contains(uid))
+        {
+            array<string> drawn = DrawsOf(uid);
+            for (int d = 0; d < drawn.Count(); d++)
+            {
+                string drawnKey = drawn[d];
+                OZG_Card_Base thing = OZG_Card_Base.Cast(OZG_Keys.Find(drawnKey));
+                if (!thing)
+                    continue;
+                string drawnFace = thing.OZG_Face();
+                int drawnLook = thing.OZG_Look();
+                v.Drawn.Insert(OZG_WDeckCard.Make(drawnKey, drawnFace, drawnLook, 0));
+            }
+        }
     }
 
     // The cards of the place the player reads and the game deals: what a
@@ -2315,6 +2450,8 @@ class OZG_Session
         string why = SleightOpen(player, uid, mine, false);
         if (why != "")
             return why;
+        if (!m_Game.SleightKind(OZG_Const.SLEIGHT_SLIP))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
         OZG_Card_Base card = OZG_DeckRead.PocketCard(player, ask.CardKey);
         if (!card)
             return OZG_Const.SAY_SLEIGHT_NO_CARD;
@@ -2343,6 +2480,8 @@ class OZG_Session
         string why = SleightOpen(player, uid, mine, false);
         if (why != "")
             return why;
+        if (!m_Game.SleightKind(OZG_Const.SLEIGHT_SWAP))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
         OZG_Card_Base card = OZG_DeckRead.PocketCard(player, ask.CardKey);
         if (!card)
             return OZG_Const.SAY_SLEIGHT_NO_CARD;
@@ -2388,6 +2527,8 @@ class OZG_Session
         string why = SleightOpen(player, uid, mine, more);
         if (why != "")
             return why;
+        if (!m_Game.SleightKind(OZG_Const.SLEIGHT_THROW))
+            return OZG_Const.SAY_SLEIGHT_NO_KIND;
         string card = ask.Move;
         if (!m_Game.SleightHolds(mine, card))
             return OZG_Const.NO_CARD;

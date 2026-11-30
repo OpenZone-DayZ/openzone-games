@@ -59,7 +59,9 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
 - **Sleights**: a seated player may cheat, three times a deal: slip a card from his
   pockets into his hand, swap one for a card of his hand, throw one or two cards of his
   hand to the discards; the dealer, before his deal, puts a card of his pockets into the
-  deck, draws one out of it, and deals himself cards he reads. A sleight may show, and then
+  deck, draws one out of it (face up in his pockets at once), and deals himself cards he
+  reads. Durak, hold'em and ochko take all of it; preferans and bridge the swap alone, a
+  card more or fewer in a hand leaving their tricks unplayable (2026-11-30). A sleight may show, and then
   each other player at the table may see it: his own window shakes that part of the table
   with a sound, and nobody is told anything else; the server's log keeps every sleight with
   the player's id. In the window: the strip "In your pockets", the panel "Sleight of hand"

@@ -118,6 +118,15 @@ class OZG_TableLook
     float PocketW;
     float PocketH;
     float PocketRoom;
+    // The strip's right edge (tools/make_layouts.py, "pockets"): a later
+    // game's box for an amount moves right of it while the strip shows.
+    float PocketsRight;
+    // The panel's buttons as tools/make_layouts.py lays them ("sl_buttons"):
+    // the first one's top-left and the step; a game that takes fewer kinds
+    // (preferans, bridge: the swap) stacks the ones it offers from the first.
+    float SleightBtnX;
+    float SleightBtnY;
+    float SleightBtnStep;
     // The right column while the panel of sleights shows: the log's lines,
     // the host's line and the first stacked button, how many buttons fit.
     int LogShort;
@@ -251,6 +260,10 @@ class OZG_TableLook
         k.RoleIdle = ARGB(255, 152, 163, 155);
         k.PocketX = 107;
         k.PocketY = 770;
+        k.PocketsRight = 290;
+        k.SleightBtnX = 1180;
+        k.SleightBtnY = 457;
+        k.SleightBtnStep = 48;
         k.LogShort = 13;
         k.HostLineY = 462;
         k.HostLineY2 = 680;
@@ -327,6 +340,10 @@ class OZG_TableLook
         k.RoleIdle = ARGB(255, 181, 171, 144);
         k.PocketX = 87;
         k.PocketY = 778;
+        k.PocketsRight = 270;
+        k.SleightBtnX = 1206;
+        k.SleightBtnY = 412;
+        k.SleightBtnStep = 48;
         k.LogShort = 15;
         k.HostLineY = 402;
         k.HostLineY2 = 640;

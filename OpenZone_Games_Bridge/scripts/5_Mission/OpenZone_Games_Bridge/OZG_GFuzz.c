@@ -42,6 +42,15 @@ class OZG_GFuzz
         // (the show-hand design), and after the deal's end a few more.
         int showRate = OZG_VerbOps.Arg(args, "show", "0").ToInt();
         OZG_ShowFuzz.Reset();
+        // Per mille of moves: a sleight's change by chance (card sharp's design
+        // §6.7; the later games since 2026-11-30), any kind, a game refusing
+        // the kinds it does not take; picks=1: the dealer chooses two cards of
+        // every deal, and hold'em must deal them to him.
+        int sleightRate = OZG_VerbOps.Arg(args, "sleights", "0").ToInt();
+        bool picks = OZG_VerbOps.Arg(args, "picks", "0") == "1";
+        s_Sleights = 0;
+        s_SleightsRefused = 0;
+        s_Picks = 0;
         map<string, string> options = new map<string, string>();
         OZG_VerbOps.Pairs(OZG_VerbOps.Arg(args, "opt", ""), options);
 
@@ -92,6 +101,19 @@ class OZG_GFuzz
             string fullHint = OZG_Const.HINT_HOST + "=0";
             if (hint != "")
                 fullHint = hint + ";" + fullHint;
+            array<string> chosen = new array<string>();
+            if (picks && game.SleightKind(OZG_Const.SLEIGHT_PICK))
+            {
+                array<string> setOf = new array<string>();
+                game.CardsUsed(setOf);
+                while (chosen.Count() < 2 && setOf.Count() > 0)
+                {
+                    int pickAt = chance.Below(setOf.Count());
+                    chosen.Insert(setOf[pickAt]);
+                    setOf.Remove(pickAt);
+                }
+                game.DealFirst(dealt[0], chosen);
+            }
             string refusal;
             if (!game.Begin(dealt, options, chance, fullHint, refusal))
             {
@@ -99,6 +121,9 @@ class OZG_GFuzz
                 return true;
             }
             string defect = Check(game, dealt, total);
+            // Hold'em deals the dealer's choice into his own two at once.
+            if (defect == "" && chosen.Count() > 0 && id == OZG_PokerConst.GAME_ID)
+                defect = PicksHeld(game, dealt[0], chosen);
             if (defect != "")
             {
                 detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after the deal: " + defect;
@@ -132,6 +157,20 @@ class OZG_GFuzz
                 {
                     detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " seat " + actor.ToString() + " is waited for with no move: " + game.Brief();
                     return true;
+                }
+                if (sleightRate > 0 && chance.Below(1000) < sleightRate)
+                {
+                    defect = SleightOne(game, dealt, chance);
+                    if (defect == "")
+                        defect = Check(game, dealt, total);
+                    if (defect != "")
+                    {
+                        detail = "gfuzz " + id + ": DEFECT deal " + d.ToString() + " after a sleight: " + defect;
+                        return true;
+                    }
+                    // A sleight may end the deal or move the turn (ochko's
+                    // hand gone over twenty-one): the loop looks again.
+                    continue;
                 }
                 if (showRate > 0 && chance.Below(1000) < showRate)
                 {
@@ -211,8 +250,83 @@ class OZG_GFuzz
             detail = detail + ", pools closed " + closed.ToString();
         if (showRate > 0)
             detail = detail + OZG_ShowFuzz.Said();
+        if (sleightRate > 0)
+            detail = detail + ", sleights " + s_Sleights.ToString() + " (refused " + s_SleightsRefused.ToString() + ")";
+        if (s_Picks > 0)
+            detail = detail + ", dealer's picks held " + s_Picks.ToString();
         detail = detail + ", 0 defects, " + ms.ToString() + " ms; last hint " + hint;
         return true;
+    }
+
+    protected static int s_Sleights;
+    protected static int s_SleightsRefused;
+    protected static int s_Picks;
+
+    // One sleight's change, a seat, a kind and a card by chance: slip, a card
+    // out, swap or throw. A refusal is counted, not a defect -- unless the game
+    // took a kind it says it does not take.
+    protected static string SleightOne(OZG_Game game, array<int> seats, OZG_Random chance)
+    {
+        int seat = seats[chance.Below(seats.Count())];
+        int kind = chance.Below(4);
+        array<string> faces = new array<string>();
+        OZG_Cards.Whole(faces);
+        string face = faces[chance.Below(faces.Count())];
+        string name = game.SleightName(face);
+        int look = chance.Below(2);
+        OZG_DealCard rec = OZG_DealCard.Make(name, look);
+        OZG_GPrivate own = new OZG_GPrivate();
+        string err;
+        JsonFileLoader<OZG_GPrivate>.LoadData(game.SeatView(seat), own, err);
+        string card = "";
+        if (own.Held && own.Held.Count() > 0)
+            card = own.Held[chance.Below(own.Held.Count())];
+        string refusal;
+        bool done = false;
+        string what = OZG_Const.SLEIGHT_SLIP;
+        if (kind == 0)
+        {
+            done = game.SleightIn(seat, rec, refusal);
+        }
+        else if (kind == 1)
+        {
+            done = game.SleightOut(seat, card, refusal);
+        }
+        else if (kind == 2)
+        {
+            what = OZG_Const.SLEIGHT_SWAP;
+            done = game.SleightSwap(seat, card, rec, refusal);
+        }
+        else
+        {
+            what = OZG_Const.SLEIGHT_THROW;
+            done = game.SleightDiscard(seat, card, refusal);
+        }
+        if (!done)
+        {
+            s_SleightsRefused++;
+            return "";
+        }
+        if (!game.SleightKind(what))
+            return "the game took a " + what + " it does not take (seat " + seat.ToString() + ")";
+        s_Sleights++;
+        return "";
+    }
+
+    // The dealer's chosen cards lie in his hand.
+    protected static string PicksHeld(OZG_Game game, int dealer, array<string> chosen)
+    {
+        OZG_GPrivate own = new OZG_GPrivate();
+        string err;
+        if (!JsonFileLoader<OZG_GPrivate>.LoadData(game.SeatView(dealer), own, err) || !own.Held)
+            return "the dealer's view does not read";
+        for (int i = 0; i < chosen.Count(); i++)
+        {
+            if (own.Held.Find(chosen[i]) < 0)
+                return "the dealer chose " + chosen[i] + " and holds " + OZG_Text.JoinIds(own.Held);
+        }
+        s_Picks = s_Picks + chosen.Count();
+        return "";
     }
 
     // What is wrong with a game now, or "".

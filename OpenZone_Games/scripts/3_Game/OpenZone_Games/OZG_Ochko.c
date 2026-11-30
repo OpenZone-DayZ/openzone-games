@@ -74,6 +74,15 @@ class OZG_OchkoState
     // (show-hand design); kept here, not on the seat, so that a game saved
     // before it loads with none (OZG_CardGame.ShownRead).
     ref array<int> ShownHands;
+    // Sleights (since 2026-11-30; a game saved before has none of these): the
+    // names taken out of the deal, never given again in it; the cards thrown
+    // to the discards, face down; the dealer's choice -- his seat's index and
+    // the cards he chose, taken out of the stock for him first whenever that
+    // seat takes a card.
+    ref array<string> Gone;
+    ref array<string> Discards;
+    int PickSeat;
+    ref array<string> PickCards;
 
     void OZG_OchkoState()
     {
@@ -81,6 +90,10 @@ class OZG_OchkoState
         StockCards = new array<string>();
         Dealt = new array<ref OZG_DealCard>();
         ShownHands = new array<int>();
+        Gone = new array<string>();
+        Discards = new array<string>();
+        PickCards = new array<string>();
+        PickSeat = -1;
         Turn = -1;
     }
 }
@@ -173,6 +186,97 @@ class OZG_Ochko : OZG_CardGame
         return m_S.ShownHands;
     }
 
+    // ---- sleights (the owner's word, 2026-11-30: every kind) ------------------
+
+    override bool SleightKind(string kind)
+    {
+        return true;
+    }
+
+    override protected array<string> HandList(int i)
+    {
+        if (!m_S || i < 0 || i >= m_S.SeatList.Count())
+            return null;
+        return m_S.SeatList[i].Held;
+    }
+
+    override protected array<string> GoneList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.Gone;
+    }
+
+    override protected array<string> ThrowList()
+    {
+        if (!m_S)
+            return null;
+        return m_S.Discards;
+    }
+
+    // A hand in play in a round: a player who bet and holds cards, taking them
+    // or standing; the banker while he takes his own.
+    override protected bool SleightSeatOk(int i, out string refusal)
+    {
+        refusal = OZG_Const.NO_OVER;
+        bool round = m_S.StepNo == OZG_OchkoConst.STEP_BETS || m_S.StepNo == OZG_OchkoConst.STEP_DEALER;
+        if (m_S.Ended == 1 || !round)
+            return false;
+        refusal = OZG_Const.NO_SEAT;
+        OZG_OchkoSeat s = m_S.SeatList[i];
+        if (s.Held.Count() == 0)
+            return false;
+        if (i == m_S.Banker)
+            return m_S.StepNo == OZG_OchkoConst.STEP_DEALER;
+        return s.Phase == OZG_OchkoConst.P_PLAY || s.Phase == OZG_OchkoConst.P_STOOD;
+    }
+
+    // What the rules settle after a hand changed: a player taking cards as
+    // after a card taken (twenty-one or two aces stand, over twenty-one is
+    // bust); a player who stood and is now over twenty-one is bust; the
+    // banker as after a card he took.
+    override protected void SleightMend(int i)
+    {
+        if (i == m_S.Banker)
+        {
+            if (m_S.StepNo == OZG_OchkoConst.STEP_DEALER)
+                AfterDealerHit();
+            return;
+        }
+        OZG_OchkoSeat s = m_S.SeatList[i];
+        if (s.Phase == OZG_OchkoConst.P_PLAY)
+        {
+            AfterHit(i);
+            return;
+        }
+        if (s.Phase != OZG_OchkoConst.P_STOOD || Golden(s.Held))
+            return;
+        if (PointsOfHand(s.Held) > 21)
+            TakeIn(i, OZG_OchkoConst.P_BUST);
+    }
+
+    // A card into the hand of seat index i: the dealer's chosen ones first,
+    // from wherever they lie in the stock, else the top one.
+    protected void TakeCard(int i)
+    {
+        array<string> held = m_S.SeatList[i].Held;
+        if (i == m_S.PickSeat && m_S.PickCards)
+        {
+            while (m_S.PickCards.Count() > 0)
+            {
+                string want = m_S.PickCards[0];
+                m_S.PickCards.RemoveOrdered(0);
+                int at = m_S.StockCards.Find(want);
+                if (at < 0)
+                    continue;
+                m_S.StockCards.RemoveOrdered(at);
+                held.Insert(want);
+                return;
+            }
+        }
+        Draw(m_S.StockCards, held, 1);
+    }
+
     protected bool Open(int i)
     {
         OZG_OchkoSeat s = m_S.SeatList[i];
@@ -221,6 +325,8 @@ class OZG_Ochko : OZG_CardGame
         }
         for (int t = 0; t < m_S.StockCards.Count(); t++)
             into.Insert(m_S.StockCards[t]);
+        for (int d = 0; d < m_S.Discards.Count(); d++)
+            into.Insert(m_S.Discards[d]);
     }
 
     // ---- points ---------------------------------------------------------------
@@ -317,6 +423,18 @@ class OZG_Ochko : OZG_CardGame
         s.BankRounds = rounds;
         s.StepNo = OZG_OchkoConst.STEP_OPEN;
         s.Turn = b;
+        // The dealer's choice (card sharp's design §6.5): the cards he chose
+        // come to his seat first, whenever it takes a card (TakeCard).
+        if (m_FirstCards && m_FirstCards.Count() > 0)
+        {
+            s.PickSeat = seats.Find(m_FirstSeat);
+            for (int p = 0; p < m_FirstCards.Count(); p++)
+            {
+                string chosen = m_FirstCards[p];
+                if (s.StockCards.Find(chosen) >= 0)
+                    s.PickCards.Insert(chosen);
+            }
+        }
         m_S = s;
         PassIfStuck();
         HearSound(OZG_SoundIds.SHUFFLE);
@@ -632,7 +750,7 @@ class OZG_Ochko : OZG_CardGame
                     s.Chips = s.Chips - amount;
                     s.BetNow = amount;
                     s.Phase = OZG_OchkoConst.P_PLAY;
-                    Draw(m_S.StockCards, s.Held, 1);
+                    TakeCard(i);
                     HearSound(OZG_SoundIds.DRAW);
                     return true;
                 }
@@ -654,7 +772,7 @@ class OZG_Ochko : OZG_CardGame
                         refusal = OZG_OchkoConst.NO_STOCK;
                         return false;
                     }
-                    Draw(m_S.StockCards, s.Held, 1);
+                    TakeCard(i);
                     HearSound(OZG_SoundIds.DRAW);
                     AfterHit(i);
                     return true;
@@ -673,7 +791,7 @@ class OZG_Ochko : OZG_CardGame
                     refusal = OZG_OchkoConst.NO_STOCK;
                     return false;
                 }
-                Draw(m_S.StockCards, s.Held, 1);
+                TakeCard(i);
                 HearSound(OZG_SoundIds.DRAW);
                 AfterDealerHit();
                 return true;
@@ -1065,6 +1183,9 @@ class OZG_Ochko : OZG_CardGame
         if (stock.Backs > 0)
             stock.BackLook = LookOf(m_S.StockCards[0]);
         v.Zones.Insert(stock);
+        // The cards sleights threw, face down where durak's discards lie.
+        if (m_S.Discards.Count() > 0)
+            v.Zones.Insert(HeapZone(m_S.Discards));
 
         int bankerNo = m_S.SeatList[m_S.Banker].SeatNo;
         if (m_S.Ended == 1)
@@ -1171,6 +1292,9 @@ class OZG_Ochko : OZG_CardGame
         OZG_CardGame.Remade(s.Dealt, made);
         s.Dealt = made;
         s.ShownHands = OZG_CardGame.ShownRead(s.ShownHands, s.SeatList.Count());
+        s.Gone = OZG_CardGame.NamesRead(s.Gone);
+        s.Discards = OZG_CardGame.NamesRead(s.Discards);
+        s.PickCards = OZG_CardGame.NamesRead(s.PickCards);
         OZG_OchkoState before = m_S;
         m_S = s;
         string why;

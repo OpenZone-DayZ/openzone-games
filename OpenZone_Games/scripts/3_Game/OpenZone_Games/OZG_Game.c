@@ -506,11 +506,62 @@ class OZG_Game
         return -1;
     }
 
-    // May sleights and the dealer's three touch this game (card sharp's
-    // design §6)? Durak's answer is yes; the later games' no.
-    bool HasSleights()
+    // May a sleight of this kind touch this game (card sharp's design §6)?
+    // `kind` one of OZG_Const.SLEIGHT_*: in play slip, swap and throw, before a
+    // deal the dealer's deck-in, deck-out and pick. Durak, hold'em and ochko
+    // take every kind, preferans and bridge the swap alone (the owner's word,
+    // 2026-11-30: card sharping belongs to every card game; where a card more
+    // or less in a hand would break the tricks, the swap). No kind by default.
+    bool SleightKind(string kind)
     {
         return false;
+    }
+
+    // May any sleight touch this game?
+    bool HasSleights()
+    {
+        bool play = SleightKind(OZG_Const.SLEIGHT_SLIP) || SleightKind(OZG_Const.SLEIGHT_SWAP);
+        if (play || SleightKind(OZG_Const.SLEIGHT_THROW))
+            return true;
+        return DealerSleights();
+    }
+
+    // May the dealer do any of his three before a deal?
+    bool DealerSleights()
+    {
+        bool deck = SleightKind(OZG_Const.SLEIGHT_DECK_IN) || SleightKind(OZG_Const.SLEIGHT_DECK_OUT);
+        return deck || SleightKind(OZG_Const.SLEIGHT_PICK);
+    }
+
+    // May a sleight touch this seat now? The window shows its panel only
+    // while one may: a hand folded at hold'em is out of the deal. Durak's
+    // own checks stand where they are.
+    bool SleightOpenTo(int seat)
+    {
+        return true;
+    }
+
+    // The kinds this game takes, joined by commas: what a view tells the
+    // window, which offers those alone.
+    string SleightKinds()
+    {
+        array<string> all = new array<string>();
+        all.Insert(OZG_Const.SLEIGHT_SLIP);
+        all.Insert(OZG_Const.SLEIGHT_SWAP);
+        all.Insert(OZG_Const.SLEIGHT_THROW);
+        all.Insert(OZG_Const.SLEIGHT_DECK_IN);
+        all.Insert(OZG_Const.SLEIGHT_DECK_OUT);
+        all.Insert(OZG_Const.SLEIGHT_PICK);
+        string line = "";
+        for (int i = 0; i < all.Count(); i++)
+        {
+            if (!SleightKind(all[i]))
+                continue;
+            if (line != "")
+                line = line + ",";
+            line = line + all[i];
+        }
+        return line;
     }
 
     // How the log words a move of this game: a key of the string table and

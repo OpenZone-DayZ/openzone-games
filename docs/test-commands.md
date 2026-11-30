@@ -345,6 +345,20 @@ opened no face; a save loads back with it, and a few more are tried after a deal
     oz_games {"op":"fuzz","game":"durak","games":"200","seed":"1","show":"120","drop":"5","sleights":"20"}
     oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","seed":"1","show":"150"}
 
+## Sleights at the later card games (2026-11-30)
+
+Hold'em and ochko take every sleight and the dealer's three, preferans and bridge the swap
+alone (`2026-11-30-sleights-later-games.md`). The window is durak's: the pockets, the panel
+"Спритність рук" (preferans and bridge: "Підмінити карту" alone), the dealer's frame before
+the host's deal; a thrown card lies on the heap "Скинуті" (hold'em's muck). "Витягти з колоди
+в кишеню" and a click on the deck draws a card by chance at once: it lies in the pockets face
+up until the deal takes it there. By script:
+
+    oz_games {"op":"ask","id":"<place>","who":"me","ask":"deckdraw"}     a card drawn by chance for the dealer
+    oz_games {"op":"deckreads","id":"<place>","who":"me"}                 the head: drawn cards with their keys, the kinds
+    oz_games {"op":"gfuzz","game":"poker","deals":"300","players":"6","sleights":"150","picks":"1","opt":"blinds=5-10"}
+    oz_games {"op":"gfuzz","game":"bridge","deals":"150","players":"4","sleights":"150"}
+
 ## Boards and dice (2026-11-26)
 
 The board and the can are laid out like a deck ("Choose placement", "Lay out the game"):

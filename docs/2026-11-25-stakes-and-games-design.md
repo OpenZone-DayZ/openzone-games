@@ -38,6 +38,10 @@ words leave open named in §8. The design of the platform and of durak is
 - **What the card sharp built stays durak's**: marks are read and noticed on the backs of
   hands in every game (the view's reads and notices are the platform's), but sleights and
   the dealer's three are refused by the four new games (`HasSleights` false).
+  **Changed 2026-11-30** -- this went against the owner's word that card sharping belongs
+  to every card game (a word not written down then). Hold'em and ochko now take every
+  sleight and the dealer's three, preferans and bridge the swap alone:
+  `docs/2026-11-30-sleights-later-games.md`.
 - **On the stand**: a script plays each game by chance and checks it after every move
   (`gfuzz`), and the stand's bots play the new games by their simplest moves.
 
