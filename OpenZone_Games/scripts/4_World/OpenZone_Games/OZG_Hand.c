@@ -206,6 +206,59 @@ class OZG_Hand extends ItemBase
     }
 }
 
+// The empty hands of a player squatting at a game with no fan in them: a board
+// or dice game, cards before the deal (the owner, 2026-12-01: "for boards and
+// dice our own squat without the fan is enough"). The game has no squat of its
+// own, and its crouch is changed nowhere else: the server puts this invisible
+// thing (the game's empty model) into such a player's empty hands while he
+// squats at his seat (OZG_Session.Fans), and its animation set
+// (anims/ozg_rest.asi) plays the mod's squat for the crouch, the game's own
+// empty-handed clips for standing still and by the fire; the other sitting
+// gestures are the game's as they are. Like the fan it is never in the way:
+// whenever it leaves the hands it deletes itself a moment later, and anything
+// taken into them takes its place. Of scope 1: the world never keeps one.
+class OZG_Rest extends ItemBase
+{
+    override void EEItemLocationChanged(notnull InventoryLocation oldLoc, notnull InventoryLocation newLoc)
+    {
+        super.EEItemLocationChanged(oldLoc, newLoc);
+        if (!GetGame() || !GetGame().IsServer())
+            return;
+        if (newLoc.GetType() != InventoryLocationType.HANDS)
+            GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(OZG_Vanish, 100, false);
+    }
+
+    void OZG_Vanish()
+    {
+        InventoryLocation now = new InventoryLocation();
+        if (GetInventory() && GetInventory().GetCurrentInventoryLocation(now))
+        {
+            if (now.GetType() == InventoryLocationType.HANDS)
+                return;
+        }
+        GetGame().ObjectDelete(this);
+    }
+
+    override void SetActions()
+    {
+    }
+
+    override bool CanPutInCargo(EntityAI parent)
+    {
+        return false;
+    }
+
+    override bool CanPutAsAttachment(EntityAI parent)
+    {
+        return false;
+    }
+
+    override bool IsInventoryVisible()
+    {
+        return false;
+    }
+}
+
 // How the mod's hand-held things are held. The fan has an animation set of its
 // own (anims/ozg_hand.asi, its clips made by tools/make_fan_clips.py from the
 // game's): standing, sitting cross-legged, legs out or by the fire, and
@@ -221,6 +274,8 @@ class OZG_Hand extends ItemBase
 // model as the deck does; one card as the punched card, held by its end; the
 // card sharp's kit as the tuna can, which stands in its model as the kit does;
 // the can of dice as a can of food, held as the can of beans is (models/README.md).
+// The invisible OZG_Rest has a set of its own (anims/ozg_rest.asi: the squat with
+// the hands empty) and a grip whose fingers are the empty hand's.
 modded class ModItemRegisterCallbacks
 {
     override void RegisterOneHanded(DayZPlayerType pType, DayzPlayerItemBehaviorCfg pBehavior)
@@ -228,6 +283,7 @@ modded class ModItemRegisterCallbacks
         super.RegisterOneHanded(pType, pBehavior);
         string oneHanded = "dz/anims/workspaces/player/player_main/player_main_1h.asi";
         pType.AddItemInHandsProfileIK("OZG_Hand", "OpenZone_Games/anims/ozg_hand.asi", pBehavior, "OpenZone_Games/anims/grips/ozg_grip_fan.anm");
+        pType.AddItemInHandsProfileIK("OZG_Rest", "OpenZone_Games/anims/ozg_rest.asi", pBehavior, "OpenZone_Games/anims/grips/ozg_grip_rest.anm");
         pType.AddItemInHandsProfileIK("OZG_Deck_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/Matchbox.anm");
         pType.AddItemInHandsProfileIK("OZG_Card_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/PunchedCard.anm");
         pType.AddItemInHandsProfileIK("OZG_MarkTool", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/tuna.anm");

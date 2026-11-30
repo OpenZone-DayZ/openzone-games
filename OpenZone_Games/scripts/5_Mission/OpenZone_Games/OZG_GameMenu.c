@@ -2894,6 +2894,16 @@ class OZG_GameMenu : UIScriptedMenu
         }
     }
 
+    // A click changed the column's buttons (stand up, fold, a seat picked):
+    // the panel of sleights may give way to them or come back (PaintColumn
+    // decides), and the log beside it grows or shortens with it.
+    protected void RepaintColumn()
+    {
+        PaintColumn();
+        PaintLog();
+        PaintPanel(m_PanelShown);
+    }
+
     // The right column: what this player may do now, stacked with no gaps.
     protected void PaintColumn()
     {
@@ -5398,7 +5408,7 @@ class OZG_GameMenu : UIScriptedMenu
         {
             int next = OZG_PoseDriver.Next(m_V);
             Send(OZG_Const.OP_POSE, "", -1, "", "", "", next);
-            PaintColumn();
+            RepaintColumn();
             return true;
         }
         if (w == m_BtnStand)
@@ -5407,7 +5417,7 @@ class OZG_GameMenu : UIScriptedMenu
             if (MineInGame())
             {
                 m_AskStand = true;
-                PaintColumn();
+                RepaintColumn();
             }
             else
             {
@@ -5430,7 +5440,7 @@ class OZG_GameMenu : UIScriptedMenu
             if (Playing())
             {
                 m_AskFold = true;
-                PaintColumn();
+                RepaintColumn();
             }
             else
             {
@@ -5469,7 +5479,7 @@ class OZG_GameMenu : UIScriptedMenu
                 else
                     m_PickedSeat = no;
                 PaintSeats();
-                PaintColumn();
+                RepaintColumn();
             }
             return true;
         }

@@ -2954,6 +2954,9 @@ class OZG_Session
     // fan of them, backs outwards. It is never in the way: it leaves with
     // whatever else the player takes into his hands, and comes back when they
     // are empty again. A game goes on without it.
+    //
+    // With no fan, a seated player who squats gets the invisible OZG_Rest into
+    // his empty hands, and the crouch plays the mod's squat (RestHands).
     protected void Fans()
     {
         bool playing = false;
@@ -2977,9 +2980,13 @@ class OZG_Session
 
             EntityAI held = p.GetItemInHands();
             OZG_Hand fan = OZG_Hand.Cast(held);
+            OZG_Rest rest = OZG_Rest.Cast(held);
             if (want > 0)
             {
-                if (!fan && !held)
+                // The fan takes the squat's place, a second later.
+                if (rest)
+                    GetGame().ObjectDelete(rest);
+                else if (!fan && !held)
                     fan = OZG_Hand.Cast(p.GetHumanInventory().CreateInHands("OZG_Hand"));
                 if (fan)
                     fan.OZG_Set(want, deckNo);
@@ -2988,18 +2995,48 @@ class OZG_Session
             {
                 GetGame().ObjectDelete(fan);
             }
+            else
+            {
+                RestHands(p, s, held, rest);
+            }
         }
     }
 
-    // A player who no longer sits here holds no fan of this game.
+    // The squat with the hands empty (OZG_Rest, OZG_Hand.c): it comes into the
+    // empty hands of a seated player who squats -- the crouch, in no gesture --
+    // and goes when he stands up or leaves the seat. A gesture begun from the
+    // squat (sitting down) keeps it to its end: its set plays the game's own
+    // clips there.
+    protected void RestHands(PlayerBase p, OZG_SeatRec s, EntityAI held, OZG_Rest rest)
+    {
+        bool seated = s.St == OZG_Const.SEAT_TAKEN;
+        bool inMove = false;
+        if (p.GetCommand_Move())
+            inMove = true;
+        bool crouched = p.IsPlayerInStance(DayZPlayerConstants.STANCEMASK_CROUCH);
+        if (rest)
+        {
+            bool gone = !seated;
+            if (inMove && !crouched)
+                gone = true;
+            if (gone)
+                GetGame().ObjectDelete(rest);
+            return;
+        }
+        if (seated && inMove && crouched && !held)
+            p.GetHumanInventory().CreateInHands("OZG_Rest");
+    }
+
+    // A player who no longer sits here holds no fan of this game, nor its
+    // squat.
     protected void DropFan(string uid)
     {
         PlayerBase p = OZG_Sessions.PlayerOf(uid);
         if (!p)
             return;
-        OZG_Hand fan = OZG_Hand.Cast(p.GetItemInHands());
-        if (fan)
-            GetGame().ObjectDelete(fan);
+        EntityAI held = p.GetItemInHands();
+        if (OZG_Hand.Cast(held) || OZG_Rest.Cast(held))
+            GetGame().ObjectDelete(held);
     }
 
     // The place is going: every fan of it goes too.

@@ -755,6 +755,18 @@ class CfgVehicles
         hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat"};
     };
 
+    // The empty hands of a player squatting at a game with no fan (OZG_Hand.c,
+    // OZG_Rest): nothing drawn, only an animation set for the crouch.
+    class OZG_Rest: Inventory_Base
+    {
+        scope = 1;
+        displayName = "$STR_OZG_POSE_SQUATTING";
+        descriptionShort = "$STR_OZG_POSE_SQUATTING";
+        model = "\DZ\data\empty.p3d";
+        itemSize[] = {1, 1};
+        weight = 0;
+    };
+
     // ------------------------------------------------------------ a seat's mark
     class OZG_SeatMark: Inventory_Base
     {

@@ -1,0 +1,38 @@
+AnimSetInstanceSource {
+ Template "{F0C651DE8E24A5DE}DZ/anims/workspaces/player/player_main/player_main.ast"
+ ParentTemplates {
+  "{7324B2E80BB624A1}DZ/anims/workspaces/player/player_main/player_main_1h.asi"
+ }
+ Lines {
+  AnimSetInstanceSource_Line "Gesture.CampfireCro.In" {
+   Resource "{BB49D01729A18D10}DZ/anims/anm/player/gestures/campfire/p_campfire_getIn.anm"
+  }
+  AnimSetInstanceSource_Line "Gesture.CampfireCro.Loop" {
+   Resource "{9CBBB4234C464A06}DZ/anims/anm/player/gestures/campfire/p_campfire_idle01.anm"
+  }
+  AnimSetInstanceSource_Line "Gesture.CampfireCro.Out" {
+   Resource "{C44AFD05F57F5729}DZ/anims/anm/player/gestures/campfire/p_campfire_getOut.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Cro.Idle" {
+   Resource "OpenZone_Games/anims/fan/ozg_rest_squat.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle" {
+   Resource "{60E64E4E7AA14F60}DZ/anims/anm/player/moves/unarmed/p_erc_idle.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle01" {
+   Resource "{694D412C7DB628AB}DZ/anims/anm/player/moves/unarmed/p_erc_idle01.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle02" {
+   Resource "{F053F8B56051193B}DZ/anims/anm/player/moves/unarmed/p_erc_idle02.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle03" {
+   Resource "{8759903D94F3F64B}DZ/anims/anm/player/moves/unarmed/p_erc_idle03.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle04" {
+   Resource "{809E6A6CF2754C88}DZ/anims/anm/player/moves/unarmed/p_erc_idle04.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle05" {
+   Resource "{F79402E406D7A3F8}DZ/anims/anm/player/moves/unarmed/p_erc_idle05.anm"
+  }
+ }
+}

@@ -172,3 +172,52 @@ change notes in English and Ukrainian.
 - The VPP page was compiled on the client, not opened and looked at.
 - Seen on bots and in the owner's own view; the English client, and the poses taken from the
   game's window by a player, were not looked at again after the grip changed.
+
+## 13. The squat with the hands empty (2026-12-01)
+
+The owner, on the poses at games with no cards: "for boards and dice our own squat without the
+fan is enough, the other poses can stay the game's (the base game has no squatting)". The game's
+crouch is changed nowhere else: a seated player with no fan who crouches (in no gesture) gets an
+invisible item into his empty hands, `OZG_Rest` (the game's `\DZ\data\empty.p3d`, which the game
+itself gives only to invisible buildings), and its animation set `anims/ozg_rest.asi` plays our
+squat for the crouch:
+
+- `ozg_rest_squat` (`tools/make_fan_clips.py`, mode `squat_empty`) is the fan's squat built from
+  the empty-handed standing idle: both forearms across the knees, the hands as that idle holds
+  them (drawn beside SFP's squat: the same lay of the arms);
+- the set's parent is the game's one-handed set, which holds an item in the campfire gesture and
+  the standing idles: those lines point back at the game's empty-handed clips; the two other
+  sitting gestures are the game's empty-handed ones already;
+- its grip `ozg_grip_rest` (`tools/make_grips.py`) is a game grip with the empty-handed idle's
+  fingers, so the hand hangs open whichever of the two the game takes the fingers from;
+- `OZG_Session.Fans` (once a second) puts it into the hands and takes it away: it comes in a squat
+  with empty hands at the player's own seat, goes when he stands up or leaves the seat, and gives
+  way to the fan when cards are dealt to him. A sitting gesture begun from the squat keeps it to
+  its end; legs out and by the fire allow it as they allow the fan. Out of the hands it deletes
+  itself, like the fan: whatever the player takes into his hands takes its place.
+
+Seen on the stand (two bots at a board, `posetour`): from their first getting up they held it, and
+sat cross-legged, legs out and by the fire with it (each gesture `can=true playing=true`); in the
+squat both held it, and the server's skeleton had the head 0.345 m above Spine3, as our squat has
+it (0.34; the game's crouch 0.23); standing again, the hands were empty. No line about the set, the
+grip or the empty model in the server's log or the client's RPT.
+
+## 14. The window's column after "Встати" (2026-12-01)
+
+The owner: pressing "Встати" in mid-deal made the right column slide over the panel of sleights.
+The two choices (discard, leave the seat with the cards) take more room than the panel leaves, so
+the column moves up into the panel's place and the panel should give way -- but the click
+repainted only the column. The clicks that change the column (stand up, fold, the pose, a seat the
+host picks) now repaint the column, the log and the panel together (`OZG_GameMenu.RepaintColumn`).
+The owner checked it on the stand.
+
+## 15. Published (2026-12-01)
+
+On the owner's word ("the pose is ok, push and publish"), half an hour past midnight: OpenZone
+Games 0.5.1 (Workshop 3845773524, 24.39 MB), read back as this upload; the glue for VPP did not
+change (0.3). The change note in English and Ukrainian names the squat and the column.
+
+Not looked at: whether a quickbar item still comes into the hands while a player squats at a game.
+The game swaps what the hands hold for it only if the held thing can go somewhere
+(`PlayerBase.OnQuickBarSingleUse`: a swap, else a forced swap), and the squat's invisible item,
+like the fan, goes into no cargo.

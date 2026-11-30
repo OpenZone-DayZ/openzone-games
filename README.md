@@ -157,7 +157,9 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   fan has clips of its own, made from the game's by `tools/make_fan_clips.py`; poses are settings.
   It is pinched between the thumb and the index finger, the other fingers closed, and its faces
   show cards (not the holder's). The board, the dice, the pieces and the can of dice have grips of
-  their own too (`tools/make_grips.py`).
+  their own too (`tools/make_grips.py`). With no fan in the hands -- a board or dice game, cards
+  before the deal -- a player squats with the mod's own squat (the game has none), forearms on
+  the knees; the other poses are then the game's.
 
 What was seen on the stand and what was not is in
 [docs/2026-11-24-phases-2-6-record.md](docs/2026-11-24-phases-2-6-record.md) and, for
@@ -304,6 +306,8 @@ OpenZone), колоду тримають у долоні, одну карту �
 інструментом `tools/make_fan_clips.py`); пози задаються в налаштуваннях. Віяло затиснуте між
 великим і вказівним пальцями, решта пальців стиснуті, на лицях віяла — карти (не ті, що в
 гравця). Дошка, кості, фігури й банка з костями теж мають свої хвати (`tools/make_grips.py`).
+Без віяла в руках — за дошкою, костями, з картами до роздачі — гравець сидить навпочіпки у
+власній позі моду (у грі такої немає), передпліччя на колінах; решта поз тоді ігрові.
 
 З 2026-11-25 є ще чотири гри: очко (з банком), техаський холдем без ліміту, преферанс за
 сочинською конвенцією (троє гравців) і бридж (четверо, уразливість «Чикаго», кожна роздача

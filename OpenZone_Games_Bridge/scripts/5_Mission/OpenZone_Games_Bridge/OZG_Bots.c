@@ -248,8 +248,16 @@ class OZG_Bots
             body.SetPosition(at);
             // A bot stands at a table for hours: hunger and cold are not for it.
             body.SetAllowDamage(false);
+            // After a restart the count starts again while the old places
+            // keep their bots' seats: an id one of them holds is skipped
+            // (a bot under it could sit nowhere).
             s_Made++;
             string uid = PREFIX + s_Made.ToString();
+            while (OZG_Sessions.SeatedIn(uid))
+            {
+                s_Made++;
+                uid = PREFIX + s_Made.ToString();
+            }
             string name = names[(s_Made - 1) % names.Count()];
             OZG_Who.Fake(body, uid, name);
             string why;

@@ -16,6 +16,8 @@ game's.
                      game's thermometer grip pinches), held by its middle
     ozg_grip_piece   a chess piece or a disc in the same pinch, held by its base, pointing
                      along the fingers
+    ozg_grip_rest    nothing: the empty hand of the invisible item that gives a squatting
+                     player with no fan our squat, its fingers the empty-handed idle's
 
 The can of dice needs none: the game's food_can grip holds it as it holds a can of beans
 (seen side by side on the stand). The deck, a card and the card sharp's kit borrow the
@@ -87,6 +89,11 @@ GRIPS = {
     "ozg_grip_die": dict(base="thermometer", axes=("+Y", "-X", "+Z"), pinch=0.008, box=DIE_BOX),
     # a piece's base in the pinch, the piece along the fingers
     "ozg_grip_piece": dict(base="thermometer", axes=("+Y", "-X", "+Z"), pinch=0.0, box=KING_BOX),
+    # nothing held: the invisible OZG_Rest that gives a squatting player with no fan our
+    # squat (OZG_Hand.c). The fingers are the empty-handed standing idle's, the clip's own
+    # (make_fan_clips.py, ozg_rest_squat), so the hand hangs open whichever of the two the
+    # game draws them from; the dummy stays the base grip's
+    "ozg_grip_rest": dict(base="GPSReciever", relaxed="moves/unarmed/p_erc_idle.anm"),
 }
 
 
@@ -374,6 +381,15 @@ def game_from_profile():
 
 def make(game, skel, spec):
     grip = anm.read(sk.game_entry(game, sk.PLAYER_CLIPS[0], "ik\\gear\\" + spec["base"] + ".anm"))
+    if "relaxed" in spec:
+        body = anm.read(sk.game_entry(game, sk.PLAYER_CLIPS[0], spec["relaxed"].replace("/", "\\")))
+        keys = {}
+        for b in body.bones:
+            r = b.sample(0)["r"] if b.name.startswith(FINGERS) else None
+            if r:
+                keys[b.name] = tuple(r)
+        dummy = key(grip, "RightHand_Dummy")
+        return with_keys(grip, keys, dummy), dummy, {}
     if "side" in spec:
         keys, dummy, err = side_hand(skel, grip, spec["side"])
         clip = with_keys(grip, keys, dummy)

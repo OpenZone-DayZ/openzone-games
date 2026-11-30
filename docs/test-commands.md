@@ -747,4 +747,20 @@ class into its hands (a class that does not exist leaves them empty).
     ... OZG_DiceCan_Classic, OZG_Die, OZG_Chess_Classic_wK, OZG_Chess_Stalker_wK, OZG_Disc_Classic_W
 
 The grips are made by `tools/make_grips.py` (the same Python): `ozg_grip_fan`, `ozg_grip_board`,
-`ozg_grip_die`, `ozg_grip_piece` in `OpenZone_Games/anims/grips/`; `OZG_Hand.c` registers them.
+`ozg_grip_die`, `ozg_grip_piece`, `ozg_grip_rest` in `OpenZone_Games/anims/grips/`; `OZG_Hand.c`
+registers them.
+
+**The squat with the hands empty** (2026-12-01): a seated player with no fan who crouches gets the
+invisible `OZG_Rest` into his hands within a second, and the crouch plays the mod's squat; standing
+up takes it away. At a board, with bots that do not play:
+
+    world_exec verb=oz_games args={"op":"lay","at":"<x y z>","deck":"OZG_Board_Classic","yaw":"90"}
+    world_exec verb=oz_games args={"op":"bots","id":"<place>","n":"2","on":"0"}
+    world_exec verb=oz_games args={"op":"posetour","who":"<bot ids>","secs":"10"}    the squat last
+    world_exec verb=oz_games args={"op":"grip","who":"<bot id>"}                    item=OZG_Rest while it squats
+
+The bots crouch between the sitting poses too, so they hold it from the first get-up on and sit
+down with it (legs out and by the fire let it, as they let the fan). Its clip is
+`ozg_rest_squat` of `tools/make_fan_clips.py`. The bot ids go on from the last one the server
+made; after a restart they start again at `bot1`, and ids the old places still keep are skipped
+(`seats` shows who holds a place's seats).

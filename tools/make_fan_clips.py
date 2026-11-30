@@ -11,6 +11,15 @@ gestures, the crouch).
     campfire      the campfire gesture (13), on its empty-handed clips: in, loop, out
     squatting     the crouch: a deep squat built from the standing idle
 
+One more clip squats with the hands empty, for a seated player with no fan (a board or dice
+game, cards before the deal): the same squat from the empty-handed standing idle, both
+forearms across the knees, the hands as that idle holds them. The game has no squat of its
+own; OpenZone_Games/anims/ozg_rest.asi names it for the invisible OZG_Rest, which the server
+puts into such a player's empty hands while he squats (the owner, 2026-12-01: "for boards
+and dice our own squat without the fan is enough, the other poses can stay the game's").
+
+    ozg_rest_squat   the crouch, empty-handed
+
 How a clip is made (the dayz-modding skill, references/anm-format.md, section 7):
 
   - the body is the game's clip, every track rebuilt from its floats;
@@ -86,6 +95,8 @@ CLIPS = {
     "ozg_fan_campfire_loop": ("gestures/campfire/p_campfire_idle01.anm", "hold"),
     "ozg_fan_campfire_out": ("gestures/campfire/p_campfire_getOut.anm", "out"),
     "ozg_fan_squat": ("moves/1handed/p_1hd_erc_idle_low.anm", "squat"),
+    # no fan: the empty-handed idle lends relaxed hands and fingers
+    "ozg_rest_squat": ("moves/unarmed/p_erc_idle.anm", "squat_empty"),
 }
 
 # the squat (built from the standing idle: the game's crouch has one foot back on its toes)
@@ -340,29 +351,42 @@ class Maker:
         self.two_bone(pose, "LeftArm", "LeftForeArm", "LeftHand", add(knee, (0.18, 0.03, 0.17)), (-0.8, -0.3, 0.2))
         return pose
 
+    def rest_right(self, pose):
+        """No fan: the right forearm across the right knee, as the left lies on the left."""
+        knee = self.world(pose)["RightLeg"][0]
+        self.two_bone(pose, "RightArm", "RightForeArm", "RightHand", add(knee, (-0.18, 0.03, 0.17)), (0.8, -0.3, 0.2))
+        return pose
+
     # -- one clip
     def make(self, source, mode):
         base = self.clip(source)
         n = base.frame_count
         changed = list(ARM)
-        if mode == "squat":
+        squatting = mode in ("squat", "squat_empty")
+        held = mode != "squat_empty"   # the fan in the right hand, its grip's fingers round it
+        if squatting:
             changed += ["LeftArm", "LeftForeArm", "Pelvis", "Spine", "LeftUpLeg", "LeftLeg", "LeftFoot",
                         "RightUpLeg", "RightLeg", "RightFoot"]
             changed += [n for n in ("Spine1", "Spine2", "Spine3", "Neck", "Neck1", "Head") if n in self.skel.index]
         keys = {name: {"t": [], "r": []} for name in changed}
-        # one lean of the fan for the whole clip, chosen where the fan is held fully up
-        # (the last frame of a sitting down, the first of a getting up)
-        at = n - 1 if mode == "in" else 0
-        sample = sk.local_pose(self.skel, base, at)
-        if mode == "squat":
-            sample = self.squat(sample)
-        self.roll = self.best_roll(sample)
+        self.roll = 0.0
+        if held:
+            # one lean of the fan for the whole clip, chosen where the fan is held fully up
+            # (the last frame of a sitting down, the first of a getting up)
+            at = n - 1 if mode == "in" else 0
+            sample = sk.local_pose(self.skel, base, at)
+            if squatting:
+                sample = self.squat(sample)
+            self.roll = self.best_roll(sample)
         for f in range(n):
             pose = sk.local_pose(self.skel, base, f)
             base_r = {name: pose[name][1] for name in changed}
-            if mode == "squat":
+            if squatting:
                 pose = self.squat(pose)
-            pose = self.hold_fan(pose, self.roll)
+            if held:
+                pose = self.hold_fan(pose, self.roll)
+            else:
+                pose = self.rest_right(pose)
             w = weight(mode, f, n)
             for name in changed:
                 keys[name]["t"].append((f, pose[name][0]))
@@ -370,11 +394,12 @@ class Maker:
         out = []
         names = base.names()
         for b in base.bones:
-            if b.name in changed or b.name == "RightHand_Dummy" or b.name in self.fingers:
+            if b.name in changed or b.name == "RightHand_Dummy" or (held and b.name in self.fingers):
                 continue
             out.append(rebuild(b, n, base.version))
-        for name, q in self.fingers.items():
-            out.append(anm.Bone.from_keys(name, n, r=[(0, q), (max(1, n - 1), q)]))
+        if held:
+            for name, q in self.fingers.items():
+                out.append(anm.Bone.from_keys(name, n, r=[(0, q), (max(1, n - 1), q)]))
         for name in changed:
             r = anm.reduce_keys(anm.continuous_quats(keys[name]["r"]), TOL_R, True)
             t = None
@@ -467,6 +492,12 @@ def main(argv):
             sys.exit("make_fan_clips: %s does not read back as written" % name)
         with open(os.path.join(a.out, name + ".anm"), "wb") as fh:
             fh.write(data)
+        if mode == "squat_empty":
+            w = maker.world(sk.local_pose(maker.skel, clip, 0))
+            print("%-22s %-11s %3d frames %6d B | pelvis %.2f m up | hands R (%+.2f %+.2f %+.2f) L (%+.2f %+.2f %+.2f), knees R (%+.2f %+.2f %+.2f) L (%+.2f %+.2f %+.2f)"
+                  % (name, mode, clip.frame_count, len(data), w["Pelvis"][0][1], *w["RightHand"][0], *w["LeftHand"][0],
+                     *w["RightLeg"][0], *w["LeftLeg"][0]))
+            continue
         faces, tilt, dist = maker.report(clip)
         at = clip.frame_count - 1 if mode != "out" else 0
         bend = maker.wrist_bend(sk.local_pose(maker.skel, clip, at))
