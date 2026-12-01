@@ -115,20 +115,40 @@ class OZG_BoardPlace extends OZG_Place
     override void OnVariablesSynchronized()
     {
         super.OnVariablesSynchronized();
-        OZG_PaintSide();
+        OZG_PaintSide(false);
     }
 
+    // A client that meets a board already turned to nardy (after a restart, or
+    // walking up to a game under way) showed the chess field (the owner,
+    // 2026-12-01): the first picture of a place coming into the client's world
+    // did not stay. So it is put on in EEInit whatever was shown, and once more
+    // a moment later.
     override void EEInit()
     {
         super.EEInit();
-        if (!GetGame().IsDedicatedServer())
-            OZG_PaintSide();
+        if (GetGame().IsDedicatedServer())
+            return;
+        OZG_PaintSide(true);
+        GetGame().GetCallQueue(CALL_CATEGORY_GAMEPLAY).CallLater(OZG_PaintSideAgain, 1500, false);
     }
 
-    protected void OZG_PaintSide()
+    override void EEDelete(EntityAI parent)
     {
-        if (m_OZG_Side == m_OZG_SideShown)
+        if (GetGame())
+            GetGame().GetCallQueue(CALL_CATEGORY_GAMEPLAY).Remove(OZG_PaintSideAgain);
+        super.EEDelete(parent);
+    }
+
+    protected void OZG_PaintSideAgain()
+    {
+        OZG_PaintSide(true);
+    }
+
+    protected void OZG_PaintSide(bool always)
+    {
+        if (!always && m_OZG_Side == m_OZG_SideShown)
             return;
+        int was = m_OZG_SideShown;
         m_OZG_SideShown = m_OZG_Side;
         string key = "ozgFieldChess";
         if (m_OZG_Side == 1)
@@ -136,6 +156,9 @@ class OZG_BoardPlace extends OZG_Place
         string picture = GetGame().ConfigGetTextOut("CfgVehicles " + GetType() + " " + key);
         if (picture != "")
             SetObjectTexture(0, picture);
+        string sideText = m_OZG_Side.ToString();
+        string wasText = was.ToString();
+        OZG_Log.Dbg("board " + OZG_Id() + " painted side " + sideText + " (shown " + wasText + ")");
     }
 }
 
