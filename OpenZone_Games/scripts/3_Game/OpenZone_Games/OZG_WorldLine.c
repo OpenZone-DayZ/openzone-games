@@ -340,7 +340,30 @@ class OZG_WorldLine
             string backLookText = backLook.ToString();
             text = text + " backs " + backsText + "/" + backLookText;
         }
-        return text + " open=" + DescribeOpen();
+        int dealt = Take(1);
+        int suits = Take(3);
+        string dealtText = dealt.ToString();
+        string suitsText = suits.ToString();
+        text = text + " dealt=" + dealtText + " suits=" + suitsText;
+        text = text + " open=" + DescribeOpen();
+        return text + " taken=" + DescribeTaken();
+    }
+
+    string DescribeTaken()
+    {
+        int look = Take(4);
+        string text = "look " + look.ToString();
+        for (int guard = 0; guard < SEATS; guard++)
+        {
+            int seat = Take(4);
+            if (seat < 0 || seat == SEAT_END)
+                break;
+            int n = Take(4);
+            string seatText = seat.ToString();
+            string nText = n.ToString();
+            text = text + " seat" + seatText + ":" + nText;
+        }
+        return text;
     }
 
     string DescribeDirs()
@@ -848,6 +871,9 @@ class OZG_WorldWrite
             line.Put(z.BackLook, 4);
         }
         line.Put(OZG_WorldLine.ZONE_END, 3);
+        // A deck dealt out lies nowhere: the mat's deck block hides.
+        line.Put(v.Dealt, 1);
+        line.Put(SuitsLay(v), 3);
         for (i = 0; i < v.SeatList.Count(); i++)
         {
             OZG_GSeat g = v.SeatList[i];
@@ -856,6 +882,51 @@ class OZG_WorldWrite
             OpenHand(line, g.SeatNo, g.Faces, g.FaceLooks);
         }
         line.Put(OZG_WorldLine.SEAT_END, 4);
+        line.Put(TakenLook(v), 4);
+        for (i = 0; i < v.SeatList.Count(); i++)
+        {
+            OZG_GSeat keeper = v.SeatList[i];
+            if (!keeper || keeper.Taken <= 0 || keeper.SeatNo < 0 || keeper.SeatNo >= OZG_WorldLine.SEAT_END)
+                continue;
+            line.Put(keeper.SeatNo, 4);
+            line.Put(keeper.Taken, 4);
+        }
+        line.Put(OZG_WorldLine.SEAT_END, 4);
         return OZG_WorldKind.TABLE;
+    }
+
+    // How open cards lie: 0 in a row; 1 in suit columns; 2 and on, in suit
+    // columns with the trumps (OZG_Cards.SUITS, from 2) at the holder's right.
+    protected static int SuitsLay(OZG_GPublic v)
+    {
+        if (v.Columns != 1)
+            return 0;
+        if (v.Trump.Length() != 1)
+            return 1;
+        string suits = OZG_Cards.SUITS;
+        int trump = suits.IndexOf(v.Trump);
+        if (trump < 0)
+            return 1;
+        return 2 + trump;
+    }
+
+    // The backs of the tricks kept: the look of a card held face down, or of
+    // one on the table.
+    protected static int TakenLook(OZG_GPublic v)
+    {
+        int i;
+        for (i = 0; i < v.SeatList.Count(); i++)
+        {
+            OZG_GSeat g = v.SeatList[i];
+            if (g && g.Backs.Count() > 0)
+                return g.Backs[0];
+        }
+        for (i = 0; i < v.Zones.Count(); i++)
+        {
+            OZG_GZone z = v.Zones[i];
+            if (z && z.Looks.Count() > 0)
+                return z.Looks[0];
+        }
+        return 0;
     }
 }

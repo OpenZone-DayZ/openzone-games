@@ -1362,6 +1362,11 @@ class OZG_Preferans : OZG_CardGame
             return "{}";
         OZG_GPublic v = new OZG_GPublic();
         v.GameId = OZG_PrefConst.GAME_ID;
+        v.Dealt = 1;
+        v.Columns = 1;
+        // Each player's tricks lie face down before him; the last one stays in
+        // the middle until the next card is led.
+        bool lastShown = m_S.TrickCards.Count() == 0 && m_S.LastCards.Count() > 0;
         int i;
         for (i = 0; i < 3; i++)
         {
@@ -1369,6 +1374,12 @@ class OZG_Preferans : OZG_CardGame
             OZG_GSeat g = SeatShown(i);
             g.Role = RoleWords(i);
             g.Line = OZG_Words.W1("STR_OZG_PREF_LINE_TRICKS", OZG_Words.NumArg(s.Taken));
+            int kept = s.Taken;
+            if (lastShown && m_S.LastWinner == i)
+                kept = kept - 1;
+            if (kept < 0)
+                kept = 0;
+            g.Taken = kept;
             if (i == m_S.Dealer)
                 g.Mark = 1;
             v.SeatList.Insert(g);

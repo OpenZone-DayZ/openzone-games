@@ -1011,6 +1011,19 @@ class OZG_Bridge : OZG_CardGame
             return "{}";
         OZG_GPublic v = new OZG_GPublic();
         v.GameId = OZG_BridgeConst.GAME_ID;
+        v.Dealt = 1;
+        v.Columns = 1;
+        // The tricks taken lie face down before the declarer and before the
+        // defender on his left, a side's each; the last one stays in the middle
+        // until the next card is led.
+        bool lastShown = m_S.TrickCards.Count() == 0 && m_S.LastCards.Count() > 0;
+        int keepDecl = -1;
+        int keepDef = -1;
+        if (m_S.Phase != OZG_BridgeConst.AUCTION && m_S.PassedOut == 0 && m_S.Declarer >= 0)
+        {
+            keepDecl = m_S.Declarer;
+            keepDef = (m_S.Declarer + 1) % 4;
+        }
         int i;
         for (i = 0; i < 4; i++)
         {
@@ -1024,6 +1037,15 @@ class OZG_Bridge : OZG_CardGame
                 sideKey = "STR_OZG_BRIDGE_SIDE_EW";
             }
             g.Line = OZG_Words.W2("STR_OZG_BRIDGE_LINE", OZG_Words.KeyArg(sideKey), OZG_Words.NumArg(sideTricks));
+            if (i == keepDecl || i == keepDef)
+            {
+                int kept = sideTricks;
+                if (lastShown && m_S.LastWinner >= 0 && SideOf(m_S.LastWinner) == SideOf(i))
+                    kept = kept - 1;
+                if (kept < 0)
+                    kept = 0;
+                g.Taken = kept;
+            }
             if (m_S.Phase == OZG_BridgeConst.AUCTION)
                 g.Role = s.Said;
             else if (i == m_S.Declarer && m_S.PassedOut == 0)

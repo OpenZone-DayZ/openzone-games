@@ -28,6 +28,10 @@ class OZG_GSeat
     // Dice (Faces a seat's last throw): the place of each among the dice the seat throws,
     // from 0 -- the window draws each die in its own look; empty for cards.
     ref array<int> FacePlaces;
+    // Tricks: how many of the tricks taken lie face down before it (in bridge
+    // the declarer and the defender on his left keep their side's, in
+    // preferans every player his own) -- the world lays them there.
+    int Taken;
 
     void OZG_GSeat()
     {
@@ -118,6 +122,12 @@ class OZG_GPublic
     // window that sees the number grow plays the throw: the can shaken, tipped, the dice out.
     int Throws;
     int ThrowSeat;
+    // Cards in the world (game in the world design §5.6): Dealt 1 when every card
+    // of the deck is dealt out (bridge, preferans), so no deck lies on the mat;
+    // Columns 1 when a seat's open cards lie in columns by suit, the trumps at
+    // its right (a dummy, an open whist), not in a row.
+    int Dealt;
+    int Columns;
 
     void OZG_GPublic()
     {
