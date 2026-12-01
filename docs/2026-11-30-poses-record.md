@@ -342,3 +342,12 @@ followed for the kit's marks). The two designs' tables say so. On the stand: "mi
 settings v10 -> v11", the file then holding `IdleMinutes` 5 and `NoticeGrace` 1; the module's
 default lines read a fresh settings object (`OZG_VppPane.c`), so they say 5 and 1 without a
 change of their own (by the code; the page not opened).
+
+## 20. Published (2026-12-01)
+
+On the owner's word ("push and publish"): OpenZone Games 0.5.2 (Workshop 3845773524, 5 files,
+24,402,126 bytes, 00:24:28Z), read back as this upload; before it every one of the pbo's 486
+entries matched `32ba64f` (git blob hashes), and afterwards the public listing still carried the
+page's whole text. The glue for VPP did not change (0.3): its default lines come from the games'
+own settings class. The change note in English and Ukrainian names the key U, folding in every
+window, the chips, the two new defaults and the wrong numbers fixed.
