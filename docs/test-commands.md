@@ -162,7 +162,7 @@ studied or drawn.
 ## Noticing
 
 A player dealt deal after deal with marked cards he does not read begins to notice them
-(card sharp's design §5): five deals of nothing (`NoticeGrace`), then a chance of four
+(card sharp's design §5): one deal of nothing (`NoticeGrace`; five until 2026-12-01), then a chance of four
 percent more a deal (`NoticeStep`) up to forty (`NoticeMax`); a success is one card,
 picked at random among the deal's marked cards he neither reads nor notices. Nothing is
 said to him. From then on, at the table, its back shows him its sign in the pattern (no

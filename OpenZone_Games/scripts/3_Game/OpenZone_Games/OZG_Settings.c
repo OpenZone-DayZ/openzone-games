@@ -106,9 +106,11 @@ class OZG_Settings : OZ_ConfigBase
     // 9: the board and dice games (boards and dice design).
     // 10: squatting is the mod's own squat, the crouch the fan's own clip
     // plays; SFP's squat gesture is no longer asked for.
+    // 11: a place nobody sits at folds after five minutes, not thirty, and
+    // noticing marks begins after one deal, not five (the owner, 2026-12-01).
     override int LatestVersion()
     {
-        return 10;
+        return 11;
     }
 
     // Every game of the mod, the order the host steps through them in (only
@@ -204,7 +206,7 @@ class OZG_Settings : OZ_ConfigBase
     {
         Version = LatestVersion();
         DefaultPoses();
-        IdleMinutes = 30;
+        IdleMinutes = 5;
         HostAwayMinutes = 3;
         ActRadius = 3.0;
         WatchRadius = 5.0;
@@ -221,7 +223,7 @@ class OZG_Settings : OZ_ConfigBase
         MarkSeconds2 = 8;
         StudySeconds = 5;
         MarkKnowers = 16;
-        NoticeGrace = 5;
+        NoticeGrace = 1;
         NoticeStep = 4;
         NoticeMax = 40;
         DefaultSleights();
@@ -341,6 +343,16 @@ class OZG_Settings : OZ_ConfigBase
                 if (sq && sq.PoseId == "squatting" && sq.Gesture == OZG_Const.GESTURE_SFP_SQUAT)
                     sq.Gesture = 0;
             }
+        }
+        // Version 10's defaults were thirty minutes for a place nobody sits at
+        // and five deals before noticing; they are five and one now. A number an
+        // admin chose stays his.
+        if (from < 11)
+        {
+            if (IdleMinutes == 30)
+                IdleMinutes = 5;
+            if (NoticeGrace == 5)
+                NoticeGrace = 1;
         }
         Version = LatestVersion();
         return true;
@@ -467,7 +479,7 @@ class OZG_Settings : OZ_ConfigBase
         // most of 0 is noticing switched off with marking left on.
         if (NoticeGrace < 0)
         {
-            NoticeGrace = 5;
+            NoticeGrace = 1;
             warnings++;
         }
         if (NoticeStep < 0 || NoticeStep > 100)

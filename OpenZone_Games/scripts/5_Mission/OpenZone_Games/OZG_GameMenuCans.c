@@ -147,6 +147,7 @@ class OZG_DTSeat
     float m_PlateX;
     float m_PlateY;
     float m_PlateW;
+    float m_PlateH = 73;    // as last laid (DGPlateAt): where a click picks the seat
     float m_CanX;
     float m_CanY;
     float m_CanK = 1.5;

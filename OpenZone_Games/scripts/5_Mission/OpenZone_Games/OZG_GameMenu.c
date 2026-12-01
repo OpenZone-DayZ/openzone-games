@@ -168,6 +168,11 @@ class OZG_GameMenu : UIScriptedMenu
     protected string m_Picked;
     protected int m_PickedSeat;
     protected bool m_AskStand;
+    // The seat "Give chips" gives to between deals: the one the host picked
+    // by its plate, else his own (his plate is no button: until 2026-12-01 he
+    // could give everybody chips but himself, and sat at a game for stakes
+    // with none).
+    protected int m_ChipsSeat = -1;
     protected bool m_AskFold;
     // The player's own hand laid open for the table (show-hand design): the
     // button under the moment's, and whether a first click armed it.
@@ -3387,7 +3392,9 @@ class OZG_GameMenu : UIScriptedMenu
             return;
         int used = m_V.SleightsUsed;
         int most = m_V.SleightsMost;
-        m_SleightCount.SetText(Tr2("STR_OZG_WIN_SLEIGHTS_USED", used.ToString(), most.ToString()));
+        string usedText = used.ToString();
+        string mostText = most.ToString();
+        m_SleightCount.SetText(Tr2("STR_OZG_WIN_SLEIGHTS_USED", usedText, mostText));
         bool spent = used >= most;
         bool throwing = m_Sleight == OZG_Const.SLEIGHT_THROW;
         SleightButton(m_BtnSlip, m_Sleight == OZG_Const.SLEIGHT_SLIP, spent);
@@ -3439,7 +3446,9 @@ class OZG_GameMenu : UIScriptedMenu
 
         int planned = Planned();
         int most = m_V.SleightsMost;
-        m_DealCount.SetText(Tr2("STR_OZG_WIN_SLEIGHTS_USED", planned.ToString(), most.ToString()));
+        string plannedText = planned.ToString();
+        string dealMost = most.ToString();
+        m_DealCount.SetText(Tr2("STR_OZG_WIN_SLEIGHTS_USED", plannedText, dealMost));
         bool spent = planned >= most;
         m_BtnDeckIn.Show(KindOn(OZG_Const.SLEIGHT_DECK_IN));
         m_BtnDeckOut.Show(KindOn(OZG_Const.SLEIGHT_DECK_OUT));
@@ -5085,7 +5094,11 @@ class OZG_GameMenu : UIScriptedMenu
         // says what is behind him, and this line would count his bet too.
         if (m_V.Mine >= 0 && !playing)
         {
-            GenColLine(t, Tr2("STR_OZG_WIN_MY_CHIPS", m_V.MyChips.ToString(), m_V.MyIn.ToString()), top + row * step);
+            // each number a local first: two ToString() calls in one list of
+            // arguments hand the first the second's value (the skill's rule)
+            string myHave = m_V.MyChips.ToString();
+            string myBrought = m_V.MyIn.ToString();
+            GenColLine(t, Tr2("STR_OZG_WIN_MY_CHIPS", myHave, myBrought), top + row * step);
             t++;
             row++;
         }
@@ -5095,6 +5108,13 @@ class OZG_GameMenu : UIScriptedMenu
         bool picked = host && !playing && m_PickedSeat >= 0 && m_PickedSeat < m_V.Seats.Count();
         if (picked)
             picked = m_V.Seats[m_PickedSeat].St == OZG_Const.SEAT_TAKEN || m_V.Seats[m_PickedSeat].St == OZG_Const.SEAT_KEPT;
+        m_ChipsSeat = -1;
+        if (picked)
+            m_ChipsSeat = m_PickedSeat;
+        else if (host && !playing && m_V.Mine >= 0)
+            m_ChipsSeat = m_V.Mine;
+        if (m_ChipsSeat >= 0)
+            picked = true;
         if (asking || picked)
         {
             if (!m_StakeEdit)
@@ -5118,7 +5138,10 @@ class OZG_GameMenu : UIScriptedMenu
             }
             else
             {
-                ask = Tr1("STR_OZG_WIN_CHIPS_FOR", SeatName(m_PickedSeat));
+                string forWhom = SeatName(m_ChipsSeat);
+                if (m_ChipsSeat == m_V.Mine)
+                    forWhom = forWhom + " (" + Tr("STR_OZG_WIN_YOU") + ")";
+                ask = Tr1("STR_OZG_WIN_CHIPS_FOR", forWhom);
             }
             GenColLine(t, ask, top + row * step);
             t++;
@@ -5205,7 +5228,9 @@ class OZG_GameMenu : UIScriptedMenu
                 Said(Tr(OZG_Const.SAY_BAD_AMOUNT));
                 return;
             }
-            Send(OZG_Const.OP_CHIPS, "", m_PickedSeat, "", "", chips, 0);
+            if (m_ChipsSeat < 0)
+                return;
+            Send(OZG_Const.OP_CHIPS, "", m_ChipsSeat, "", "", chips, 0);
             return;
         }
         if (move == "#amount")

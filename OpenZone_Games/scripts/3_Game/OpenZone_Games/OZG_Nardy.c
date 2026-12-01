@@ -942,7 +942,10 @@ class OZG_Nardy extends OZG_BoardDuel
             int side = 0;
             if (g.SeatNo == m_Black)
                 side = 1;
-            g.Line = OZG_Words.W2("STR_OZG_NARDY_SEAT_LINE", m_Pos.Off[side].ToString(), m_Pos.Bar[side].ToString());
+            // each number a local first (two ToString() in one list of arguments)
+            string borneOff = m_Pos.Off[side].ToString();
+            string onBar = m_Pos.Bar[side].ToString();
+            g.Line = OZG_Words.W2("STR_OZG_NARDY_SEAT_LINE", borneOff, onBar);
         }
         return v;
     }

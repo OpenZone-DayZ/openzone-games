@@ -1093,7 +1093,9 @@ modded class OZG_GameMenu
             part = n * 1.0 / total;
         if (fill)
             fill.SetSize(229.5 * part * m_K, 8 * m_K);
-        BWSetText(p + "ProgText", Tr2("STR_OZG_BWIN_CORNERS_IN", n.ToString(), total.ToString()));
+        string inText = n.ToString();
+        string totalText = total.ToString();
+        BWSetText(p + "ProgText", Tr2("STR_OZG_BWIN_CORNERS_IN", inText, totalText));
     }
 
     // A game's rules after the set (the canvas): draughts' and giveaway's captures and
@@ -1800,12 +1802,21 @@ modded class OZG_GameMenu
         bool host = m_V.IsHost == 1;
         bool seated = m_V.Mine >= 0;
         bool playing = BWPlaying();
+        // A window whose title has no button to fold or stand up (nardy: its second
+        // button chooses the dice) has them here, so every window ends and gathers its
+        // game (the owner, 2026-12-01); and the dice there are not stepped twice.
+        bool titleFold = false;
+        if (BW("OZG_BBtnFold"))
+            titleFold = true;
+        bool titleDice = false;
+        if (BW("OZG_BBtnDice"))
+            titleDice = true;
         if (host && !playing)
         {
             m_BWHostMoves.Insert("#deal");
             labels.Insert(Tr("STR_OZG_BWIN_BEGIN"));
             string variant = VariantLabel();
-            if (variant != "")
+            if (variant != "" && !titleDice)
             {
                 m_BWHostMoves.Insert("#variant");
                 labels.Insert(Tr1("STR_OZG_WIN_VARIANT", variant));
@@ -1830,6 +1841,16 @@ modded class OZG_GameMenu
                 m_BWHostMoves.Insert("#kick");
                 labels.Insert(Tr("STR_OZG_BWIN_KICK"));
             }
+        }
+        if (!titleFold && host)
+        {
+            m_BWHostMoves.Insert("#fold");
+            labels.Insert(Tr("STR_OZG_BWIN_FOLD"));
+        }
+        else if (!titleFold && seated)
+        {
+            m_BWHostMoves.Insert("#stand");
+            labels.Insert(Tr("STR_OZG_BWIN_STAND"));
         }
         if (seated)
         {
@@ -2988,6 +3009,13 @@ modded class OZG_GameMenu
             Send(OZG_Const.OP_KICK, "", other, OZG_Const.HOW_LEAVE, "", "", 0);
         else if (move == "#pose")
             Send(OZG_Const.OP_POSE, "", -1, "", "", "", OZG_PoseDriver.Next(m_V));
+        else if (move == "#stand")
+            Send(OZG_Const.OP_STAND, "", -1, OZG_Const.HOW_LEAVE, "", "", 0);
+        else if (move == "#fold")
+        {
+            m_BWFoldAsk = true;
+            BoardWinPaint();
+        }
     }
 
     override void Update(float timeslice)

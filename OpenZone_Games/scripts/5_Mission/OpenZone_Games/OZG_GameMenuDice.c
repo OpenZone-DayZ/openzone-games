@@ -359,7 +359,13 @@ modded class OZG_GameMenu
     // a can or dice to choose before the deal.
     protected void DWPaintActions()
     {
-        float top = 12 + m_DWScoreH + 10;
+        DWPaintActionsAt(12 + m_DWScoreH + 10, true);
+    }
+
+    // The table's panel at `top`; `picks`: "Банка й кості" laid into it (between games --
+    // in play the column has it beside the swap).
+    protected void DWPaintActionsAt(float top, bool picks)
+    {
         Widget panel = BW("OZG_DAct");
         if (panel)
             panel.SetPos(12 * m_K, top * m_K);
@@ -373,6 +379,13 @@ modded class OZG_GameMenu
         array<ref OZG_GButton> main = new array<ref OZG_GButton>();
         DWTableButtons(main);
         float y = 44;
+        // A game for chips, between games: the mockup's amount and its button take the
+        // panel's first row (DWPaintChips).
+        if (picks && m_V.Stakes == 1)
+        {
+            if (DWPaintChips())
+                y = 94;
+        }
         int used = 0;
         int i;
         // two a row; one alone (or the last of an odd number) across the panel
@@ -401,8 +414,10 @@ modded class OZG_GameMenu
         }
         // "Банка й кості" (the column's own button, laid into the panel): 38 high, the
         // panel's 12 under it
-        bool picks = DTPickButton(24, top + y, 336, true);
+        bool picked = false;
         if (picks)
+            picked = DTPickButton(24, top + y, 336, true);
+        if (picked)
             y = y + 46;
         float h = y + 4;
         if (h < 100)
@@ -473,7 +488,9 @@ modded class OZG_GameMenu
     {
         bool host = m_V.IsHost == 1;
         bool seated = m_V.Mine >= 0;
-        if (host)
+        // In play the same panel stays under the game's (DGPlayTable), less "begin".
+        bool playing = DWPlaying();
+        if (host && !playing)
         {
             OZG_GButton begin = OZG_GButton.Make("#deal", "STR_OZG_BWIN_BEGIN", -1, 0);
             begin.Hot = 1;
@@ -490,6 +507,128 @@ modded class OZG_GameMenu
         }
         if (host)
             into.Insert(OZG_GButton.Make("#fold", "STR_OZG_BWIN_FOLD", -1, 0));
+        // A game for chips, between games (the stakes design, as the cards' window has it):
+        // the host refuses the first request, a seated player asks for chips.
+        if (m_V.Stakes == 1 && !playing)
+        {
+            if (host && m_V.ReqUids.Count() > 0)
+                into.Insert(OZG_GButton.Make("#refuse", "STR_OZG_WIN_REFUSE", -1, 0));
+            if (!host && seated && m_V.AskedChips != 1)
+                into.Insert(OZG_GButton.Make("#askchips", "STR_OZG_WIN_ASK_CHIPS", -1, 0));
+        }
+    }
+
+    // The row of chips between games at a game for chips: the host lets in the first
+    // who asks to sit (or gives him the chips he asked for), else gives chips to himself
+    // -- the window picks no seat, and whoever else wants chips asks for them; the line
+    // by the title says for whom, or a player's own chips. Whether the row is shown.
+    protected bool DWPaintChips()
+    {
+        bool host = m_V.IsHost == 1;
+        string info = "";
+        if (m_V.Mine >= 0)
+        {
+            // each number a local first: two ToString() calls in one list of
+            // arguments hand the first the second's value
+            string have = m_V.MyChips.ToString();
+            string brought = m_V.MyIn.ToString();
+            info = Tr2("STR_OZG_WIN_MY_CHIPS", have, brought);
+        }
+        if (!host && m_V.AskedChips == 1)
+            info = Tr("STR_OZG_WIN_ASKED_CHIPS");
+        m_DWChipsMove = "";
+        string label = "STR_OZG_WIN_GIVE";
+        if (host && m_V.ReqUids.Count() > 0)
+        {
+            m_DWChipsMove = "#let";
+            info = Tr1("STR_OZG_WIN_REQ_CHIPS", m_V.ReqNames[0]);
+            if (m_V.ReqSeats[0] >= 0)
+            {
+                info = Tr1("STR_OZG_WIN_REQ_SIT", m_V.ReqNames[0]);
+                label = "STR_OZG_WIN_LET";
+            }
+            if (m_V.ReqUids.Count() > 1)
+            {
+                int more = m_V.ReqUids.Count() - 1;
+                info = info + " (+" + more.ToString() + ")";
+            }
+        }
+        else if (host && m_V.Mine >= 0)
+        {
+            // the plate the host picked, while it is still somebody's; else his own
+            m_DWChipsSeat = m_V.Mine;
+            int pick = m_DWChipsPick;
+            if (pick >= 0 && pick < m_V.Seats.Count())
+            {
+                int st = m_V.Seats[pick].St;
+                if (st == OZG_Const.SEAT_TAKEN || st == OZG_Const.SEAT_KEPT)
+                    m_DWChipsSeat = pick;
+                else
+                    m_DWChipsPick = -1;
+            }
+            m_DWChipsMove = "#give";
+            string forWhom = SeatName(m_DWChipsSeat);
+            if (m_DWChipsSeat == m_V.Mine)
+                forWhom = forWhom + " (" + Tr("STR_OZG_WIN_YOU") + ")";
+            info = Tr1("STR_OZG_WIN_CHIPS_FOR", forWhom);
+        }
+        BWSetText("OZG_DActInfo", info);
+        if (m_DWChipsMove == "")
+            return false;
+        BWShow("OZG_DAmount", true);
+        BWSetText("OZG_DAmountBtnText", Words(label));
+        int gold = ARGB(255, 201, 164, 92);
+        BWPaintNamed("OZG_DAmountBtnBoxBg", gold);
+        BWPaintNamed("OZG_DAmountBtnBoxEdge", gold);
+        BWInk("OZG_DAmountBtnText", ARGB(255, 26, 18, 10));
+        return true;
+    }
+
+    // "Give chips" or "Let in" of the chips row: the amount typed, digits only.
+    protected void DWChipsSend()
+    {
+        EditBoxWidget box = EditBoxWidget.Cast(BW("OZG_DAmountEdit"));
+        string amount = "";
+        if (box)
+        {
+            string typed = box.GetText();
+            string nums = "0123456789";
+            for (int i = 0; i < typed.Length() && amount.Length() < 7; i++)
+            {
+                string c = typed.Substring(i, 1);
+                if (nums.IndexOf(c) >= 0)
+                    amount = amount + c;
+            }
+        }
+        if (m_DWChipsMove == "#let" && m_V.ReqUids.Count() > 0)
+        {
+            if (amount == "")
+                amount = "0";
+            Send(OZG_Const.OP_LET, "", -1, m_V.ReqUids[0], "", amount, 0);
+            return;
+        }
+        if (m_DWChipsMove == "#give" && m_DWChipsSeat >= 0)
+        {
+            if (amount == "")
+            {
+                Said(Tr(OZG_Const.SAY_BAD_AMOUNT));
+                return;
+            }
+            Send(OZG_Const.OP_CHIPS, "", m_DWChipsSeat, "", "", amount, 0);
+        }
+    }
+
+    protected string m_DWChipsMove;
+    protected int m_DWChipsSeat = -1;
+    // The plate the host picked for the chips row, -1 for his own (the owner, 2026-12-01:
+    // "in dice poker I cannot click another player's name").
+    protected int m_DWChipsPick = -1;
+
+    // A click on the felt at (x, y), window units, that was a player's plate: the dice
+    // games lay the plates (OZG_GameMenuDiceGames.c overrides this).
+    protected bool DWPickPlate(float x, float y)
+    {
+        return false;
     }
 
     // The log (the canvas: lines of 17, 4 between its entries): the newest entries that
@@ -584,6 +723,11 @@ modded class OZG_GameMenu
                 DWMove(m_DWActMoves[k]);
             return true;
         }
+        if (n == "OZG_DAmountBtn")
+        {
+            DWChipsSend();
+            return true;
+        }
         if (n == "OZG_DBtnGame")
         {
             if (BWMenuAllowed())
@@ -610,6 +754,8 @@ modded class OZG_GameMenu
         float x;
         float y;
         PointerAt(x, y);
+        if (DWPickPlate(x, y))
+            return;
         for (int i = 0; i < m_DWDieX.Count() && i < m_DWDieY.Count(); i++)
         {
             bool onX = Math.AbsFloat(x - m_DWDieX[i]) <= m_DWDieHit;
@@ -660,6 +806,10 @@ modded class OZG_GameMenu
             Send(OZG_Const.OP_STAND, "", -1, OZG_Const.HOW_LEAVE, "", "", 0);
         else if (move == "#fold")
             m_BWFoldAsk = true;
+        else if (move == "#refuse" && m_V.ReqUids.Count() > 0)
+            Send(OZG_Const.OP_REFUSE, "", -1, m_V.ReqUids[0], "", "", 0);
+        else if (move == "#askchips")
+            Send(OZG_Const.OP_REBUY, "", -1, "", "", "", 0);
         else if (move != "#none")
             GenClick(move);
         BoardWinPaint();

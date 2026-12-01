@@ -281,3 +281,64 @@ chess 10, draughts 12, giveaway 2, corners 20, long and short nardy 10 and 13 (`
 ochko with a puppet banker and two bots: a bot stood up in mid-deal, his 100 went to the bank (250
 to 350), his seat was free, the turn went on; the fold's paper read Hosta 1000 -> 1200, Taras (who
 left) 1000 -> 900, Bohdan 1000 -> 900, 3000 either way.
+
+## 18. Every window ends and gathers its game; chips for the host himself (2026-12-01)
+
+The owner: "check that every window has the option to end and gather the game; the chess board
+did not". The chess window has it (the title's second button: the host folds, a seated player
+stands up); at the stand's chess board the owner was a watcher of a game a bot hosted, and a
+watcher gets neither. Two windows had none: nardy (its title's second button chooses the dice)
+and the dice games once a game was on (their table's buttons were shown between games only).
+Now nardy's row under the moves (the host's: begin, take the role, clear or remove a seat, the
+pose) has "Згорнути гру" for the host and "Встати" for a seated player, where the title has no
+button for them -- and no second chooser of the dice, which the title has; the dice window keeps
+its table panel ("Стіл": the role taken, the pose, standing up, folding) under the game's own
+panel while a game is played, dice poker's under its moves in the panel they share.
+
+The owner, the same night: "the host has no way to give himself chips, he sits down with none".
+The cards' window gives chips to the seat whose plate the host picks, and his own plate is no
+button; between deals the chips row now names the host himself when he picked nobody ("Фішки
+для: <name> (ви)"). The dice window had no chips at all, though dice poker and high roll are games
+for chips (the boards-and-dice design) and its mockup has the row (an amount and its button in
+the table's panel): between games the host there lets in the first who asks to sit, or gives him
+the chips he asked for ("Впустити"/"Дати фішки", "Відмовити"), else gives chips to himself; a
+seated player asks for chips; the line by the panel's title says for whom, or the player's own
+chips. Seen on the stand: the cards' row "Фішки для: Survivor (ви)" with the amount and "Дати
+фішки" under "Ваші фішки: 0 (занесено 0)".
+
+Also: six lists of arguments held two `ToString()` calls (the dayz-modding skill: the first may
+arrive holding the second's value) -- the sleights' counter, the dealer's, corners' progress,
+nardy's seat line, thousand's hint, the loaded die's answer; each value is a local first now.
+
+The owner asked too whether the throw is limited right ("on a stream a player threw five cards
+at once, three should be the most"): three sleights a deal, a throw up to two cards (§6.4 of the
+card sharp's design) -- five is within it; the owner: "then the throws work as they should".
+
+Then: "dice poker -- I cannot click another player's name". The dice window's chips went to the
+host alone, a plate at the table being no button. Now, between games, the host picks a seat by a
+click on its plate on the felt (a second click, or one on his own plate, lets it go) and the chips
+row names that seat. The first build stopped the client on a compile dialog: the picking, in
+`OZG_GameMenuDice.c`, read `m_DGGeo`, which a later part of the modded class declares
+(`OZG_GameMenuDiceGames.c`), and a part sees only the members of the parts before it; it is now
+an override in the later part of an empty method the earlier one declares.
+
+Seen on the stand (DayZDiag 1.30.164423, UA client; Claude at the client, the owner too): the
+cards' chips row for the host himself; dice poker's chips row and a gift; a plate picked by a
+real mouse click ("Фішки для: Taras"); dice poker's panel during a game with "Поза", "Встати
+з-за столу" and "Згорнути гру"; nardy's row "Почати партію", "Прибрати гравця", "Згорнути гру",
+"Поза: По-турецьки", its "Згорнути гру" opening the fold's question (cancelled); chess with
+"Згорнути гру" in its title and none in its row. Not looked at: thousand's, pig's, high roll's
+and perudo's table panel during a game (the same code as dice poker's), and an English client.
+
+## 19. A place folds after five minutes; noticing begins after one deal (2026-12-01)
+
+The owner: "by default five minutes for the deck to gather itself, and only one deal as the
+number of deals after which one begins to notice marked cards". `IdleMinutes` is 5 (was 30): a
+place where no seated player has been present folds into its deck. `NoticeGrace` is 1 (was 5):
+the first deal gives no chance of noticing, the second 4 percent (`NoticeStep`), and so on up to
+`NoticeMax`. The settings are version 11; a file of an older version that holds the old
+defaults, 30 or 5, takes the new ones, and a number an admin chose stays his (the rule version 8
+followed for the kit's marks). The two designs' tables say so. On the stand: "migrated games
+settings v10 -> v11", the file then holding `IdleMinutes` 5 and `NoticeGrace` 1; the module's
+default lines read a fresh settings object (`OZG_VppPane.c`), so they say 5 and 1 without a
+change of their own (by the code; the page not opened).

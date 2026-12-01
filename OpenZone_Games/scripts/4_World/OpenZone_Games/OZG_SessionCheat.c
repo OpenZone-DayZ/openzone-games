@@ -1090,7 +1090,10 @@ class OZG_DiceCheat
         int weight = cfg.LoadWeights[step - 1];
         die.OZG_Load(face, weight, uid);
         OZG_Recipes.Spend(kit);
-        said = OZG_Words.W2(OZG_Const.SAY_LOAD_DONE, face.ToString(), OZG_Words.KeyArg(OZG_Const.LOAD_STEP + step.ToString()));
+        // each value a local first (two ToString() in one list of arguments)
+        string faceText = face.ToString();
+        string stepKey = OZG_Words.KeyArg(OZG_Const.LOAD_STEP + step.ToString());
+        said = OZG_Words.W2(OZG_Const.SAY_LOAD_DONE, faceText, stepKey);
         OZG_Log.Info("load: " + uid + " loaded " + OZG_Keys.Of(die) + " on " + face.ToString() + " at " + weight.ToString() + "%");
         return "";
     }

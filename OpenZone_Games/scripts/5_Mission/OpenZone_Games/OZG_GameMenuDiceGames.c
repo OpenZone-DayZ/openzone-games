@@ -640,6 +640,21 @@ modded class OZG_GameMenu
         BWFit(BW("OZG_DLogBg"), 360, bottom - top, 6);
     }
 
+    // In play the table's own buttons -- the host's role taken, the pose, standing up,
+    // folding -- stay in their panel under the game's, which ends at `above` (the owner,
+    // 2026-12-01: every window ends and gathers its game); the panel's bottom, or `above`
+    // for one who has none of them (a watcher).
+    protected float DGPlayTable(float above)
+    {
+        array<ref OZG_GButton> acts = new array<ref OZG_GButton>();
+        DWTableButtons(acts);
+        if (acts.Count() == 0)
+            return above;
+        BWShow("OZG_DAct", true);
+        DWPaintActionsAt(above + 10, false);
+        return m_DWActBottom;
+    }
+
     // Between games the window's own action panel (the table's buttons) at `top`; its
     // bottom.
     protected float DGTableActs(float top)
@@ -915,6 +930,31 @@ modded class OZG_GameMenu
             BWShow(prefix + "Me", false);
     }
 
+    // A click on the felt at (x, y), window units: on a player's plate, between games at a
+    // game for chips, the host picks him for the chips row (DWPaintChips); his own plate,
+    // or the one picked, gives the row back to himself. Whether it was a plate.
+    override protected bool DWPickPlate(float x, float y)
+    {
+        if (!m_V || m_V.Stakes != 1 || m_V.IsHost != 1 || DWPlaying() || !m_DGGeo)
+            return false;
+        for (int i = 0; i < m_DGGeo.Count(); i++)
+        {
+            OZG_DTSeat at = m_DGGeo[i];
+            bool inX = x >= at.m_PlateX && x <= at.m_PlateX + at.m_PlateW;
+            bool inY = y >= at.m_PlateY && y <= at.m_PlateY + at.m_PlateH;
+            if (!inX || !inY)
+                continue;
+            if (at.m_Seat == m_V.Mine || at.m_Seat == m_DWChipsPick)
+                m_DWChipsPick = -1;
+            else
+                m_DWChipsPick = at.m_Seat;
+            OZG_Sounds.PlayLocal("click", OZG_Place.OZG_ById(m_PlaceId));
+            BoardWinPaint();
+            return true;
+        }
+        return false;
+    }
+
     // A plate at its seat: placed, `h` high, its ring.
     protected void DGPlateAt(string p, OZG_DTSeat at, float h, int ring, float ringW)
     {
@@ -924,6 +964,7 @@ modded class OZG_GameMenu
         plate.Show(true);
         plate.SetPos((at.m_PlateX - 52) * m_K, (at.m_PlateY - 86) * m_K);
         plate.SetSize(at.m_PlateW * m_K, h * m_K);
+        at.m_PlateH = h;
         DGBox(p + "Box", at.m_PlateW, h, 8, ring, ringW);
     }
 
@@ -1699,7 +1740,9 @@ modded class OZG_GameMenu
             else if (turnPts > 0 || aside.Count() > 0)
             {
                 title = Tr("STR_OZG_DWIN_TH_CHOOSE_TITLE");
-                hint = Tr2("STR_OZG_DWIN_TH_HINT_CHOOSE", turnPts.ToString(), toThrow.ToString());
+                string ptsText = turnPts.ToString();
+                string throwText = toThrow.ToString();
+                hint = Tr2("STR_OZG_DWIN_TH_HINT_CHOOSE", ptsText, throwText);
                 if (toThrow == 1)
                     hint = Tr1("STR_OZG_DWIN_TH_HINT_CHOOSE_ONE", turnPts.ToString());
                 int mineTotal;
@@ -1766,7 +1809,7 @@ modded class OZG_GameMenu
             y = y + 44 + 10;
             float h = DGSwapRow(top, y, true);
             DGPanel("OZG_DThAct", top, h, mine);
-            bottomY = top + h;
+            bottomY = DGPlayTable(top + h);
         }
         DGLog(bottomY + 10, 762);
     }
@@ -2139,9 +2182,29 @@ modded class OZG_GameMenu
                 DGActBtn(used, again, "#again", gold, 12);
                 used++;
             }
+            // the table's own buttons under the moves, two a row, in the panel the
+            // moves take here (DGPlayTable's elsewhere)
+            float y2 = 12 + used * 50;
+            array<ref OZG_GButton> acts = new array<ref OZG_GButton>();
+            DWTableButtons(acts);
+            int a;
+            for (a = 0; a < acts.Count() && used < 16; a++)
+            {
+                bool alone = a == acts.Count() - 1 && acts.Count() % 2 == 1;
+                float bw = 163;
+                float bx = 12;
+                if (alone)
+                    bw = 336;
+                else if (a % 2 == 1)
+                    bx = 185;
+                DWActButton(used, acts[a], bx, y2, bw, 42);
+                if (alone || a % 2 == 1)
+                    y2 = y2 + 50;
+                used++;
+            }
             for (k = used; k < 16; k++)
                 BWShow("OZG_DAct" + k.ToString(), false);
-            float h = 12 + used * 50;
+            float h = y2;
             float whole = DGSwapRow(top, h, true);
             Widget boxW = BW("OZG_DActBox");
             if (boxW)
@@ -2445,7 +2508,7 @@ modded class OZG_GameMenu
             y = y + 46 + 10;
             float h = DGSwapRow(12, y, true);
             DGPanel("OZG_DPgAct", 12, h, mine);
-            bottom = 12 + h;
+            bottom = DGPlayTable(12 + h);
         }
         else
         {
@@ -2678,7 +2741,7 @@ modded class OZG_GameMenu
             y = y + 38 + 10;
             float h = DGSwapRow(12, y, true);
             DGPanel("OZG_DHAct", 12, h, true);
-            bottom = 12 + h;
+            bottom = DGPlayTable(12 + h);
         }
         else
         {
@@ -3070,7 +3133,7 @@ modded class OZG_GameMenu
                 askRing = DGC(201, 164, 92);
             m_DGSnug = false;
             DGBox("OZG_DRAskBox", 360, h, 6, askRing, 1);
-            bottom = 12 + h;
+            bottom = DGPlayTable(12 + h);
         }
         else
         {
@@ -3330,6 +3393,11 @@ modded class OZG_GameMenu
                 return true;
             if (move == "#again")
                 move = DGAgainMove();
+            else if (move.IndexOf("#") == 0)
+            {
+                DWMove(move);
+                return true;
+            }
             DWAct(move);
             return true;
         }
