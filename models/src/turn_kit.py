@@ -13,12 +13,14 @@ def V(x, y, z):
 
 
 def lathe(lod, part, profile, sides, mat, v_span=(0.0, 1.0), smooth=True, close_bottom=True,
-          centre=(0.0, 0.0), u_span=(0.0, 1.0)):
+          centre=(0.0, 0.0), u_span=(0.0, 1.0), close_top=True):
     """A body turned round the upright axis through `centre` (x, z): `profile` is
     [(y, r), ...] from the bottom up, in metres. Round it the picture runs along
     u from u_span[0] to u_span[1]; up it, v from v_span[0] at the lowest point
     to v_span[1] at the highest. The bottom is closed by a disc when
-    `close_bottom`; a profile that ends on r = 0 closes itself at the top."""
+    `close_bottom`, the top when `close_top` (a caller that lays its own cap
+    there says False: two caps in one plane flicker); a profile that ends on
+    r = 0 closes itself at the top."""
     cx, cz = centre
     y_lo = profile[0][0]
     y_hi = profile[-1][0]
@@ -55,7 +57,7 @@ def lathe(lod, part, profile, sides, mat, v_span=(0.0, 1.0), smooth=True, close_
             face.smooth = smooth
     if close_bottom and profile[0][1] > 0:
         disc(lod, part + "bottom", profile[0][0], profile[0][1], (0, -1, 0), sides, mat, centre)
-    if profile[-1][1] > 0:
+    if close_top and profile[-1][1] > 0:
         disc(lod, part + "top", profile[-1][0], profile[-1][1], (0, 1, 0), sides, mat, centre)
 
 

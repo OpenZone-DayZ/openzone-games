@@ -6,7 +6,8 @@ Builds models/src/can.blend and can_place.blend and renders models/preview/can.p
 can_place.png. The models they become are OpenZone_Games\\models\\can\\ozg_can.p3d, the
 item: a tin can 75 mm across and 90 mm high with its lid on, the middle of its bottom at
 the origin; and OpenZone_Games\\models\\can\\ozg_can_place.p3d, the place: a square of the
-card mat's felt, 300 x 300 mm, with the can standing at its back left corner.
+card mat's felt, 300 x 300 mm, with the can standing on the ground off its back left
+corner -- the felt is the dice's (the owner, 2026-12-01).
 
 The can's picture (make_textures.py, can): the side of the body in the band from 30 to 98
 percent of its height, the side of the lid from 20 to 28, the lid's top and the can's
@@ -32,6 +33,8 @@ H_BODY = 0.078
 H = 0.090
 FELT = 0.30
 FELT_H = 0.006
+# The can stands this far from the felt's middle along X and Z, its lid clear of the felt.
+CAN_OFF = 0.19
 
 
 def band(y_top, y_bottom):
@@ -103,7 +106,7 @@ def build_place():
     for k, (a, b, n) in enumerate(sides):
         pts = [a, b, (b[0], FELT_H, b[2]), (a[0], FELT_H, a[2])]
         lod.face("felt_side%d" % k, pts, edge, n, felt)
-    can(lod, mat, centre=(-0.10, -0.10), y0=FELT_H)
+    can(lod, mat, centre=(-CAN_OFF, -CAN_OFF), y0=0.0)
     lod.select("camo")
     lod.finish("ozg_can_place 1", kit.VISUAL, 1)
     lo = (-half, 0.0, -half)
@@ -112,7 +115,7 @@ def build_place():
     kit.geometry("ozg_can_place view", kit.VIEW_GEOMETRY, lo, hi)
     kit.geometry("ozg_can_place fire", kit.FIRE_GEOMETRY, lo, hi,
                  mat=kit.penetration_material())
-    w = half + 0.01
+    w = CAN_OFF + R_LID + 0.005
     kit.memory("ozg_can_place memory", (
         ("boundingbox_min", (-w, -0.001, -w)),
         ("boundingbox_max", (w, FELT_H + H + 0.002, w)),

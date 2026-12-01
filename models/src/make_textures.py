@@ -1093,20 +1093,62 @@ def nardy_picture(rng, n=BOARD_SIZE):
     return picture
 
 
-def disc_picture(rng, tones):
-    """A checker: the top face in the middle with its turned rings, the rest the
-    colour of its edge."""
-    n = 256
-    base = tint(fbm(rng, (n, n), (40, 10), (1.0, 0.5)), tones[0], tones[1])
+# A checker's picture, 512 x 512 (disc.py maps it): the top face in the top left
+# quarter, the underside in the top right one, the colour of the edge below. A cap's
+# middle and radius in pixels.
+DISC_N = 512
+DISC_TOP = (128, 128)
+DISC_UNDER = (384, 128)
+DISC_CAP = 123
+
+
+def crown_mask(n, cx, cy, w):
+    """A queen's crown -- the draughts' king is the "lady", and hers is the chess
+    queen's coronet, no cross (the owner, 2026-12-01) -- `w` wide, upright in the
+    picture, its middle at (cx, cy): a band with a stone in its middle, five slender
+    points, the middle one highest, a pearl on each."""
+    mask = Image.new("L", (n, n), 0)
+    draw = ImageDraw.Draw(mask)
+    tips = ((-0.46, -0.18), (-0.24, -0.27), (0.0, -0.36), (0.24, -0.27), (0.46, -0.18))
+    shape = [(-0.40, 0.30), (-0.46, -0.18), (-0.33, 0.06), (-0.24, -0.27), (-0.12, 0.06), (0.0, -0.36),
+             (0.12, 0.06), (0.24, -0.27), (0.33, 0.06), (0.46, -0.18), (0.40, 0.30)]
+    draw.polygon([(cx + x * w, cy + y * w) for x, y in shape], fill=255)
+    # the band's lower edge a little rounded
+    draw.ellipse([cx - 0.40 * w, cy + 0.22 * w, cx + 0.40 * w, cy + 0.36 * w], fill=255)
+    r = 0.06 * w
+    for x, y in tips:
+        draw.ellipse([cx + x * w - r, cy + y * w - r, cx + x * w + r, cy + y * w + r], fill=255)
+    # the band's upper line and the stone in its middle, cut out of the crown
+    line = max(2, int(round(0.025 * w)))
+    draw.rectangle([cx - 0.45 * w, cy + 0.12 * w, cx + 0.45 * w, cy + 0.12 * w + line], fill=0)
+    s = 0.05 * w
+    draw.ellipse([cx - s, cy + 0.215 * w - s, cx + s, cy + 0.215 * w + s], fill=0)
+    return mask
+
+
+def disc_picture(rng, tones, ink):
+    """A checker: the top face with its turned rings; the underside with the outer two
+    rings and a crown in `ink` inside them -- a disc turned over is a king, and the
+    crown says so (the owner, 2026-12-01: "else how to tell it is turned over"); the
+    rest the colour of its edge."""
+    n = DISC_N
+    base = tint(fbm(rng, (n, n), (80, 20), (1.0, 0.5)), tones[0], tones[1])
     rings = Image.new("L", (n, n), 0)
     draw = ImageDraw.Draw(rings)
-    for r in (110, 96, 70, 44, 20):
-        draw.ellipse([n / 2 - r, n / 2 - r, n / 2 + r, n / 2 + r], outline=255, width=3)
+    k = DISC_CAP / 115.0
+    for (cx, cy), radii in ((DISC_TOP, (110, 96, 70, 44, 20)), (DISC_UNDER, (110, 96))):
+        for r in radii:
+            rr = r * k
+            draw.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=255, width=4)
     lighter = tuple(min(255, c + 26) for c in tones[1])
     darker = tuple(max(0, c - 26) for c in tones[0])
     shadow = ImageChops.offset(rings, 1, 1)
     base = Image.composite(Image.new("RGB", (n, n), darker), base, scale(shadow, 0.8))
     base = Image.composite(Image.new("RGB", (n, n), lighter), base, scale(rings, 0.8))
+    crown = px_blur(crown_mask(n, DISC_UNDER[0], DISC_UNDER[1] + 6, 132), 0.8)
+    base = Image.composite(Image.new("RGB", (n, n), ink), base, crown)
+    # The crown is painted, not cut: the normal map serves the stalker discs too, whose
+    # underside is a portrait.
     relief = ImageChops.add(Image.new("L", (n, n), KIT_LEVEL), scale(px_blur(rings, 1.0), 40 / 255.0))
     return base, relief
 
@@ -1163,10 +1205,11 @@ def draw_chess():
 def draw_disc():
     rng = random.Random(1128)
     relief = None
-    for name, tones in (("white", IVORY), ("black", JET)):
-        picture, relief = disc_picture(rng, tones)
+    # the crown: dark on the white disc, ivory on the black one
+    for name, tones, ink in (("white", IVORY, (66, 48, 34)), ("black", JET, (224, 214, 190))):
+        picture, relief = disc_picture(rng, tones, ink)
         save(picture, "disc", "data", "ozg_disc_%s_co.png" % name)
-    save(normal_map(relief, (256, 256), 1.0, KIT_LEVELS_PER_MM, 8.0), "disc", "data", "ozg_disc_nohq.png")
+    save(normal_map(relief, (DISC_N, DISC_N), 1.0, KIT_LEVELS_PER_MM, 8.5), "disc", "data", "ozg_disc_nohq.png")
     save(flat(64, (255, 110, 140)), "disc", "data", "ozg_disc_smdi.png")
 
 

@@ -15,11 +15,24 @@ class OZG_ShowBoards
     static const float NARDY_SCALE = 0.7;
     // A die: a cube of 16 mm, its origin the middle of its underside.
     static const float DIE_HALF = 0.008;
-    // The dice of a dice game lie this far out from the felt's middle.
-    static const float DICE_OUT = 0.23;
+    // The dice of a dice game lie on the felt (the owner, 2026-12-01: else what
+    // is the felt for), a row before each seat this far from its middle --
+    // nearer it where a die of the row would stand in the can.
+    static const float DICE_OUT = 0.13;
     static const float DICE_APART = 0.02;
-    // The felt's surface, and where "a game is on" lays the can's dice.
+    // The felt's surface (300 x 300 mm). The can stands on the ground off a
+    // corner of the felt (the owner, 2026-12-01): its model stands it at
+    // (-0.19, -0.19), and the model is drawn turned half round its vertical
+    // axis, so in the place's frame it stands at (+0.19, +0.19) (seen on the
+    // stand, 2026-12-01: the can in the corner no seat looked at). A die's
+    // middle keeps this far from the can's: the lid's radius, half a die's
+    // diagonal and a little.
     static const float FELT_TOP = 0.006;
+    static const float CAN_X = 0.19;
+    static const float CAN_Z = 0.19;
+    static const float CAN_CLEAR = 0.055;
+    // The first of the can's dice laid while a game is on, at (x, z).
+    static const float REST_FROM = 0.115;
 
     static void Lay(int kind, OZG_WorldLine line, array<ref OZG_ShowThing> into)
     {
@@ -109,8 +122,9 @@ class OZG_ShowBoards
         into.Insert(OZG_ShowThing.Of(item, Vector(x, BOARD_TOP, z), yaw));
     }
 
-    // A disc of draughts or corners; a king (W, B) as the window draws it: two
-    // classic discs one on the other, or a stalker disc turned over.
+    // A disc of draughts or corners; a king (W, B) turned over: the classic
+    // disc shows the crown on its underside (the owner, 2026-12-01), the
+    // stalker one its other portrait.
     protected static void Draughtsman(string c, float x, float z, int looks, array<ref OZG_ShowThing> into)
     {
         string side = "b";
@@ -129,17 +143,11 @@ class OZG_ShowBoards
             into.Insert(OZG_ShowThing.Of(item, Vector(x, BOARD_TOP, z), yaw));
             return;
         }
-        if (look == "Stalker")
-        {
-            OZG_ShowThing over = OZG_ShowThing.Of(item, Vector(x, BOARD_TOP + DISC_HIGH, z), 0);
-            over.AY = Vector(0, -1, 0);
-            over.AZ = Vector(0, 0, -1);
-            over.Turn(yaw);
-            into.Insert(over);
-            return;
-        }
-        into.Insert(OZG_ShowThing.Of(item, Vector(x, BOARD_TOP, z), yaw));
-        into.Insert(OZG_ShowThing.Of(item, Vector(x, BOARD_TOP + DISC_HIGH, z), yaw));
+        OZG_ShowThing over = OZG_ShowThing.Of(item, Vector(x, BOARD_TOP + DISC_HIGH, z), 0);
+        over.AY = Vector(0, -1, 0);
+        over.AZ = Vector(0, 0, -1);
+        over.Turn(yaw);
+        into.Insert(over);
     }
 
     // ---- nardy ---------------------------------------------------------------
@@ -278,7 +286,7 @@ class OZG_ShowBoards
         into.Insert(t);
     }
 
-    // Each seat's last throw in front of it, past the felt.
+    // Each seat's last throw before it, on the felt.
     protected static void Dice(OZG_WorldLine line, array<ref OZG_ShowThing> into)
     {
         int seats = line.Take(3);
@@ -292,7 +300,14 @@ class OZG_ShowBoards
             float r = angle * Math.DEG2RAD;
             vector outward = Vector(Math.Sin(r), 0, Math.Cos(r));
             vector across = Vector(Math.Cos(r), 0, -Math.Sin(r));
-            vector middle = outward * DICE_OUT;
+            float reach = DICE_OUT;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                if (!RowInCan(outward, across, reach, n))
+                    break;
+                reach = reach - 0.01;
+            }
+            vector middle = outward * reach + Vector(0, FELT_TOP, 0);
             for (int k = 0; k < n; k++)
             {
                 int code = line.Take(6);
@@ -304,7 +319,23 @@ class OZG_ShowBoards
         }
     }
 
-    // "A game is on": the can's dice in a row beside the can, on the felt.
+    // Whether a row of `n` dice `reach` out would have a die in the can.
+    protected static bool RowInCan(vector outward, vector across, float reach, int n)
+    {
+        for (int k = 0; k < n; k++)
+        {
+            float shift = (k - (n - 1) * 0.5) * DICE_APART;
+            vector at = outward * reach + across * shift;
+            float dx = at[0] - CAN_X;
+            float dz = at[2] - CAN_Z;
+            if (dx * dx + dz * dz < CAN_CLEAR * CAN_CLEAR)
+                return true;
+        }
+        return false;
+    }
+
+    // "A game is on": the can's dice in a row on the felt, by the corner the
+    // can stands off.
     protected static void Rest(OZG_WorldLine line, array<ref OZG_ShowThing> into)
     {
         int n = line.Take(3);
@@ -312,7 +343,8 @@ class OZG_ShowBoards
         {
             int code = line.Take(6);
             int jitter = (k * 53) % 30 - 15;
-            DieAt(code, Vector(-0.02 + DICE_APART * k, FELT_TOP, -0.10), jitter, into);
+            float x = REST_FROM - DICE_APART * k;
+            DieAt(code, Vector(x, FELT_TOP, REST_FROM), jitter, into);
         }
     }
 }

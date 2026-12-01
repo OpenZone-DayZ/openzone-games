@@ -8,8 +8,10 @@ disc_faces.png; the models they become are OpenZone_Games\\models\\disc\\ozg_dis
 ozg_disc_faces.p3d. A disc 30 mm across and 7 mm high lying flat, the middle of its
 underside at the origin. The colour is the hidden selection `camo`.
 
-ozg_disc: both caps show the middle of the picture (the turned rings), the edge its plain
-margin. ozg_disc_faces: the top cap shows the picture's top left quarter, the underside its
+ozg_disc: the top cap shows the picture's top left quarter (the turned rings), the
+underside its top right quarter (the outer rings and a crown: turned over, the king --
+the owner, 2026-12-01), the edge the plain band below them (make_textures.py disc).
+ozg_disc_faces: the top cap shows the picture's top left quarter, the underside its
 top right quarter, the edge the band below them -- a face on each side
 (models/disc/data/ozg_disc_stalker_<side>_co.png, chess_stalker_prep.py): a man, and turned
 over, the king.
@@ -29,8 +31,8 @@ SIDES = 24
 
 MODELS = {
     "disc": dict(texture="ozg_disc_white_co", colour=(0.9, 0.86, 0.75),
-                 edge_u=(0.0, 0.1), edge_v=(0.02, 0.06),
-                 top=((0.5, 0.5), 0.45), under=((0.5, 0.5), 0.45)),
+                 edge_u=(0.0, 1.0), edge_v=(0.1, 0.3),
+                 top=((0.25, 0.75), 0.24), under=((0.75, 0.75), 0.24)),
     "disc_faces": dict(texture="ozg_disc_stalker_white_co", colour=(0.86, 0.81, 0.70),
                        edge_u=(0.0, 1.0), edge_v=(0.08, 0.2),
                        top=((0.25, 0.75), 0.245), under=((0.75, 0.75), 0.245)),
@@ -46,7 +48,10 @@ def build(model, m):
     lod = kit.Lod()
     # The edge: a band of the picture outside its faces.
     profile = [(0.0, R - 0.0005), (0.0005, R), (H - 0.0005, R), (H, R - 0.0005)]
-    turn.lathe(lod, "edge", profile, SIDES, mat, v_span=m["edge_v"], close_bottom=False, u_span=m["edge_u"])
+    # its own caps below: the lathe closes neither end (two caps at the top flickered,
+    # 2026-12-01)
+    turn.lathe(lod, "edge", profile, SIDES, mat, v_span=m["edge_v"], close_bottom=False, u_span=m["edge_u"],
+               close_top=False)
     turn.disc(lod, "top", H, R - 0.0005, (0, 1, 0), SIDES, mat, uv_centre=m["top"][0], uv_r=m["top"][1])
     turn.disc(lod, "under", 0.0, R - 0.0005, (0, -1, 0), SIDES, mat, uv_centre=m["under"][0], uv_r=m["under"][1])
     lod.select("camo")
