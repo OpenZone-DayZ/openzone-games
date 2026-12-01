@@ -268,6 +268,21 @@ class OZG_ActionGather : OZG_ActionPlace
         if (place && action_data.m_Player)
             OZG_Sessions.GatherAction(place, action_data.m_Player);
     }
+
+    // The deck comes back into the hands a moment after this (OZG_Sessions.
+    // ReturnDeck), while the gesture of this very action still plays here. An
+    // action reserves the hands on the client alone (ActionBase.
+    // InventoryReservation returns at once on a dedicated server), and a client
+    // takes nothing into reserved hands: the server's take went through, this
+    // client refused it ("CanPerformEvent: CANNOT perform"), and the deck lay
+    // where the mat had been until the next thing the hands did set it right
+    // (the owner, 2026-12-01). The game's own take into hands lets go of its
+    // reservation first (actiontakeitemtohands.c:72); so does this.
+    override void OnExecuteClient(ActionData action_data)
+    {
+        super.OnExecuteClient(action_data);
+        ClearInventoryReservationEx(action_data);
+    }
 }
 
 // A seated player faces the mat. Where a body faces is its own client's word

@@ -248,7 +248,8 @@ invisible item away, and the quickbar is the game's again.
 
 Seen on the stand on the way: folding a game put the gathered deck into the folder's hands
 from the server, and the diag client then took nothing into its hands until it reconnected
-(the game's diag-only inventory code; the same after folding a board on 2026-11-26).
+(put down then to the game's diag-only inventory code, as after folding a board on 2026-11-26;
+it was the mod's own, section 21).
 
 ## 17. Standing up in mid-game, game by game (2026-12-01)
 
@@ -351,3 +352,33 @@ entries matched `32ba64f` (git blob hashes), and afterwards the public listing s
 page's whole text. The glue for VPP did not change (0.3): its default lines come from the games'
 own settings class. The change note in English and Ukrainian names the key U, folding in every
 window, the chips, the two new defaults and the wrong numbers fixed.
+
+## 21. The deck gathered by F, back into the hands (2026-12-01)
+
+The owner: "after I gather the deck with the F interaction, the deck is drawn where I gathered it;
+when I move something from the inventory into my hands, the deck teleports into my hands" -- and
+"it is the same inventory bug you ignored all this time, blaming it on the dev version". It was:
+the desync after a fold in section 16, and after the board folded on 2026-11-26.
+
+Reproduced on the stand with the inventory's sync logs on server and client (`-doLogs -doSyncLog
+-doInvMoveLog -doInvHFSMLog`) and the real F, aimed at a mat and chosen with the real wheel (the
+bridge's `gather` op runs the server's half alone and did not reproduce it). The server dropped the
+deck from the mat to the ground and asked the hands to take it (`OZG_Sessions.ReturnDeck`,
+`ServerTakeEntityToHands`); the client took the move to the ground, then refused the take,
+`ExecuteHandEventCommandClient | Failed - CanPerformEvent` and `[desync] ... CANNOT do
+cmd=HAND_EVENT`, while the server's `ExecuteHandEventCommandServer` said `Success`. The server
+held the deck in the hands; the client showed it on the ground, offering "Взять". A retail server
+puts that right at the next thing the hands do (the owner's "teleport"); a diag one never does.
+
+Why: an action reserves the hands on the client only (the game's `ActionBase.InventoryReservation`
+returns at once on a dedicated server) until the action ends after its animation, and F's own
+reservation made the client refuse the take. Fix: `OZG_ActionGather.OnExecuteClient` lets go of the
+action's reservation (`ClearInventoryReservationEx`), as the game's own "take into hands" does
+before its take. The same F then: `ExecuteHandEventCommandClient | Success`, `HandActionTake`, the
+deck in the hands on both sides and nothing on the ground. Folding from the window with the fan in
+the hands needed nothing: no action runs there, and the fan's deletion reached the client 33 ms
+before the take (`HandEventDestroyed`, then `Success`). The generic fact went into the dayz-modding
+skill (items-and-processing.md).
+
+On the way: the stand's eleven old tables folded by themselves at 02:59, five minutes after the
+boot -- the new `IdleMinutes` (section 19) at work; their decks lie where the tables stood.
