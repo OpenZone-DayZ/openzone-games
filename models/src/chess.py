@@ -12,10 +12,11 @@ so on the ground. One model a kind: the colour is the hidden selection `camo`, t
 white or black picture (OZG_Chess_Classic_w*, _b*), which lie on a piece the same way. The
 knight looks towards +Z and the king's cross spreads along X.
 
-The faces are smooth, but where two meet at more than SHARP degrees the edge stays sharp:
-the steps of the base, the rook's battlements, the cross.
+The faces are smooth, and each corner has the normal chess_classic.obj gives it: the set's
+own. The set has no hard edge, and neither has the model (it prints 0 sharp edges): the
+steps of the base, the rook's battlements and the cross take their edges from narrow
+faces, as on the set.
 """
-import math
 import os
 import sys
 
@@ -29,12 +30,12 @@ TEXTURE = kit.MOD + r"\models\chess\data\ozg_chess_white_co.paa"
 MATERIAL = kit.MOD + r"\models\chess\data\ozg_chess.rvmat"
 SOURCE = os.path.join(kit.SRC, "chess_classic.obj")
 MASS = {"p": 0.015, "r": 0.025, "b": 0.022, "q": 0.03, "k": 0.035, "n": 0.022}
-SHARP = 50.0
 
 
 def read_pieces(path):
-    """{kind: [(three Blender points, three uvs), ...]} from the OBJ chess_polyhaven.py writes."""
-    points, uvs, pieces = [], [], {}
+    """{kind: [(three Blender points, three uvs, three normals), ...]} from the OBJ
+    chess_polyhaven.py writes."""
+    points, uvs, normals, pieces = [], [], [], {}
     kind = None
     with open(path) as f:
         for line in f:
@@ -46,10 +47,13 @@ def read_pieces(path):
                 points.append(Vector([float(x) for x in rest.split()]))
             elif word == "vt":
                 uvs.append(tuple(float(x) for x in rest.split()))
+            elif word == "vn":
+                normals.append(Vector([float(x) for x in rest.split()]).normalized())
             elif word == "f":
                 corners = [c.split("/") for c in rest.split()]
-                pieces[kind].append(([points[int(v) - 1] for v, _ in corners],
-                                     [uvs[int(t) - 1] for _, t in corners]))
+                pieces[kind].append(([points[int(v) - 1] for v, _, _ in corners],
+                                     [uvs[int(t) - 1] for _, t, _ in corners],
+                                     [normals[int(n) - 1] for _, _, n in corners]))
     return pieces
 
 
@@ -60,7 +64,8 @@ def piece(kind, faces):
                        colour=(0.85, 0.83, 0.78), rough=0.4)
     lod = kit.Lod()
     dropped = 0
-    for pts, uvs in faces:
+    kept = []
+    for pts, uvs, normals in faces:
         if len({tuple(round(c, 6) for c in p) for p in pts}) < 3:
             dropped += 1
             continue
@@ -71,15 +76,24 @@ def piece(kind, faces):
             dropped += 1
             continue
         face.smooth = True
-    lod.bm.normal_update()
-    sharp = 0
-    for edge in lod.bm.edges:
-        if len(edge.link_faces) == 2 and edge.calc_face_angle(0.0) > math.radians(SHARP):
-            edge.smooth = False
-            sharp += 1
-    print("%s: %d faces, %d dropped, %d sharp edges" % (kind, len(faces) - dropped, dropped, sharp))
+        kept.append((pts, normals))
     lod.select("camo")
-    lod.finish("ozg_chess_%s 1" % kind, kit.VISUAL, 1)
+    ob = lod.finish("ozg_chess_%s 1" % kind, kit.VISUAL, 1)
+    mesh = ob.data
+    if len(mesh.polygons) != len(kept):
+        sys.exit("%s: %d faces made, %d in the model" % (kind, len(kept), len(mesh.polygons)))
+    # Each corner takes the normal of the face's point it stands on (the faces keep their order).
+    corner = [None] * len(mesh.loops)
+    for poly, (pts, normals) in zip(mesh.polygons, kept):
+        for li in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[li].vertex_index].co
+            k = min(range(3), key=lambda i: (pts[i] - co).length_squared)
+            if (pts[k] - co).length > 1e-6:
+                sys.exit("%s: a corner of the model is no point of its face" % kind)
+            corner[li] = normals[k]
+    mesh.normals_split_custom_set(corner)
+    sharp = sum(1 for e in mesh.edges if e.use_edge_sharp)
+    print("%s: %d faces, %d dropped, %d sharp edges" % (kind, len(faces) - dropped, dropped, sharp))
 
 
 def bounds(faces):

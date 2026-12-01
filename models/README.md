@@ -57,12 +57,12 @@ off the exported MLODs by `measure.py`.
 | `sharpkit/ozg_sharpkit.p3d` | 0.092 x 0.034 x 0.092 | 1212 | `camo` | Geometry and Fire Geometry: one box 0.092 x 0.018 x 0.092, 0.2 kg; View Geometry: the same, 0.034 high; Memory: the inventory's camera |
 | `board/ozg_board.p3d` | 0.320 x 0.050 x 0.160 | 12 | `camo` | Geometry, View Geometry, Fire Geometry: the same box, 1.5 kg, wood; Memory: the inventory's camera |
 | `board/ozg_board_open.p3d` | 0.320 x 0.025 x 0.320 | 12 | `camo` | Geometry, View Geometry, Fire Geometry: the same box, 1.5 kg, wood |
-| `chess/ozg_chess_k.p3d` | 0.026 x 0.059 x 0.026 | 520 | `camo` | Geometry, View Geometry, Fire Geometry: the box round it, 0.035 kg, wood; Memory: the inventory's camera |
-| `chess/ozg_chess_q.p3d` | 0.025 x 0.056 x 0.026 | 459 | `camo` | the same, 0.030 kg |
-| `chess/ozg_chess_r.p3d` | 0.023 x 0.038 x 0.023 | 419 | `camo` | the same, 0.025 kg |
-| `chess/ozg_chess_b.p3d` | 0.020 x 0.053 x 0.020 | 399 | `camo` | the same, 0.022 kg |
-| `chess/ozg_chess_n.p3d` | 0.024 x 0.047 x 0.028 | 640 | `camo` | the same, the head in the box too, 0.022 kg |
-| `chess/ozg_chess_p.p3d` | 0.018 x 0.033 x 0.018 | 260 | `camo` | the same, 0.015 kg |
+| `chess/ozg_chess_k.p3d` | 0.026 x 0.059 x 0.026 | 2210 | `camo` | Geometry, View Geometry, Fire Geometry: the box round it, 0.035 kg, wood; Memory: the inventory's camera |
+| `chess/ozg_chess_q.p3d` | 0.025 x 0.056 x 0.025 | 2182 | `camo` | the same, 0.030 kg |
+| `chess/ozg_chess_r.p3d` | 0.023 x 0.038 x 0.023 | 1494 | `camo` | the same, 0.025 kg |
+| `chess/ozg_chess_b.p3d` | 0.020 x 0.053 x 0.020 | 1890 | `camo` | the same, 0.022 kg |
+| `chess/ozg_chess_n.p3d` | 0.024 x 0.047 x 0.028 | 1794 | `camo` | the same, the head in the box too, 0.022 kg |
+| `chess/ozg_chess_p.p3d` | 0.018 x 0.033 x 0.018 | 1210 | `camo` | the same, 0.015 kg |
 | `disc/ozg_disc.p3d` | 0.030 x 0.007 x 0.030 | 210 | `camo` | Geometry, View Geometry, Fire Geometry: the box round it, 0.010 kg, plastic; Memory: the inventory's camera |
 | `die/ozg_die.p3d` | 0.016 x 0.016 x 0.016 | 44 | `camo` | the same, 0.005 kg, plastic |
 | `can/ozg_can.p3d` | 0.077 x 0.090 x 0.077 | 328 | `camo` | Geometry, View Geometry, Fire Geometry: the box round it, 0.25 kg, metal plate; Memory: the inventory's camera |
@@ -280,15 +280,21 @@ ranks as White reads them and as Black does (`art/boards/ozg_board_win_white_co.
 
 - **Chess** (`chess.py`): the classic set is Poly Haven's "Chess Set" by Riley Queen
   (CC0, https://polyhaven.com/a/chess_set). `chess_polyhaven.py` takes one white piece of
-  each kind, reduces it with Blender's Decimate (Collapse) to 260-640 triangles, scales it
-  by 0.62 (the king 59 mm high with a base 26 mm across, the pawn 33, on squares of 35)
-  and writes the six into `src/chess_classic.obj`, with the set's pictures beside the
-  models. Each piece STANDS as on the board, the middle of its base at the origin; the
-  knight looks towards +Z, the king's cross spreads along X. The faces are smooth but
-  where two meet at more than 50 degrees. One model a kind: the colour is `camo`, the
-  set's white (`data/ozg_chess_white_co.paa`) or black (`..._black_co.paa`) picture,
-  512 px, which lie on a piece the same way; `ozg_chess_nohq.paa` is the white pieces'
-  normal map, its green turned over as the game reads it.
+  each kind (1640 to 4172 triangles), scales it by 0.62 (the king 59 mm high with a base
+  26 mm across, the pawn 33, on squares of 35), welds the patches the glTF cuts it into
+  along its UV seams into one closed surface and reduces it by collapsing edges onto the
+  set's own points, for as long as the piece stays within 0.15 mm of the set's, every
+  point of the set within a texel of its place on the picture and within 15 degrees of its
+  normal, and no face crosses a seam or folds where the set does not: 1210 (pawn) to 2210
+  (king) triangles. It writes the six into `src/chess_classic.obj`, with the set's
+  pictures beside the models. Each piece STANDS as on the board, the middle of its base at
+  the origin; the knight looks towards +Z, the king's cross spreads along X. The normals
+  are the set's own, which the OBJ carries: the set has no hard edge, and its steps,
+  battlements and cross take their edges from narrow faces, which the reduction keeps. One
+  model a kind: the colour is `camo`, the set's white (`data/ozg_chess_white_co.paa`) or
+  black (`..._black_co.paa`) picture, 512 px, which lie on a piece the same way;
+  `ozg_chess_nohq.paa` is the white pieces' normal map, its green turned over as the game
+  reads it.
 - **Disc** (`disc.py`): 30 mm across and 7 mm high lying flat, the middle of its underside
   at the origin; ivory or jet through `camo` (`data/ozg_disc_white_co.paa`,
   `..._black_co.paa`), the top showing turned rings.
@@ -446,8 +452,9 @@ Haven, its `textures/` folder beside it, wherever it was downloaded to:
 blender -b -t 4 --python models/src/chess_polyhaven.py -- <chess_set_1k.gltf>
 ```
 
-It writes `src/chess_classic.obj` and the three PNGs under `chess/data/`; the reduction is
-Blender's, and another Blender may cut a little differently.
+It writes `src/chess_classic.obj` and the three PNGs under `chess/data/` in about half a
+minute, and prints for each piece its triangles, open edges and how far it strays from the
+set's. The reduction is the script's own, no Blender modifier.
 
 A model, when its script changes (one Blender at a time, four threads):
 
@@ -494,6 +501,15 @@ Read off the files (2026-11-24):
 - the classic chess pieces made again from the Poly Haven set (2026-11-26): the six clean
   for `asset_check`, the sizes and triangles in the table off the MLODs, their bounding
   centre 0, 0, 0.
+- the classic chess pieces reduced again (2026-12-01). Before, each piece was decimated
+  as the glTF splits it, 11 to 47 patches cut down each on its own, so their edges no
+  longer met: 200 to 446 open edges a piece (`chess.py` dropped no face, and none was
+  turned over); the cut to 260-640 triangles strayed 0.5 to 1.1 mm from the set's piece, a
+  cut across its round parts showed 14 to 33 corners, the sharpest turning 93 degrees (the
+  set's: 20 to 42, at most 24), and every edge over 50 degrees was made sharp. Now each is
+  one closed surface with no open edge and no face against its normals, within 0.15 mm of
+  the set's piece, one normal a point in the export; the six clean for `asset_check`, the
+  sizes and triangles in the table off the MLODs, their bounding centre 0, 0, 0.
 
 Seen in the game (2026-11-24, diag 1.30, the NHChernobyl stand): the deck and the card in
 the inventory, in the hand and on the ground, as written under each; both decks' cards in
