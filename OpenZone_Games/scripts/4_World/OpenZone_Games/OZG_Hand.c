@@ -484,8 +484,10 @@ class OZG_Rest extends ItemBase
 // hand, its pivot under the thumb, its backs on the fingers' tips (the paper's
 // grip held it by its edge); the folded
 // board hangs beside the thigh by its long top edge; a die is pinched between
-// the thumb and the index finger by its middle, a chess piece or a disc by its
-// base (the game's default grip, an apple's, held them beside the fist). The
+// the thumb and the index finger by its middle, a chess piece or a disc stands
+// in the same pinch as the game's thermometer stands, its base under the
+// fingers and its front to the eyes while the hand is raised (the stalker
+// figurines, whose front is the model's -Z, by a grip turned half round). The
 // others borrow the game's poses: the deck as the matchbox, which stands in its
 // model as the deck does; one card as the punched card, held by its end; the
 // card sharp's kit as the tuna can, which stands in its model as the kit does;
@@ -507,5 +509,16 @@ modded class ModItemRegisterCallbacks
         pType.AddItemInHandsProfileIK("OZG_DiceCan_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/food_can.anm");
         pType.AddItemInHandsProfileIK("OZG_Piece_Base", oneHanded, pBehavior, "OpenZone_Games/anims/grips/ozg_grip_piece.anm");
         pType.AddItemInHandsProfileIK("OZG_Die_Base", oneHanded, pBehavior, "OpenZone_Games/anims/grips/ozg_grip_die.anm");
+        string figure = "OpenZone_Games/anims/grips/ozg_grip_figure.anm";
+        string sides = "wb";
+        string kinds = "KQRBNP";
+        for (int s = 0; s < 2; s++)
+        {
+            for (int k = 0; k < 6; k++)
+            {
+                string figureClass = "OZG_Chess_Stalker_" + sides.Substring(s, 1) + kinds.Substring(k, 1);
+                pType.AddItemInHandsProfileIK(figureClass, oneHanded, pBehavior, figure);
+            }
+        }
     }
 }

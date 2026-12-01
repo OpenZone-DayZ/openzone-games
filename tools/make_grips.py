@@ -14,9 +14,11 @@ game's.
                      whatever RightHandOrigin the grip lending the fingers has
     ozg_grip_die     a die between the last joints of the thumb and the index finger (the
                      game's thermometer grip pinches), held by its middle
-    ozg_grip_piece   a chess piece or a disc in the same pinch, held by its base, pointing
-                     along the fingers
-    ozg_grip_rest    nothing: the empty hand of the invisible item that gives a squatting
+    ozg_grip_piece   a chess piece or a disc in the same pinch, standing in it as the game's
+                     thermometer stands, its base under the fingers, its front (+Z) to the
+                     eyes while the hand is raised
+    ozg_grip_figure  a stalker figurine (its front is -Z) the same, turned half round
+    ozg_grip_rest   nothing: the empty hand of the invisible item that gives a squatting
                      player with no fan our squat, its fingers the empty-handed idle's
 
 The can of dice needs none: the game's food_can grip holds it as it holds a can of beans
@@ -65,6 +67,8 @@ FAN_BOX = ((-0.074, -0.03, -0.0022), (0.074, 0.082, 0.0022))
 # name: how it is made
 #   base   the game grip that lends the hand
 #   axes   where the model's X, Y, Z point, in the hand's frame
+#   turn   "base": the model turned as the base grip turns its own thing, then `spin`
+#          degrees about the model's up
 #   board  (pos) the model's origin against the BODY's hand
 #   pinch  (lift) the model's origin `lift` behind the pinch, against its up
 #   fan    (pivot, tilt, lean) the fan's pivot against the hand as held; its faces look
@@ -87,8 +91,16 @@ GRIPS = {
     "ozg_grip_board": dict(base="Chainmail", axes=("+Y", "+Z", "+X"), board=(-0.165, 0.0, -0.026), box=BOARD_BOX),
     # the die's up along the fingers, its middle in the pinch
     "ozg_grip_die": dict(base="thermometer", axes=("+Y", "-X", "+Z"), pinch=0.008, box=DIE_BOX),
-    # a piece's base in the pinch, the piece along the fingers
-    "ozg_grip_piece": dict(base="thermometer", axes=("+Y", "-X", "+Z"), pinch=0.0, box=KING_BOX),
+    # a piece standing in the pinch as the game's thermometer stands in it, its base 18 mm
+    # under the fingers (the owner, 2026-12-01: the piece was held "bottom towards
+    # himself", and the bottom should look at the ground). Measured offline on the
+    # one-handed idles: with the hand raised before the eyes the piece stands within 16
+    # degrees of plumb, its front (+Z, the classic set's) to the eyes; with the arm
+    # hanging, standing or squatting, it lies forward, as the game's can, apple and
+    # thermometer do. Spun 150 degrees about its up from the thermometer's turn: the front
+    # to the eyes (330 for the stalker figurines, whose front is -Z).
+    "ozg_grip_piece": dict(base="thermometer", turn="base", spin=150.0, pinch=0.018, box=KING_BOX),
+    "ozg_grip_figure": dict(base="thermometer", turn="base", spin=330.0, pinch=0.018, box=KING_BOX),
     # nothing held: the invisible OZG_Rest that gives a squatting player with no fan our
     # squat (OZG_Hand.c). The fingers are the empty-handed standing idle's, the clip's own
     # (make_fan_clips.py, ozg_rest_squat), so the hand hangs open whichever of the two the
@@ -412,7 +424,10 @@ def make(game, skel, spec):
         hp = hand_points(skel, grip)
         near = {n: box_distance(dummy, spec["box"], p) for n, p in hp.items() if n != "RightHand"}
         return clip, dummy, near
-    turn = dummy_turn(spec["axes"])
+    if spec.get("turn") == "base":
+        turn = sk.qnorm(sk.qmul(key(grip, "RightHand_Dummy")[1], turn_about((0.0, 0.0, 1.0), spec["spin"])))
+    else:
+        turn = dummy_turn(spec["axes"])
     if "board" in spec:
         # against the body's hand: the dummy's key takes RightHandOrigin in
         dummy = sk.tmul(key(grip, "RightHandOrigin"), (tuple(spec["board"]), turn))
