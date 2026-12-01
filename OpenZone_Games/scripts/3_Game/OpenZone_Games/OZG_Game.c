@@ -355,6 +355,15 @@ class OZG_Game
         return 0;
     }
 
+    // The cards a seat holds as the fan in its player's hands shows them: in
+    // the order his window shows the hand, each with the look of its back
+    // (game in the world design §4.2). Nothing in a game without cards.
+    void FanCards(int seat, array<string> cards, array<int> looks)
+    {
+        cards.Clear();
+        looks.Clear();
+    }
+
     // ---- a hand shown by choice (show-hand design, 2026-11-30) ----------------
 
     // What the seat's player may do with his hand now: OZG_Const.HAND_NOTHING

@@ -846,6 +846,117 @@ class OZG_WorldOps
         return true;
     }
 
+    // fan who= n= [deck=class]: a fan of n cards in a player's hands, made when
+    // they hold nothing, to look at how it spreads. A seated player's game sets
+    // his fan back at its next tick.
+    static bool OpFan(map<string, string> args, out string detail)
+    {
+        string uid;
+        PlayerBase p = Who(args, uid);
+        if (!p)
+        {
+            detail = "fan: nobody is '" + uid + "'";
+            return false;
+        }
+        int n = OZG_VerbOps.Arg(args, "n", "8").ToInt();
+        string deck = OZG_VerbOps.Arg(args, "deck", "OZG_Deck_Classic");
+        EntityAI held = p.GetHumanInventory().GetEntityInHands();
+        OZG_Hand fan = OZG_Hand.Cast(held);
+        if (!fan && !held)
+            fan = OZG_Hand.Cast(p.GetHumanInventory().CreateInHands("OZG_Hand"));
+        if (!fan)
+        {
+            detail = "fan: the hands hold something else";
+            return false;
+        }
+        fan.OZG_Set(n, OZG_Decks.NumberOf(deck));
+        string nText = n.ToString();
+        detail = "fan of " + nText + " cards in the hands of " + uid;
+        return true;
+    }
+
+    // world [id=]: what a place shows of its game (game in the world design §5):
+    // the kind of its line and what the line holds, read back.
+    static bool OpWorld(map<string, string> args, out string detail)
+    {
+        OZG_Session s = Sess(args, detail);
+        if (!s || !s.m_Place)
+            return false;
+        array<int> words = new array<int>();
+        s.m_Place.OZG_WorldWords(words);
+        int kind = s.m_Place.OZG_WorldKind();
+        vector o = s.m_Place.GetOrientation();
+        float yawF = o[0];
+        int yaw = Math.Round(yawF);
+        string yawText = yaw.ToString();
+        string line = OZG_WorldLine.Describe(kind, words);
+        detail = "world " + s.Id() + " yaw=" + yawText + ": " + line;
+        return true;
+    }
+
+    // axes [id=]: how a place lies, as the server has it: its orientation, its
+    // direction and aside, its transform's X and Z, and every taken seat in the
+    // place's own frame (x right, z forward). The measure of the board's turn.
+    static bool OpAxes(map<string, string> args, out string detail)
+    {
+        OZG_Session s = Sess(args, detail);
+        if (!s || !s.m_Place)
+            return false;
+        OZG_Place place = s.m_Place;
+        vector m4[4];
+        place.GetTransform(m4);
+        vector o = place.GetOrientation();
+        vector d = place.GetDirection();
+        vector a = place.GetDirectionAside();
+        string text = "axes " + s.Id() + ": ori " + AxisText(o);
+        text = text + " dir " + AxisText(d);
+        text = text + " aside " + AxisText(a);
+        text = text + " X " + AxisText(m4[0]);
+        text = text + " Z " + AxisText(m4[2]);
+        for (int i = 0; i < s.m_R.Seats.Count(); i++)
+        {
+            OZG_SeatRec r = s.m_R.Seats[i];
+            if (r.Uid == "")
+                continue;
+            vector rel = place.WorldToModel(r.Where());
+            string no = i.ToString();
+            text = text + " | seat" + no + " " + AxisText(rel);
+        }
+        detail = text;
+        return true;
+    }
+
+    protected static string AxisText(vector v)
+    {
+        float x = Math.Round(v[0] * 100.0) / 100.0;
+        float y = Math.Round(v[1] * 100.0) / 100.0;
+        float z = Math.Round(v[2] * 100.0) / 100.0;
+        string xs = x.ToString();
+        string ys = y.ToString();
+        string zs = z.ToString();
+        return "(" + xs + " " + ys + " " + zs + ")";
+    }
+
+    // fanof who=: what the fan in a player's hands carries (OZG_Hand.OZG_Describe).
+    static bool OpFanOf(map<string, string> args, out string detail)
+    {
+        string uid;
+        PlayerBase p = Who(args, uid);
+        if (!p)
+        {
+            detail = "fanof: nobody is '" + uid + "'";
+            return false;
+        }
+        OZG_Hand fan = OZG_Hand.Cast(p.GetHumanInventory().GetEntityInHands());
+        if (!fan)
+        {
+            detail = "fanof: no fan in the hands of " + uid;
+            return false;
+        }
+        detail = "fan of " + uid + ": " + fan.OZG_Describe();
+        return true;
+    }
+
     static void HoldMake(PlayerBase p, string what)
     {
         if (!p)

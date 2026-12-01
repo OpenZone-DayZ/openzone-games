@@ -444,6 +444,25 @@ class OZG_Place extends ItemBase
     // and up to three sounds (OZG_Sounds.PackLot), quiet again QUIET_MS after.
     protected int m_OZG_Sound;
     protected ref OZG_SoundPulse m_OZG_Ear;
+    // The game in the world (game in the world design §5.2): what the line
+    // holds (OZG_WorldKind) and its sixteen numbers of 30 bits (OZG_WorldLine).
+    protected int m_OZG_WKind;
+    protected int m_OZG_W0;
+    protected int m_OZG_W1;
+    protected int m_OZG_W2;
+    protected int m_OZG_W3;
+    protected int m_OZG_W4;
+    protected int m_OZG_W5;
+    protected int m_OZG_W6;
+    protected int m_OZG_W7;
+    protected int m_OZG_W8;
+    protected int m_OZG_W9;
+    protected int m_OZG_W10;
+    protected int m_OZG_W11;
+    protected int m_OZG_W12;
+    protected int m_OZG_W13;
+    protected int m_OZG_W14;
+    protected int m_OZG_W15;
 
     // Server only.
     protected string m_OZG_DeckClass;
@@ -467,6 +486,23 @@ class OZG_Place extends ItemBase
         RegisterNetSyncVariableInt("m_OZG_Rev");
         RegisterNetSyncVariableInt("m_OZG_DeckNo", -1, 126);
         RegisterNetSyncVariableInt("m_OZG_Sound");
+        RegisterNetSyncVariableInt("m_OZG_WKind", 0, OZG_WorldKind.MOST);
+        RegisterNetSyncVariableInt("m_OZG_W0", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W1", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W2", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W3", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W4", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W5", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W6", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W7", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W8", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W9", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W10", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W11", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W12", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W13", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W14", 0, OZG_WorldLine.WORD_MOST);
+        RegisterNetSyncVariableInt("m_OZG_W15", 0, OZG_WorldLine.WORD_MOST);
     }
 
     // ------------------------------------------------------------ identity
@@ -544,6 +580,90 @@ class OZG_Place extends ItemBase
         m_OZG_Total = total;
         m_OZG_Rev = rev;
         SetSynchDirty();
+    }
+
+    // ------------------------------------------------------------ the game in the world
+
+    // Server: what the place shows of its game (OZG_Session.World). The place
+    // is marked dirty only when the line changed.
+    void OZG_SetWorld(int kind, array<int> words)
+    {
+        array<int> now = new array<int>();
+        OZG_WorldWords(now);
+        bool same = kind == m_OZG_WKind;
+        for (int i = 0; same && i < OZG_WorldLine.WORDS; i++)
+        {
+            if (OZG_WordAt(words, i) != now[i])
+                same = false;
+        }
+        if (same)
+            return;
+        m_OZG_WKind = kind;
+        m_OZG_W0 = OZG_WordAt(words, 0);
+        m_OZG_W1 = OZG_WordAt(words, 1);
+        m_OZG_W2 = OZG_WordAt(words, 2);
+        m_OZG_W3 = OZG_WordAt(words, 3);
+        m_OZG_W4 = OZG_WordAt(words, 4);
+        m_OZG_W5 = OZG_WordAt(words, 5);
+        m_OZG_W6 = OZG_WordAt(words, 6);
+        m_OZG_W7 = OZG_WordAt(words, 7);
+        m_OZG_W8 = OZG_WordAt(words, 8);
+        m_OZG_W9 = OZG_WordAt(words, 9);
+        m_OZG_W10 = OZG_WordAt(words, 10);
+        m_OZG_W11 = OZG_WordAt(words, 11);
+        m_OZG_W12 = OZG_WordAt(words, 12);
+        m_OZG_W13 = OZG_WordAt(words, 13);
+        m_OZG_W14 = OZG_WordAt(words, 14);
+        m_OZG_W15 = OZG_WordAt(words, 15);
+        SetSynchDirty();
+    }
+
+    protected static int OZG_WordAt(array<int> words, int i)
+    {
+        if (!words || i >= words.Count())
+            return 0;
+        return words[i];
+    }
+
+    int OZG_WorldKind()
+    {
+        return m_OZG_WKind;
+    }
+
+    void OZG_WorldWords(array<int> into)
+    {
+        into.Clear();
+        into.Insert(m_OZG_W0);
+        into.Insert(m_OZG_W1);
+        into.Insert(m_OZG_W2);
+        into.Insert(m_OZG_W3);
+        into.Insert(m_OZG_W4);
+        into.Insert(m_OZG_W5);
+        into.Insert(m_OZG_W6);
+        into.Insert(m_OZG_W7);
+        into.Insert(m_OZG_W8);
+        into.Insert(m_OZG_W9);
+        into.Insert(m_OZG_W10);
+        into.Insert(m_OZG_W11);
+        into.Insert(m_OZG_W12);
+        into.Insert(m_OZG_W13);
+        into.Insert(m_OZG_W14);
+        into.Insert(m_OZG_W15);
+    }
+
+    // The line as one text: a client draws the place again when it changes.
+    string OZG_WorldKey()
+    {
+        string key = m_OZG_WKind.ToString();
+        array<int> words = new array<int>();
+        OZG_WorldWords(words);
+        for (int i = 0; i < words.Count(); i++)
+        {
+            int w = words[i];
+            string wText = w.ToString();
+            key = key + "|" + wText;
+        }
+        return key;
     }
 
     // Server: a lot of sounds of the game, heard on every client near the
@@ -655,7 +775,10 @@ class OZG_Place extends ItemBase
         // A client's marks of this place's seats are things of that client
         // alone: nobody else can take them away when the place goes.
         if (GetGame())
+        {
             OZG_PlaceWatch.Gone(this);
+            OZG_WorldShow.Gone(this);
+        }
         super.EEDelete(parent);
     }
 

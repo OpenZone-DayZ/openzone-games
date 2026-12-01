@@ -2416,13 +2416,10 @@ class OZG_GameMenu : UIScriptedMenu
     }
 
     // The order a hand is shown in: suit by suit, the trumps last, low to high.
+    // One rule with the fan in the hands (OZG_Cards.HandKey).
     protected int SortKey(string card, string trumpSuit)
     {
-        string suit = card.Substring(1, 1);
-        int group = OZG_Cards.SUITS.IndexOf(suit);
-        if (suit == trumpSuit)
-            group = 9;
-        return group * 100 + OZG_Cards.RankOf(card);
+        return OZG_Cards.HandKey(card, trumpSuit);
     }
 
     // A hand in the order the window shows it (SortKey). The flights find a
@@ -2433,19 +2430,7 @@ class OZG_GameMenu : UIScriptedMenu
         if (!held)
             return;
         into.Copy(held);
-        int n = into.Count();
-        for (int i = 1; i < n; i++)
-        {
-            string moved = into[i];
-            int key = SortKey(moved, trumpSuit);
-            int j = i - 1;
-            while (j >= 0 && SortKey(into[j], trumpSuit) > key)
-            {
-                into[j + 1] = into[j];
-                j--;
-            }
-            into[j + 1] = moved;
-        }
+        OZG_Cards.SortInHand(into, trumpSuit);
     }
 
     protected void PaintHand()

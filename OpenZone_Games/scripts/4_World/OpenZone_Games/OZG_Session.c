@@ -850,6 +850,138 @@ class OZG_Session
             return;
         m_Place.OZG_Pulse(m_R.St, CountOf(OZG_Const.SEAT_TAKEN), Busy(), m_R.Seats.Count(), m_R.Rev);
         m_Place.OZG_ShowGame(m_R.GameId);
+        ShowInWorld();
+    }
+
+    // ------------------------------------------------------------ the game in the world
+
+    // What the place shows of its game (game in the world design §5): made at
+    // every change from the public view, the text a watcher's window is sent.
+    // "A game is on" (WorldLook 0) keeps the line its game began with.
+    protected bool m_WorldStart;
+    protected int m_WorldKeptKind;
+    protected ref array<int> m_WorldKept;
+
+    // (Not World(): the game's class World would take the call, world.c.)
+    protected void ShowInWorld()
+    {
+        if (!m_Place)
+            return;
+        OZG_WorldLine line = new OZG_WorldLine();
+        bool going = false;
+        if (m_Game && m_R.St != OZG_Const.ST_LOBBY)
+            going = true;
+        if (!going)
+        {
+            m_WorldStart = false;
+            m_WorldKept = null;
+            m_Place.OZG_SetWorld(OZG_WorldKind.NONE, line.Words);
+            return;
+        }
+        bool rest = OZG_Cfg.Get().WorldLook == 0;
+        if (rest && m_WorldKept && !m_WorldStart)
+        {
+            m_Place.OZG_SetWorld(m_WorldKeptKind, m_WorldKept);
+            return;
+        }
+        if (m_WorldStart)
+            TurnToWhite();
+        OZG_WorldIn w = WorldIn(rest);
+        int kind = OZG_WorldWrite.Make(w, line);
+        if (line.Full)
+            OZG_Log.Dbg("world: place " + m_R.PlaceId + " has more than its line holds");
+        string kindText = kind.ToString();
+        int viewBytes = w.View.Length();
+        string viewText = viewBytes.ToString();
+        string made = "world: place " + m_R.PlaceId + " kind " + kindText;
+        made = made + " of " + w.GameId + " (" + w.SetKind + ", view " + viewText + " B)";
+        if (kind == OZG_WorldKind.NONE && !rest)
+            OZG_Log.Warn(made);
+        else
+            OZG_Log.Dbg(made);
+        if (rest)
+        {
+            m_WorldKeptKind = kind;
+            m_WorldKept = new array<int>();
+            m_WorldKept.Copy(line.Words);
+        }
+        m_WorldStart = false;
+        m_Place.OZG_SetWorld(kind, line.Words);
+    }
+
+    // What the writer is handed: plain data.
+    protected OZG_WorldIn WorldIn(bool rest)
+    {
+        OZG_WorldIn w = new OZG_WorldIn();
+        w.GameId = m_Game.GameId();
+        w.SetKind = m_Game.SetKind();
+        w.View = m_Game.PublicView();
+        w.Rest = rest;
+        w.PieceLooks = OZG_BoardRead.LooksOf(m_Place);
+        w.SetLook = OZG_BoardRead.LookOf(m_R.DeckClass);
+        for (int i = 0; i < m_R.Seats.Count(); i++)
+            w.SeatDirs.Insert(SeatDir(m_R.Seats[i]));
+        if (m_ThrownLooks)
+        {
+            for (int k = 0; k < m_ThrownLooks.Count(); k++)
+            {
+                int seat = m_ThrownLooks.GetKey(k);
+                array<string> looks = m_ThrownLooks.GetElement(k);
+                if (!looks)
+                    continue;
+                array<string> copy = new array<string>();
+                copy.Copy(looks);
+                w.ThrownLooks.Set(seat, copy);
+            }
+        }
+        if (rest)
+            RestDice(w.RestLooks);
+        return w;
+    }
+
+    // A seat's direction from the place's middle in the place's own frame:
+    // 0..63, 5.625 degrees each, clockwise from the place's +Z.
+    protected int SeatDir(OZG_SeatRec s)
+    {
+        vector rel = m_Place.WorldToModel(s.Where());
+        float angle = Math.Atan2(rel[0], rel[2]) * Math.RAD2DEG;
+        if (angle < 0)
+            angle = angle + 360.0;
+        int dir = Math.Round(angle * 64.0 / 360.0);
+        return dir % 64;
+    }
+
+    // The looks of the dice in the can laid out: "a game is on" shows them
+    // beside it.
+    protected void RestDice(array<string> into)
+    {
+        into.Clear();
+        OZG_Deck_Base can = m_Place.OZG_Deck();
+        if (!can)
+            return;
+        int held = can.GetInventory().AttachmentCount();
+        for (int i = 0; i < held; i++)
+        {
+            OZG_Die_Base die = OZG_Die_Base.Cast(can.GetInventory().GetAttachmentFromIndex(i));
+            if (die)
+                into.Insert(OZG_BoardRead.DieLookOf(die.GetType()));
+        }
+    }
+
+    // A board game began: the board turns so that its White edge looks at
+    // White's seat (design §5.4).
+    protected void TurnToWhite()
+    {
+        OZG_BoardPlace board = OZG_BoardPlace.Cast(m_Place);
+        if (!board || !m_Game || m_Game.SetKind() != OZG_Const.SET_BOARD)
+            return;
+        OZG_BPublic v = new OZG_BPublic();
+        string err;
+        if (!JsonFileLoader<OZG_BPublic>.LoadData(m_Game.PublicView(), v, err) || !v)
+            return;
+        if (v.White < 0 || v.White >= m_R.Seats.Count())
+            return;
+        board.OZG_TurnToward(m_R.Seats[v.White].Where());
     }
 
     void Changed()
@@ -1873,6 +2005,7 @@ class OZG_Session
             return refusal;
 
         m_Game = game;
+        m_WorldStart = true;
         m_R.St = OZG_Const.ST_PLAYING;
         m_R.Dealt.Copy(seats);
         m_R.DealtUids.Clear();
@@ -1940,6 +2073,7 @@ class OZG_Session
             return refusal;
 
         m_Game = game;
+        m_WorldStart = true;
         m_R.St = OZG_Const.ST_PLAYING;
         m_R.Dealt.Copy(seats);
         m_R.DealtUids.Clear();
@@ -2963,6 +3097,8 @@ class OZG_Session
         if (m_Game && m_R.St == OZG_Const.ST_PLAYING)
             playing = true;
         int deckNo = OZG_Decks.NumberOf(m_R.DeckClass);
+        // The fan shows its holder's real cards (game in the world design §4).
+        bool real = OZG_Cfg.Get().RealCardsInHands == 1;
         for (int i = 0; i < m_R.Seats.Count(); i++)
         {
             OZG_SeatRec s = m_R.Seats[i];
@@ -2973,10 +3109,16 @@ class OZG_Session
                 continue;
 
             int want = 0;
+            array<string> cards = new array<string>();
+            array<int> looks = new array<int>();
             if (playing && s.St == OZG_Const.SEAT_TAKEN && m_R.Dealt.Find(i) >= 0)
+            {
                 want = m_Game.HeldCount(i);
-            if (want > 8)
-                want = 8;
+                if (real)
+                    m_Game.FanCards(i, cards, looks);
+            }
+            if (want > OZG_Hand.CARDS)
+                want = OZG_Hand.CARDS;
 
             EntityAI held = p.GetItemInHands();
             OZG_Hand fan = OZG_Hand.Cast(held);
@@ -2989,7 +3131,10 @@ class OZG_Session
                 else if (!fan && !held)
                     fan = OZG_Hand.Cast(p.GetHumanInventory().CreateInHands("OZG_Hand"));
                 if (fan)
+                {
                     fan.OZG_Set(want, deckNo);
+                    fan.OZG_SetFaces(cards, looks);
+                }
             }
             else if (fan)
             {

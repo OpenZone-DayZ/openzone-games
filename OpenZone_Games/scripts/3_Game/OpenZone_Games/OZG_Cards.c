@@ -200,6 +200,76 @@ class OZG_Cards
                 into.Insert(parts[i]);
         }
     }
+
+    // ---- a face as a number, for the world (game in the world design §4.3, §5.8)
+    // 0..51 the plain faces (suit by SUITS, then rank by RANKS), 52 and 53 the
+    // jokers (JOKER_COLOURS); BACK_FACE a card lying face down; NO_FACE for what
+    // is not a card.
+    static const int BACK_FACE = 62;
+    static const int NO_FACE = 63;
+
+    static int FaceCode(string card)
+    {
+        if (IsJoker(card))
+        {
+            string colours = JOKER_COLOURS;
+            return 52 + colours.IndexOf(card.Substring(1, 1));
+        }
+        int rank = RankOf(card);
+        string suits = SUITS;
+        int suit = suits.IndexOf(SuitOf(card));
+        if (rank < 0 || suit < 0)
+            return NO_FACE;
+        return suit * 13 + rank;
+    }
+
+    // The face a number stands for ("As", "Xr"); "" for a back and for none.
+    static string FaceOfCode(int code)
+    {
+        if (code == 52 || code == 53)
+        {
+            string colours = JOKER_COLOURS;
+            return JOKER + colours.Substring(code - 52, 1);
+        }
+        if (code < 0 || code > 51)
+            return "";
+        string ranks = RANKS;
+        string suits = SUITS;
+        int suit = code / 13;
+        int rank = code % 13;
+        string face = ranks.Substring(rank, 1);
+        face = face + suits.Substring(suit, 1);
+        return face;
+    }
+
+    // ---- the order a hand is shown in: durak's window, and the fan ----------
+    // Suit by suit in SUITS, the trumps last, low to high.
+    static int HandKey(string card, string trumpSuit)
+    {
+        string suit = card.Substring(1, 1);
+        string suits = SUITS;
+        int group = suits.IndexOf(suit);
+        if (suit == trumpSuit)
+            group = 9;
+        return group * 100 + RankOf(card);
+    }
+
+    static void SortInHand(array<string> cards, string trumpSuit)
+    {
+        int n = cards.Count();
+        for (int i = 1; i < n; i++)
+        {
+            string moved = cards[i];
+            int key = HandKey(moved, trumpSuit);
+            int j = i - 1;
+            while (j >= 0 && HandKey(cards[j], trumpSuit) > key)
+            {
+                cards[j + 1] = cards[j];
+                j--;
+            }
+            cards[j + 1] = moved;
+        }
+    }
 }
 
 // One card of a deal, as a game is handed it. The name tells it apart from

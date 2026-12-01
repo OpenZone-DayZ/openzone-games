@@ -54,6 +54,11 @@ class OZG_Settings : OZ_ConfigBase
     int   MaxSeats;
     ref array<string> GameIds;
     int   DebugLog;
+    // The game in the world (game in the world design §4.1, §5.1): the fan in a
+    // seated player's hands shows his real cards (1) or a hand of its own (0);
+    // the place shows the game's real state (1) or only that a game is on (0).
+    int   RealCardsInHands;
+    int   WorldLook;
     // Marks and studying a card closely (card sharp's design §7; the loupe
     // until 2026-11-25). Cheating 0: nothing can be marked, studied or read.
     int   Cheating;
@@ -108,9 +113,11 @@ class OZG_Settings : OZ_ConfigBase
     // plays; SFP's squat gesture is no longer asked for.
     // 11: a place nobody sits at folds after five minutes, not thirty, and
     // noticing marks begins after one deal, not five (the owner, 2026-12-01).
+    // 12: the game in the world: RealCardsInHands, WorldLook (the owner,
+    // 2026-12-01).
     override int LatestVersion()
     {
-        return 11;
+        return 12;
     }
 
     // Every game of the mod, the order the host steps through them in (only
@@ -218,6 +225,8 @@ class OZG_Settings : OZ_ConfigBase
         GameIds = new array<string>();
         AllGames(GameIds);
         DebugLog = 0;
+        RealCardsInHands = 1;
+        WorldLook = 1;
         Cheating = 1;
         MarkUses = 3;
         MarkSeconds2 = 8;
@@ -353,6 +362,12 @@ class OZG_Settings : OZ_ConfigBase
                 IdleMinutes = 5;
             if (NoticeGrace == 5)
                 NoticeGrace = 1;
+        }
+        // Version 11 had neither: on, as the owner wants them.
+        if (from < 12)
+        {
+            RealCardsInHands = 1;
+            WorldLook = 1;
         }
         Version = LatestVersion();
         return true;
@@ -583,6 +598,10 @@ class OZG_Settings : OZ_ConfigBase
         }
         if (DebugLog != 0)
             DebugLog = 1;
+        if (RealCardsInHands != 0)
+            RealCardsInHands = 1;
+        if (WorldLook != 0)
+            WorldLook = 1;
     }
 
     // The first roll of a sleight's kind (OZG_Const.SLEIGHT_*): the percent

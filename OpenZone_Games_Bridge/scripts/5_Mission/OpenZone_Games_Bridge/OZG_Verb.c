@@ -102,6 +102,14 @@ class OZG_VerbOps
             return OZG_WorldOps.OpGrip(args, detail);
         if (op == "hold")
             return OZG_WorldOps.OpHold(args, detail);
+        if (op == "fan")
+            return OZG_WorldOps.OpFan(args, detail);
+        if (op == "fanof")
+            return OZG_WorldOps.OpFanOf(args, detail);
+        if (op == "world")
+            return OZG_WorldOps.OpWorld(args, detail);
+        if (op == "axes")
+            return OZG_WorldOps.OpAxes(args, detail);
         if (op == "posetour")
             return OZG_PoseTour.Op(args, detail);
         if (op == "stuff")
@@ -186,6 +194,7 @@ class OZG_VerbOps
         known = known + ", ring, level, cards, pull, undeck, held, grip, hold, posetour, stuff, loose, lay, places, sess, seats, puppet, move, ask, sit, ticks, gather, hand, give, chat, bots, auto, face, stage, mark, markof, craft, reads, noticecfg, noticer, whole, redeal, notices, shake, sound";
         known = known + ", sleightcfg, cheat, pockets, sleight, stack, deckreads, sleights";
         known = known + ", gfuzz, phands, bscores, pscores, perft, dperft, split, splitlen, dice, loaddie";
+        known = known + ", fan, fanof, world, axes";
         return known;
     }
 

@@ -71,6 +71,46 @@ class OZG_BoardPlace extends OZG_Place
         SetSynchDirty();
     }
 
+    // Server: turned by quarter turns about its own up axis so that its White
+    // edge (-Z, where White's pieces stand) looks at `at`, White's seat (game in
+    // the world design §5.4). The board is square: its footprint, its seats and
+    // its fold spot stay as they are. False when that edge looks there already.
+    bool OZG_TurnToward(vector at)
+    {
+        vector m4[4];
+        GetTransform(m4);
+        vector to = at - m4[3];
+        // The edges' outward directions: -Z, -X, +Z, +X.
+        array<vector> edges = new array<vector>();
+        edges.Insert(m4[2] * -1.0);
+        edges.Insert(m4[0] * -1.0);
+        edges.Insert(m4[2]);
+        edges.Insert(m4[0]);
+        int best = 0;
+        float bestDot = vector.Dot(edges[0], to);
+        for (int k = 1; k < 4; k++)
+        {
+            float d = vector.Dot(edges[k], to);
+            if (d > bestDot)
+            {
+                bestDot = d;
+                best = k;
+            }
+        }
+        if (best == 0)
+            return false;
+        // The chosen edge becomes the new -Z: the board's forward is the other
+        // way. Set as an orientation, which the clients are sent (a transform
+        // set on the server reached them turned half round, 2026-12-01).
+        vector forward = edges[best] * -1.0;
+        float yaw = Math.Atan2(forward[0], forward[2]) * Math.RAD2DEG;
+        vector was = GetOrientation();
+        SetOrientation(Vector(yaw, was[1], was[2]));
+        string quarter = best.ToString();
+        OZG_Log.Info("board " + OZG_Id() + " turned to White's seat, " + quarter + " quarter(s)");
+        return true;
+    }
+
     override void OnVariablesSynchronized()
     {
         super.OnVariablesSynchronized();

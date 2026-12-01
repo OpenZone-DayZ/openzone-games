@@ -832,10 +832,11 @@ class OZG_CardGame : OZG_Game
         return z;
     }
 
-    // A seat's own half: its hand with the look of every card.
-    protected void OwnHand(int i, OZG_GPrivate v)
+    // A seat's hand in its window's order: the face-down cards, then the open
+    // ones not among them.
+    protected void HandInOrder(int i, array<string> cards)
     {
-        array<string> cards = new array<string>();
+        cards.Clear();
         FaceDownAt(i, cards);
         array<string> open = new array<string>();
         FaceUpAt(i, open);
@@ -844,11 +845,31 @@ class OZG_CardGame : OZG_Game
             if (cards.Find(open[k]) < 0)
                 cards.Insert(open[k]);
         }
+    }
+
+    // A seat's own half: its hand with the look of every card.
+    protected void OwnHand(int i, OZG_GPrivate v)
+    {
+        array<string> cards = new array<string>();
+        HandInOrder(i, cards);
         for (int h = 0; h < cards.Count(); h++)
         {
             v.Held.Insert(cards[h]);
             v.HeldLooks.Insert(LookOf(cards[h]));
         }
+    }
+
+    // The fan's cards: the hand as the window shows it.
+    override void FanCards(int seat, array<string> cards, array<int> looks)
+    {
+        cards.Clear();
+        looks.Clear();
+        int i = IndexOfSeatNo(seat);
+        if (i < 0)
+            return;
+        HandInOrder(i, cards);
+        for (int h = 0; h < cards.Count(); h++)
+            looks.Insert(LookOf(cards[h]));
     }
 
     static string PublicText(OZG_GPublic v)

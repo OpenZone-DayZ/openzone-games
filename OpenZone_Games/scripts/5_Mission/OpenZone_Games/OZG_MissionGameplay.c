@@ -335,6 +335,9 @@ modded class MissionGameplay
     override void OnUpdate(float timeslice)
     {
         super.OnUpdate(timeslice);
+        // The games on the places near: their pieces, dice and cards
+        // (game in the world design §5.3).
+        OZG_WorldShow.Tick(timeslice);
         if (m_OZG_Aim)
         {
             m_OZG_Aim.Update(timeslice);

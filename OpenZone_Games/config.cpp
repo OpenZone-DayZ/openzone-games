@@ -735,10 +735,12 @@ class CfgVehicles
 
     // ------------------------------------------------------------ the fan in hands
     //
-    // Eight cards, each two selections of its own, the back (cardN) and the
-    // face (faceN): the cards a player does not hold are blanked, the rest wear
-    // the deck's back and single cards' pictures in its look (OZG_Hand.OZG_Show).
-    // The faces named here show until the server has said how many cards.
+    // Sixteen places, each two selections of its own, the back (cardN) and the
+    // face (faceN): the places a player's cards do not fill are blanked, the rest
+    // wear the deck's back and single cards' pictures (OZG_Hand.OZG_Show). Each
+    // place turns about the pivot by its own animation source (slotN, model.cfg),
+    // which the script sets from the count (OZG_Hand.OZG_Turn). The faces named
+    // here show until the server has said how many cards.
     class OZG_Hand: Inventory_Base
     {
         scope = 1;
@@ -748,11 +750,32 @@ class CfgVehicles
         itemSize[] = {2, 3};
         weight = 20;
         rotationFlags = 16;
-        hiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8"};
+        hiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "card9", "card10", "card11", "card12", "card13", "card14", "card15", "card16", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8", "face9", "face10", "face11", "face12", "face13", "face14", "face15", "face16"};
         // Shown and hidden by the script (OZG_Hand.OZG_Show), in this order.
-        simpleHiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8"};
-        hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_6s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_9s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Qs_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Th_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Kh_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_8c_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Jc_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Ad_co.paa"};
-        hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat"};
+        simpleHiddenSelections[] = {"card1", "card2", "card3", "card4", "card5", "card6", "card7", "card8", "card9", "card10", "card11", "card12", "card13", "card14", "card15", "card16", "face1", "face2", "face3", "face4", "face5", "face6", "face7", "face8", "face9", "face10", "face11", "face12", "face13", "face14", "face15", "face16"};
+        hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\ozg_deck_classic_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_2s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_5s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_9s_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Qs_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_3h_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_7h_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Th_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Kh_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_4d_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_8d_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Jd_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Ad_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_6c_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_8c_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Jc_co.paa", "OpenZone_Games\data\cards\classic\ozg_classic_Kc_co.paa"};
+        hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_deck.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat", "OpenZone_Games\data\cards\ozg_card.rvmat"};
+        // The places' angles (OZG_Hand.OZG_Turn): 0.5 upright, a quarter of a
+        // second for a place to swing to a new one.
+        class AnimationSources
+        {
+            class slot1 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot2 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot3 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot4 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot5 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot6 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot7 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot8 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot9 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot10 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot11 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot12 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot13 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot14 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot15 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+            class slot16 { source = "user"; initPhase = 0.5; animPeriod = 0.25; };
+        };
     };
 
     // The empty hands of a player squatting at a game with no fan (OZG_Hand.c,
@@ -766,6 +789,44 @@ class CfgVehicles
         itemSize[] = {1, 1};
         weight = 0;
     };
+
+    // ------------------------------------------------------------ the game in the world
+    //
+    // What a client draws on a place where a game goes on (game in the world
+    // design §5.3): props, local objects of one class a model, OZG_Prop_<model file>.
+    // Of scope 1 and in no economy. The script gives each the textures and
+    // materials of the item it stands for (OZG_WorldShow.Paint), and the
+    // action cursor passes them by (OZG_Prop.CanBeActionTarget).
+    class OZG_Prop: Inventory_Base
+    {
+        scope = 1;
+        model = "\DZ\data\empty.p3d";
+        itemSize[] = {1, 1};
+        weight = 1;
+        hiddenSelections[] = {"camo"};
+    };
+    class OZG_Prop_ozg_chess_k: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_k.p3d"; };
+    class OZG_Prop_ozg_chess_q: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_q.p3d"; };
+    class OZG_Prop_ozg_chess_r: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_r.p3d"; };
+    class OZG_Prop_ozg_chess_b: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_b.p3d"; };
+    class OZG_Prop_ozg_chess_n: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_n.p3d"; };
+    class OZG_Prop_ozg_chess_p: OZG_Prop { model = "\OpenZone_Games\models\chess\ozg_chess_p.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wk: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wk.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wq: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wq.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wr: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wr.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wb: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wb.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wn: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wn.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_wp: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_wp.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_bk: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_bk.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_bq: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_bq.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_br: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_br.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_bb: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_bb.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_bn: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_bn.p3d"; };
+    class OZG_Prop_ozg_chess_stalker_bp: OZG_Prop { model = "\OpenZone_Games\models\chess_stalker\ozg_chess_stalker_bp.p3d"; };
+    class OZG_Prop_ozg_disc: OZG_Prop { model = "\OpenZone_Games\models\disc\ozg_disc.p3d"; };
+    class OZG_Prop_ozg_disc_faces: OZG_Prop { model = "\OpenZone_Games\models\disc\ozg_disc_faces.p3d"; };
+    class OZG_Prop_ozg_die: OZG_Prop { model = "\OpenZone_Games\models\die\ozg_die.p3d"; };
+    class OZG_Prop_ozg_card: OZG_Prop { model = "\OpenZone_Games\models\card\ozg_card.p3d"; hiddenSelections[] = {"face", "back"}; };
 
     // ------------------------------------------------------------ a seat's mark
     class OZG_SeatMark: Inventory_Base

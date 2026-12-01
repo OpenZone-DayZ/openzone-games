@@ -914,6 +914,23 @@ class OZG_Durak : OZG_Game
         return m_S.SeatList[at].Held.Count();
     }
 
+    // The fan's cards: the hand as durak's window sorts it.
+    override void FanCards(int seat, array<string> cards, array<int> looks)
+    {
+        cards.Clear();
+        looks.Clear();
+        if (!m_S)
+            return;
+        int at = IndexOfSeat(seat);
+        if (at < 0)
+            return;
+        cards.Copy(m_S.SeatList[at].Held);
+        string trumpSuit = OZG_Cards.SuitOf(m_S.TrumpCard);
+        OZG_Cards.SortInHand(cards, trumpSuit);
+        for (int h = 0; h < cards.Count(); h++)
+            looks.Insert(LookOf(cards[h]));
+    }
+
     // ---- a hand shown by choice (show-hand design) ---------------------------
 
     // Did the player of seat index i lay his hand open? Durak's rules lay no
