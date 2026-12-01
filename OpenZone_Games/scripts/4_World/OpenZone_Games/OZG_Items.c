@@ -1090,14 +1090,13 @@ class OZG_Place extends ItemBase
         if (hide == m_OZG_DeckHidden)
             return;
         m_OZG_DeckHidden = hide;
-        int at = GetHiddenSelectionIndex("deck");
-        if (at < 0)
+        if (GetHiddenSelectionIndex("deck") < 0)
             return;
+        // simpleHiddenSelections[] = {"deck"}: an empty texture would draw the
+        // model's own picture, not nothing.
+        SetSimpleHiddenSelectionState(0, !hide);
         if (hide)
-        {
-            SetObjectTexture(at, "");
             return;
-        }
         m_OZG_LookOf = -2;
         OZG_Look();
     }

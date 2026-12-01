@@ -677,6 +677,9 @@ class CfgVehicles
         hiddenSelections[] = {"deck"};
         hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa"};
         hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat"};
+        // Hidden while the game in the world draws the stock as cards
+        // (OZG_Place.OZG_HideDeck): an empty texture would draw the model's own.
+        simpleHiddenSelections[] = {"deck"};
     };
 
     // The same model with one selection over all of it: the hologram repaints
@@ -703,6 +706,7 @@ class CfgVehicles
         scope = 2;
         displayName = "$STR_OZG_BOARD_PLACE_NAME";
         model = "\OpenZone_Games\models\board\ozg_board_open.p3d";
+        simpleHiddenSelections[] = {};
         hiddenSelections[] = {"camo"};
         hiddenSelectionsTextures[] = {"OpenZone_Games\models\board\data\ozg_board_co.paa"};
         hiddenSelectionsMaterials[] = {"OpenZone_Games\models\board\data\ozg_board.rvmat"};
@@ -716,6 +720,7 @@ class CfgVehicles
         scope = 2;
         displayName = "$STR_OZG_DICE_PLACE_NAME";
         model = "\OpenZone_Games\models\can\ozg_can_place.p3d";
+        simpleHiddenSelections[] = {};
         hiddenSelections[] = {};
         hiddenSelectionsTextures[] = {};
         hiddenSelectionsMaterials[] = {};

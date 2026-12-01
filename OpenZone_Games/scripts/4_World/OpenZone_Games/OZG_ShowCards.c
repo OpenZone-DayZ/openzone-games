@@ -58,8 +58,9 @@ class OZG_ShowCards
     // ---- one card --------------------------------------------------------------
 
     // A card lying on the mat at `at` (its middle on the surface), turned
-    // `yawDeg`, face up or down. The card's model stands with its face to -Z
-    // (card.py): face up its -Z looks up, its top along the mat's +Z.
+    // `yawDeg`, face up or down, its top along the mat's +Z. Face up is the
+    // model's +Z looking up: the turn read off card.py's words ("its face
+    // towards -Z") laid the faces down (seen on the stand, 2026-12-01).
     static OZG_ShowThing Card(int code, vector at, float yawDeg, bool faceUp)
     {
         int face = code % 64;
@@ -79,15 +80,15 @@ class OZG_ShowCards
             t.Face = OZG_Decks.CardFaceAt(look, name);
             if (t.Face == "")
                 t.Face = OZG_Decks.CardFaceAt(0, name);
-            t.AX = Vector(1, 0, 0);
-            t.AY = Vector(0, 0, 1);
-            t.AZ = Vector(0, -1, 0);
-        }
-        else
-        {
             t.AX = Vector(-1, 0, 0);
             t.AY = Vector(0, 0, 1);
             t.AZ = Vector(0, 1, 0);
+        }
+        else
+        {
+            t.AX = Vector(1, 0, 0);
+            t.AY = Vector(0, 0, 1);
+            t.AZ = Vector(0, -1, 0);
         }
         t.Turn(yawDeg);
         t.Pos = at + Vector(0, MAT_TOP + HALF_THICK, 0);
