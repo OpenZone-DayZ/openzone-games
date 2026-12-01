@@ -23,6 +23,10 @@ Date: 2026-12-01. The owner's words, in this order (chat, Russian; here in Engli
    hands?" -- the rule of §4.4: "yes, variable".
 9. "Also, at a sleight, if it rolled that you were caught, some quick animation is needed
    too."
+10. With part 1 planned: "wait, and the real state of affairs on the table?" -- the cards
+    on the table (§5.6).
+11. "Let's put everything into one plan."
+12. On §5 and §6 as proposed in the chat: "write the plan and start right away".
 
 This takes up phase 6 of the boards and dice design ("the game in the world", §12 there),
 put off on 2026-11-27, and the card games' "cards in the world" of the first design.
@@ -39,14 +43,13 @@ put off on 2026-11-27, and the card games' "cards in the world" of the first des
   the can in play.
 - **Moves seen in the body** (words 5, 9): a die thrown, a piece moved, a card thrown on
   the table, and a quick tell when a sleight shows. Part 4.
-- **Built one part at a time**, each with its own plan and checked on the stand:
+- **Built in four parts, in one plan** (word 11), each checked on the stand:
   1. real cards in the fan;
   2. the boards and the dice in the world, in the two looks;
   3. the cards on the table, in the real state;
   4. the animations of a move, after a probe.
 
-Parts 2 to 4 are designed in full when their turn comes; §5 holds what is decided of them
-already.
+Parts 2 and 3 are designed in §5, part 4 in §6.
 
 ## 2. The load (word 3)
 
@@ -63,7 +66,7 @@ storage.
   as the seats' marks are now; the server does not know them. They are set when somebody
   comes near and at a move, never every frame. A classic chess piece is 260-640 triangles
   (a set about 15 000, less than one character); a stalker piece up to 4 000 (a set about
-  100 000, two or three characters) -- so the pieces are drawn only near (§5.1). The fan's
+  100 000, two or three characters) -- so the pieces are drawn only near (§5.3). The fan's
   real cards are a repaint of its pictures when the hand changes.
 
 What would be heavy, and is not done: every piece a real server object (32 networked
@@ -104,8 +107,8 @@ told it. The module "Ігри" of VPP gets a tick for it on its settings page, b
 
 - **Server** (`OZG_Session.Fans`): beside the count, the card games give the seat's hand
   in the window's order with each card's look (a new `OZG_Game` method, default empty,
-  done once in `OZG_CardGame` on `HandList` and `LookOf`). The fan packs a card into 8
-  bits -- the face (0-53: the 52 and the two jokers; 63 none) and the look (2 bits) --
+  done once in `OZG_CardGame` on `HandList` and `LookOf`). The fan packs a card into 10
+  bits -- the face (0-53: the 52 and the two jokers; 63 none) plus the look times 64 --
   three cards to a synchronised number, six numbers for sixteen cards, and marks itself
   dirty only when they change.
 - **Client** (`OZG_Hand.OZG_Show`): on the synchronised numbers, every card's back in its
@@ -142,35 +145,164 @@ campfire, squatting -- against the grips.
 - the angles for 2, 6, 8, 11, 13 and 16 cards; the fan in the five poses;
 - English and Ukrainian are untouched (no words in the world), the VPP tick in both.
 
-## 5. Parts 2 to 4: decided so far
+## 5. Parts 2 and 3: the game on its place
 
-### 5.1 The boards and the dice in the world (part 2)
+### 5.1 What the world shows
 
-- `WorldLook`, a server setting: "a game is on" or "the real state" (word 4). Which is the
-  default is the owner's to say when this part is designed; until then "the real state".
-- The real state: the position on the board (every piece and draughtsman of the set's own
-  model on its square or point) and the dice of the last throw, as each client's own
-  objects, set from the line the place keeps (boards and dice design §12). Drawn within
-  some 15-20 metres only (§2).
-- "A game is on": the pieces in their starting position, the dice beside the can; set
-  once, not at moves.
+- **The real state is what a watcher's window shows**, never more. The line (§5.2) is made
+  from the game's public view, the text the session sends a watcher. So a hand, perudo's
+  dice under the cups, or a talon face down stay hidden in the world as they are in the
+  window.
+- `WorldLook` in `OZ_Games_Settings.json`: 1 for the real state (the default), 0 for "a
+  game is on". It arrives in settings version 12 with `RealCardsInHands` (§4.1): a file of
+  an older version takes 1, and `Validate` makes anything but 0 a 1. The VPP module gets a
+  tick for it beside the fan's.
+- **"A game is on"**:
+  - a board shows its game's starting position, turned as in §5.4, and keeps it to the end;
+  - the dice lie beside the can;
+  - a card game shows the deck on the mat as now (only the fans show the game).
+- **Nothing is drawn while the place has no game going** (the lobby). A deal that ended
+  keeps its last picture until the next deal or the fold.
 
-### 5.2 The cards on the table (part 3)
+### 5.2 The line on the place
 
-In the real state the cards played to the table lie on the mat: durak's attacks and
-defences, its stock and trump; hold'em's board; preferans's and bridge's trick and talon.
-Read off word 5 ("a card thrown onto the table"); the owner's to overrule.
+- `OZG_Place` gets 16 synchronised numbers of 30 bits each, `m_OZG_W0`..`m_OZG_W15`, and
+  `m_OZG_WKind`, which says what they hold. The server sets them in the session's `Pulse`,
+  which runs at every change, from the public view. It marks the place dirty only when they
+  changed.
+- `OZG_WorldLine` (3_Game) writes and reads the numbers as a stream of small values. No
+  value is split between two numbers. What each kind holds is in §5.8; what does not fit is
+  not drawn.
+- **A seat's direction**: the direction from the place's middle to the seat, in the place's
+  own frame, in 6 bits (5.6 degrees). It is sent for the kinds that lay things towards a
+  seat.
 
-### 5.3 The animations (part 4)
+### 5.3 How a client draws it
 
-A die thrown, a piece or a draughtsman moved, a card thrown on the table, and a quick tell
-when a sleight shows (its first roll, card sharp's design §6). The mod has clips of its
-own already (the fan's poses, the squat); what plays a short movement over a sitting
-gesture or the squat is not known yet: a probe on the stand comes before the design.
+- **What is drawn when.** `OZG_WorldShow` (4_World) runs on every client:
+  - each place within 20 metres of the camera is drawn;
+  - a place farther than 25 metres is cleared, and a place deleted or out of the network
+    bubble is cleared at once;
+  - a place is drawn again when its line or its transform changed; this is checked twice a
+    second.
+- **Show classes.** Every piece, die and card drawn is a local object of a show class:
+  - scope 1, like the seats' marks (`OZG_SeatMark`): not takeable, no actions, no vicinity
+    icon;
+  - `CanBeActionTarget()` false. The action cursor's ray skips such a hit and takes the next
+    one (actiontargets.c:267). So the mat, the board and the can keep their actions with
+    pieces on them, and the models need no copies without geometry.
+- **One show class per model**, `OZG_Show_<model file name>`: `OZG_Show_ozg_chess_k`,
+  `OZG_Show_ozg_chess_stalker_wq`, `OZG_Show_ozg_disc`, `OZG_Show_ozg_disc_faces`,
+  `OZG_Show_ozg_die`, `OZG_Show_ozg_card`. The textures and materials are read from the
+  item class it stands for, so a piece or a card of another set looks as its own item does
+  (word 7).
+- **Where things lie.** In the place's frame, at the height of its surface: board 0.025,
+  felt 0.006, mat 0.004, the ground beside them 0.
 
-## 6. Decided here, the owner's to overrule
+### 5.4 Boards
+
+- **The board turns to White.** When a game begins, the server turns the board place by
+  quarter turns about its own up axis, so that its White edge (-Z) looks at White's seat.
+  This holds for chess, draughts, corners and nardy's White. A square board turned by
+  quarter turns keeps its footprint, its seats and its fold spot.
+- **Chess, draughts, corners.**
+  - Every piece stands on its square in its set's model: square centre
+    X = -0.1225 + 0.035 * file, Z = -0.1225 + 0.035 * rank, Y = 0.025.
+  - A knight looks towards the other side.
+  - A draughts king is drawn as in the window: two discs stacked in the classic set, a disc
+    turned over in the stalker set.
+- **Nardy.**
+  - The discs are drawn at 0.7 of their size, 21 mm, since a point is 22 mm wide.
+  - On a point they lie from the edge inwards, five in a row; the sixth goes on top of the
+    first.
+  - The bar's discs lie on the bar, each side's in its own half.
+  - The discs borne off lie in a row just outside the board, along their owner's edge.
+  - While the player to move has thrown, his two dice lie faces up in the middle of the
+    board's right half.
+- **A board sleight** is drawn as the moved piece: the board did change.
+
+### 5.5 Dice
+
+- Each seat's last throw is drawn as the seat's plate in the window shows it, so perudo's
+  dice stay hidden until the reveal.
+- Each die has the look it had when thrown.
+- The dice lie in front of their seat, on the line from the felt's middle to the seat:
+  - 0.23 m out, past the felt's corner;
+  - across that line, 20 mm apart;
+  - the face up, turned a little by an amount fixed by the seat and the die, so it does not
+    jitter.
+- **"A game is on"**: the can's dice lie in a row beside the can on the felt, with the same
+  faces for the whole game.
+
+### 5.6 Cards on the mat (the real state)
+
+**The mat.** 0.50 x 0.35, its surface at 0.004; the deck's spot at (+0.12, 0), turned
+10 degrees.
+
+**A card.** Each card is a show object of the single card's model, with its face and back
+pictures (`OZG_Decks.CardFaceAt`, `CardBackAt`).
+
+**A pile** (durak's stock, a later game's stock).
+- Face down at the deck's spot, one card drawn for every two, a millimetre apart.
+- The mat's deck block is hidden while a pile lies there.
+
+**Durak.**
+- The trump lies face up under the stock, crosswise.
+- The pairs lie face up in the middle, in two rows of three, each defence on its attack
+  turned 15 degrees.
+- The discard pile lies face down, crosswise, at the mat's other end.
+- A hand laid open (show-hand) lies in front of its seat.
+
+**The later card games**, drawn from the view's zones.
+- Hold'em's board: face up in a row.
+- The talon: face down, or face up while the view shows it.
+- The trick: face up in the middle, each card pushed 5 cm towards the seat that laid it.
+- The muck and the discards: a pile at the discard's spot.
+- A seat's open cards (bridge's dummy, a showdown, an open whist): in a row in front of
+  that seat.
+
+### 5.7 A fix the drawing needs
+
+The stalker disc has its top cap twice, and the two flicker; `disc.py` loses one.
+
+### 5.8 What a line holds
+
+A card is 10 bits: its look times 64 plus its face (`OZG_Cards.FaceCode`; 62 is a back).
+A die is 6 bits: its face (0 for none) times 8 plus its look (the six die looks of
+`OZG_BoardRead.DieLookOf`).
+
+| kind | holds |
+|---|---|
+| chess, draughts, corners | the looks of the 15 faces (1 bit each, 1 = stalker); 64 squares of 4 bits, in the kind's own letters; the last move's two squares (7 bits each, 127 none) |
+| nardy | the looks; 24 points of 5 bits (count + 15); the bar and the off, 2 x 4 bits each; thrown (1 bit); two dice |
+| dice | how many seats (3 bits); for each seat its direction (6), how many dice (3), and the dice |
+| dice at rest | how many dice (3); the dice |
+| durak | the seats' directions; the stock's count (6) and its top's look (4); the trump (a card); the discard's count (6); six attacks and six defences (a card each, 63 for none); the open hands |
+| a later card game | the seats' directions; then each zone: its kind (3 bits: board, talon, trick, pile, stock), its count (5), and each card with the seat that laid it (4 bits, 15 none); then the seats' open cards |
+
+All of it fits in 16 x 30 = 480 bits. Chess takes 290; bridge's trick and dummy about 210.
+
+## 6. Part 4: the animations (a probe first)
+
+- **What moves** (words 5 and 9): a die thrown, a piece or a draughtsman moved, a card
+  thrown on the table, and a quick tell when a sleight shows.
+- **In the world**, the show objects (§5.3) draw the moves, each client on its own, from
+  the change of the line (the last move is in it):
+  - a piece slides from its square to the new one;
+  - a card flies from the seat to its spot;
+  - a die rolls out.
+- **The body.** The mod has clips of its own (the fan's poses, the squat). What plays a
+  short movement over a sitting gesture or the squat is not known yet. So a probe on the
+  stand comes first: a hand's reach and a toss over the seated poses. Its result goes to
+  the owner before the moves are designed.
+
+## 7. Decided here, the owner's to overrule
 
 - No marks on a fan's backs in the world.
 - A fan of more than 16 cards shows the first 16 in the window's order.
-- The world's look defaults to "the real state" (§5.1).
-- The cards on the table are part of the real state (§5.2).
+- The world's look defaults to "the real state".
+- The cards on the table are part of the real state.
+- The real state is the public view: nothing a watcher's window hides.
+- The board turns to White at the start of a game.
+- A place is drawn within 20 m and cleared beyond 25 m.
+- What does not fit in the line is not drawn (an open hand on a crowded durak table).
