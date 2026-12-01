@@ -472,6 +472,9 @@ class OZG_Place extends ItemBase
 
     // Client only.
     protected int m_OZG_LookOf;
+    // The game in the world draws the stock as cards (OZG_ShowCards): the deck
+    // block on the mat is hidden meanwhile.
+    protected bool m_OZG_DeckHidden;
 
     void OZG_Place()
     {
@@ -1079,11 +1082,33 @@ class OZG_Place extends ItemBase
         OZG_PlaceWatch.Moved(this);
     }
 
+    // Client: the deck block shown again, or hidden (OZG_PlaceShow).
+    void OZG_HideDeck(bool hide)
+    {
+        if (!GetGame() || GetGame().IsDedicatedServer())
+            return;
+        if (hide == m_OZG_DeckHidden)
+            return;
+        m_OZG_DeckHidden = hide;
+        int at = GetHiddenSelectionIndex("deck");
+        if (at < 0)
+            return;
+        if (hide)
+        {
+            SetObjectTexture(at, "");
+            return;
+        }
+        m_OZG_LookOf = -2;
+        OZG_Look();
+    }
+
     // The deck on the mat wears the back of the deck the place was laid out
     // from.
     protected void OZG_Look()
     {
         if (GetGame().IsDedicatedServer())
+            return;
+        if (m_OZG_DeckHidden)
             return;
         if (m_OZG_LookOf == m_OZG_DeckNo)
             return;

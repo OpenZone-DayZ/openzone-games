@@ -861,6 +861,34 @@ class OZG_Session
     protected bool m_WorldStart;
     protected int m_WorldKeptKind;
     protected ref array<int> m_WorldKept;
+    // The face each die of a seat shows now, by its place among the dice the
+    // seat throws (0: not thrown this game): the world lays them all, the last
+    // throw's and the ones kept (design §5.5), as the window keeps them.
+    protected ref map<int, ref array<int>> m_DiceFaces;
+
+    // Dice thrown (OZG_Session.NoticeThrows): each one's face at its place.
+    protected void DiceFacesNote(array<int> seats, array<int> places, array<int> faces)
+    {
+        if (!m_DiceFaces)
+            m_DiceFaces = new map<int, ref array<int>>();
+        for (int i = 0; i < seats.Count(); i++)
+        {
+            int seat = seats[i];
+            int place = places[i];
+            int face = faces[i];
+            if (place < 0 || place > 9)
+                continue;
+            array<int> row;
+            if (!m_DiceFaces.Find(seat, row) || !row)
+            {
+                row = new array<int>();
+                m_DiceFaces.Set(seat, row);
+            }
+            while (row.Count() <= place)
+                row.Insert(0);
+            row[place] = face;
+        }
+    }
 
     // (Not World(): the game's class World would take the call, world.c.)
     protected void ShowInWorld()
@@ -932,6 +960,19 @@ class OZG_Session
                 array<string> copy = new array<string>();
                 copy.Copy(looks);
                 w.ThrownLooks.Set(seat, copy);
+            }
+        }
+        if (m_DiceFaces)
+        {
+            for (int f = 0; f < m_DiceFaces.Count(); f++)
+            {
+                int faceSeat = m_DiceFaces.GetKey(f);
+                array<int> row = m_DiceFaces.GetElement(f);
+                if (!row)
+                    continue;
+                array<int> rowCopy = new array<int>();
+                rowCopy.Copy(row);
+                w.DiceFaces.Set(faceSeat, rowCopy);
             }
         }
         if (rest)
@@ -2006,6 +2047,8 @@ class OZG_Session
 
         m_Game = game;
         m_WorldStart = true;
+        if (m_DiceFaces)
+            m_DiceFaces.Clear();
         m_R.St = OZG_Const.ST_PLAYING;
         m_R.Dealt.Copy(seats);
         m_R.DealtUids.Clear();
@@ -2074,6 +2117,8 @@ class OZG_Session
 
         m_Game = game;
         m_WorldStart = true;
+        if (m_DiceFaces)
+            m_DiceFaces.Clear();
         m_R.St = OZG_Const.ST_PLAYING;
         m_R.Dealt.Copy(seats);
         m_R.DealtUids.Clear();

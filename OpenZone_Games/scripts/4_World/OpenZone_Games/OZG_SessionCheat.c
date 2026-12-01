@@ -941,6 +941,7 @@ modded class OZG_Session
         if (seats.Count() == 0)
             return;
         ThrownLooksNote(seats, idx);
+        DiceFacesNote(seats, idx, faces);
         for (int w = 0; w < seats.Count(); w++)
         {
             if (seats[w] >= 0 && seats[w] < m_R.Seats.Count())

@@ -100,6 +100,8 @@ class OZG_PlaceShow
 {
     string Key;
     ref array<Object> Made;
+    // The place drawn on: its deck block is hidden while a pile lies there.
+    OZG_Place Place;
 
     void OZG_PlaceShow()
     {
@@ -115,6 +117,8 @@ class OZG_PlaceShow
         }
         Made.Clear();
         Key = "";
+        if (Place)
+            Place.OZG_HideDeck(false);
     }
 
     void Draw(OZG_Place place, string key)
@@ -128,6 +132,11 @@ class OZG_PlaceShow
         line.Read(words);
         array<ref OZG_ShowThing> things = new array<ref OZG_ShowThing>();
         OZG_ShowBoards.Lay(kind, line, things);
+        OZG_ShowCards.Lay(kind, line, things);
+        Place = place;
+        OZG_WorldLine again = new OZG_WorldLine();
+        again.Read(words);
+        place.OZG_HideDeck(OZG_ShowCards.HidesDeck(kind, again));
         vector pm[4];
         place.GetTransform(pm);
         for (int i = 0; i < things.Count(); i++)

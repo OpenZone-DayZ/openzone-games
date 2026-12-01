@@ -416,8 +416,10 @@ class OZG_WorldIn
     // and the set's look.
     string PieceLooks;
     string SetLook;
-    // By seat: the look each of its dice had when it threw it last.
+    // By seat: the look each of its dice had when it threw it last, and the
+    // face each shows now (0: not thrown), by the die's place.
     ref map<int, ref array<string>> ThrownLooks;
+    ref map<int, ref array<int>> DiceFaces;
     // "A game is on": the looks of the dice in the can laid out.
     ref array<string> RestLooks;
     bool Rest;
@@ -426,6 +428,7 @@ class OZG_WorldIn
     {
         SeatDirs = new array<int>();
         ThrownLooks = new map<int, ref array<string>>();
+        DiceFaces = new map<int, ref array<int>>();
         RestLooks = new array<string>();
     }
 
@@ -651,18 +654,41 @@ class OZG_WorldWrite
         {
             OZG_GSeat t = thrown[s];
             line.Put(w.DirOf(t.SeatNo), 6);
-            int n = t.Faces.Count();
+            // A seat the window shows: every die it has, by its place -- the
+            // last throw's and the ones kept from before.
+            array<int> faces = new array<int>();
+            array<int> places = new array<int>();
+            array<int> row;
+            if (w.DiceFaces.Find(t.SeatNo, row) && row)
+            {
+                for (int p = 0; p < row.Count(); p++)
+                {
+                    if (row[p] <= 0)
+                        continue;
+                    faces.Insert(row[p]);
+                    places.Insert(p);
+                }
+            }
+            if (faces.Count() == 0)
+            {
+                for (int k = 0; k < t.Faces.Count(); k++)
+                {
+                    faces.Insert(t.Faces[k].ToInt());
+                    int at = k;
+                    if (k < t.FacePlaces.Count())
+                        at = t.FacePlaces[k];
+                    places.Insert(at);
+                }
+            }
+            int n = faces.Count();
             if (n > 5)
                 n = 5;
             line.Put(n, 3);
-            for (int k = 0; k < n; k++)
+            for (int d = 0; d < n; d++)
             {
-                int face = t.Faces[k].ToInt();
-                int place = k;
-                if (k < t.FacePlaces.Count())
-                    place = t.FacePlaces[k];
+                int place = places[d];
                 string look = w.ThrownLook(t.SeatNo, place);
-                line.Put(OZG_WorldLine.DieCode(face, look), 6);
+                line.Put(OZG_WorldLine.DieCode(faces[d], look), 6);
             }
         }
         return OZG_WorldKind.DICE;

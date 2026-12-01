@@ -231,8 +231,10 @@ class OZG_ShowBoards
     // ---- dice ----------------------------------------------------------------
 
     // A die (OZG_WorldLine.DieCode) lying on a surface at `at`, its face up and
-    // turned `yawDeg`. At rest the model shows 1 up, 6 down, 2 to +Z, 5 to -Z,
-    // 3 to +X, 4 to -X (die.py); it turns about its middle.
+    // turned `yawDeg`. At rest the model shows 1 up and 6 down; the turns that
+    // bring 2, 5, 3 and 4 up are the ones seen to do it on the stand (2026-12-01:
+    // the turns read off die.py's words showed each face's opposite). It turns
+    // about its middle.
     static void DieAt(int code, vector at, float yawDeg, array<ref OZG_ShowThing> into)
     {
         if (code < 0)
@@ -250,23 +252,23 @@ class OZG_ShowBoards
         }
         else if (face == 2)
         {
-            t.AY = Vector(0, 0, -1);
-            t.AZ = Vector(0, 1, 0);
-        }
-        else if (face == 5)
-        {
             t.AY = Vector(0, 0, 1);
             t.AZ = Vector(0, -1, 0);
         }
-        else if (face == 3)
+        else if (face == 5)
         {
-            t.AX = Vector(0, 1, 0);
-            t.AY = Vector(-1, 0, 0);
+            t.AY = Vector(0, 0, -1);
+            t.AZ = Vector(0, 1, 0);
         }
-        else if (face == 4)
+        else if (face == 3)
         {
             t.AX = Vector(0, -1, 0);
             t.AY = Vector(1, 0, 0);
+        }
+        else if (face == 4)
+        {
+            t.AX = Vector(0, 1, 0);
+            t.AY = Vector(-1, 0, 0);
         }
         t.Turn(yawDeg);
         // The middle stays a half above the surface; the origin is the middle
