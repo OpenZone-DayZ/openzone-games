@@ -1,10 +1,10 @@
-# Part 1, real cards in the fan -- implementation plan
+# The game in the world -- implementation plan (all four parts)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** the fan in a seated player's hands shows his real cards (up to 16, in his window's order, each in its own look) when `RealCardsInHands` is on, and spreads by the count.
+**Goal:** the game shows in the world: the fan in a seated player's hands shows his real cards (up to 16, spread by the count); the boards, the dice and the cards on the mat show the game (its real state, or only that a game is on); a probe of what can move a seated body.
 
-**Architecture:** the server packs the hand into six synchronised numbers on the fan item (`OZG_Hand`), the engine sends them to the clients near it; every client paints the faces and turns the fan's 16 places itself with `SetAnimationPhase` (a skeleton and `model.cfg` rotations, as the storage's lockers). Design: `docs/2026-12-01-game-in-the-world-design.md` §4.
+**Architecture:** the server packs what the world shows into synchronised numbers -- six on the fan item (`OZG_Hand`), sixteen on the place (`OZG_Place`, made from the game's public view) -- and the engine sends them to the clients near; every client draws them itself: the fan's faces and its 16 places turned by `SetAnimationPhase`, and local objects of show classes on the place. Design: `docs/2026-12-01-game-in-the-world-design.md` (part 1 §4, parts 2-3 §5, part 4 §6).
 
 **Tech Stack:** Enforce Script (DayZ 1.30), the mod's Blender model scripts (`models/src/*.py`, Arma 3 Object Builder add-on), the `dayz` MCP (`mod_build`, `asset_export`, `asset_build`, `server_start`, `client_*`, `world_exec`), `css2layout` for the VPP page.
 
@@ -16,6 +16,8 @@
 - Commits by "Alexandru Covalschi", ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; work in `main`; nothing pushed or published without the owner's word.
 - Every build is checked: `mod_build` (it lints), `server_start`, `log_verdict` pass; a desync seen on the stand is a bug until its stack and outcome say otherwise.
 - The fan's rule (owner, word 8): 12 degrees between neighbours while the fan fits in 120 degrees; past that, 120 degrees shared out.
+- The world shows the public view and nothing a watcher's window hides (design §5.1).
+- Every model drawn is the set's own: a piece or a card of another set in its own look (owner, word 7).
 
 ## Files
 
@@ -33,8 +35,15 @@
 | `OpenZone_Games/scripts/3_Game/OpenZone_Games/OZG_Settings.c` | `RealCardsInHands`, version 12 |
 | `OpenZone_Games/scripts/4_World/OpenZone_Games/OZG_Session.c` | `Fans()`: 16, the faces |
 | `OpenZone_Games/scripts/5_Mission/OpenZone_Games/OZG_GameMenu.c` | `SortKey`/`SortHand` use `OZG_Cards` |
-| `OpenZone_Games_Bridge/.../OZG_WorldOps.c`, `OZG_Verb.c` | stand ops `fan` and `fanof` |
-| mockup `GamesSettings.dc.html`, `OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout`, `OZG_VppPane.c`, `strings.csv` | the VPP tick |
+| `OpenZone_Games_Bridge/.../OZG_WorldOps.c`, `OZG_Verb.c` | stand ops `fan`, `fanof`, `world` |
+| mockup `GamesSettings.dc.html`, `OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout`, `OZG_VppPane.c`, `strings.csv` | the VPP ticks (Task 7) |
+| `OpenZone_Games/scripts/3_Game/OpenZone_Games/OZG_WorldLine.c` (new) | the line: the stream, the kinds, the writers from the public views |
+| `OZG_Items.c`, `OZG_Boards.c` (4_World) | the place's 16 numbers; the board turns to White |
+| `OZG_Session.c` (4_World) | `World()` in `Pulse()`; "a game is on" kept from the start |
+| `OpenZone_Games/scripts/4_World/OpenZone_Games/OZG_WorldShow.c`, `OZG_ShowBoards.c`, `OZG_ShowCards.c` (new) | the client's drawing: show objects, the layouts |
+| `OpenZone_Games/config.cpp` | `OZG_Show` and one show class per model |
+| `OZG_MissionGameplay.c` (5_Mission) | the drawing's tick |
+| `models/src/disc.py`, `models/disc/*`, `OpenZone_Games/models/disc/*` | the stalker disc's cap once |
 | `README.md`, `docs/test-commands.md`, `docs/2026-12-01-game-in-the-world-record.md` | words |
 
 ---
@@ -432,14 +441,17 @@ In `OZG_GameMenu.c` the window keeps one rule with the fan: `SortKey` becomes `r
 
 - [ ] **Step 3: the setting, version 12**
 
-`OZG_Settings.c`: the field after `DebugLog`, `int   RealCardsInHands;   // the fan shows its holder's cards (1) or a hand of its own (0)`; in `LoadDefaults()` `RealCardsInHands = 1;`; the version comment `// 12: the fan shows its holder's real cards, RealCardsInHands (the owner, 2026-12-01).` and `return 12;`; in `Migrate()` before `Version = LatestVersion();`:
+`OZG_Settings.c`: the fields after `DebugLog`, `int   RealCardsInHands;   // the fan shows its holder's cards (1) or a hand of its own (0)` and `int   WorldLook;          // the place shows the game's real state (1) or only that a game is on (0)`; in `LoadDefaults()` both `= 1;`; the version comment `// 12: the game in the world: RealCardsInHands, WorldLook (the owner, 2026-12-01).` and `return 12;`; in `Migrate()` before `Version = LatestVersion();`:
 
 ```c
-        // Version 11 had no real cards in the fan: on, as the owner wants it.
+        // Version 11 had neither: on, as the owner wants them.
         if (from < 12)
+        {
             RealCardsInHands = 1;
+            WorldLook = 1;
+        }
 ```
-and in `Validate()` beside `DebugLog`: `if (RealCardsInHands != 0) RealCardsInHands = 1;`.
+and in `Validate()` beside `DebugLog`: `if (RealCardsInHands != 0) RealCardsInHands = 1;` and `if (WorldLook != 0) WorldLook = 1;`.
 
 - [ ] **Step 4: OZG_Hand carries the faces**
 
@@ -730,59 +742,342 @@ and where the fan is set: `fan.OZG_Set(want, deckNo); fan.OZG_SetFaces(cards, lo
 
 ---
 
-### Task 3: The VPP tick
+### Task 3: The line on the place (server)
 
 **Files:**
-- Modify: `OpenZone_Games/strings.csv` (+ regenerated `stringtable.csv`)
-- Modify: `E:/openzone/docs/specs/2026-11-12-openzone-vpp-mockup/project/GamesSettings.dc.html`
-- Regenerate: `OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout` (+ `ui/css2layout/*` reports)
-- Modify: `OpenZone_Games_VPP/scripts/5_Mission/OpenZone_Games_VPP/OZG_VppPane.c`
+- Create: `OpenZone_Games/scripts/3_Game/OpenZone_Games/OZG_WorldLine.c`
+- Modify: `OZG_Settings.c` (`WorldLook`, in version 12 with `RealCardsInHands`, Task 2 Step 3)
+- Modify: `OZG_Items.c` (`OZG_Place`), `OZG_Boards.c` (`OZG_BoardPlace`), `OZG_Session.c` (4_World)
+- Modify: `OpenZone_Games_Bridge/.../OZG_WorldOps.c`, `OZG_Verb.c` (stand op `world`)
 
 **Interfaces:**
-- Consumes: `OZG_Settings.RealCardsInHands` (Task 2).
-- Produces: widgets `OzgSetLeg5`, `BtnOzgRealCards`, `OzgRealCardsTick`, `OzgD_RealCards`.
+- Produces:
+  - `OZG_WorldKind`: `NONE 0`, `CHESS 1`, `DRAUGHTS 2`, `CORNERS 3`, `NARDY 4`, `DICE 5`, `DICE_REST 6`, `DURAK 7`, `TABLE 8`.
+  - `OZG_WorldLine`: `WORDS 16`, `BITS 30`, `array<int> Words`. Writer `void Put(int value, int bits)`: no value is split between words; what does not fit sets `Full` and is dropped. Reader `void Read(array<int> words)` then `int Take(int bits)`, which returns -1 past the end.
+  - `OZG_WorldIn`, the session's plain data: `GameId`, `SetKind`, `View` (the public view's text), `SeatDirs` (array<int> by seat number, 0..63, -1 none), `PieceLooks`, `SetLook`, `ThrownLooks` (map<int, ref array<string>>), `RestLooks` (array<string>), `bool Rest`.
+  - `static int OZG_WorldWrite.Make(OZG_WorldIn w, OZG_WorldLine line)`: returns the kind and fills the line.
+  - `static string OZG_WorldLine.Describe(int kind, array<int> words)`: the stand's text.
+  - `OZG_Place.OZG_SetWorld(int kind, array<int> words)` (server), `int OZG_Place.OZG_WorldKind()`, `void OZG_Place.OZG_WorldWords(array<int> into)`, `string OZG_Place.OZG_WorldKey()` (both sides).
+  - `bool OZG_BoardPlace.OZG_TurnToward(vector at)` (server).
+  - Stand op `world id=<place>`.
 
-- [ ] **Step 1: strings**
+- [ ] **Step 1: the stream.** `OZG_WorldLine` keeps `m_Word` and `m_Bit`.
+  - **Put.** Clip `value` to `0 .. (1 << bits) - 1`. If `m_Bit + bits > BITS`, move to the next word. If there is no next word (`WORDS` reached), set `Full` and return. Otherwise `Words[m_Word] = Words[m_Word] | (value << m_Bit); m_Bit += bits`.
+  - **Take** mirrors Put over the words handed to `Read`: `(word >> bit) & ((1 << bits) - 1)`.
+  - **Sign.** Words never use bit 31, so none is negative, and the synchronised ints go out with min 0 and max `(1 << 30) - 1`.
 
-```
-STR_OZG_VPP_G_WORLD,У СВІТІ,IN THE WORLD
-STR_OZG_VPP_REAL_CARDS,Реальні карти в руках,Real cards in the hands
-STR_OZG_VPP_REAL_CARDS_NOTE,"Віяло в руках гравця показує його справжні карти: хто стоїть позаду, може підгледіти.","The fan in a player's hands shows his real cards: whoever stands behind him can peek."
-```
-then `python -I tools/stringtable.py OpenZone_Games`.
+- [ ] **Step 2: the writers** (`OZG_WorldWrite`, design §5.8).
+  - **Parsing.** One parse per kind of view:
+    - board games: `JsonFileLoader<OZG_BPublic>.LoadData`;
+    - durak: `OZG_DurakPublic`;
+    - the later card games and the dice games: `OZG_GPublic`.
+  - **Boards** (`Board` of 64 letters):
+    - alphabet `.PNBRQKpnbrqk` for chess, `.wWbB` for draughts and corners;
+    - the 15 looks first (faces `wK wQ wR wB wN wP bK bQ bR bB bN bP wD bD Di`, 1 when `PieceLooks` or `SetLook` says stalker);
+    - then 64 x 4 bits;
+    - then the last move's squares: two squares from `Last` (`e2e4`, or draughts' `c3-d4`/`c3:e5` by its first and last square), 7 bits each, 127 for none.
+  - **Nardy** (`Points` "p0,...,p23|b0,b1|o0,o1"):
+    - the looks;
+    - 24 x 5 bits (count + 15);
+    - bar and off, 4 bits each;
+    - `Thrown` (1 bit);
+    - two dice of 6 bits: `Dice` faces, looks by `DiceSeats`/`DiceAt` from `ThrownLooks`, else the board's die look.
+  - **Dice games:**
+    - the seats with a plate holding `Faces` (`SeatList`, at most 7), 3 bits for how many;
+    - for each seat: its direction (6), its count (3), and its dice, each face * 8 + the look's index in `white black red stalker stalker_black stalker_red`, taken from `ThrownLooks` by `FacePlaces`.
+  - **Dice at rest:** the count, then each of the can's dice with face `1 + i % 6` (the same for the whole game).
+  - **Durak:**
+    - the directions of seats 0..7 (6 bits each; 63 none);
+    - `StockCount` (6) and `StockTop` (4, 15 when -1);
+    - the trump card;
+    - `DiscardCount` (6);
+    - six attacks and six defences (a card each; 63 for none);
+    - then each open hand: its seat (4 bits, 15 ends the list), its count (5), its cards.
+  - **The later card games:**
+    - the directions of seats 0..7;
+    - then each zone the drawing knows: id `board 1`, `talon 2`, `trick 3`, `discards`/`muck` as `pile 4`, `stock 5`; 0 ends the list. For each: its count of faces (5), each face and the seat that laid it (4 bits, 15 none), then its `Backs` (6) and `BackLook` (4);
+    - then each seat with open `Faces`, the same way as durak's open hands.
+  - **A card's 10 bits:** look * 64 + `OZG_Cards.FaceCode`. A back is 62.
 
-- [ ] **Step 2: the mockup** -- after the ЖУРНАЛ group in `GamesSettings.dc.html` (line 59), the same block for the new group:
+- [ ] **Step 3: the place carries it.** In `OZG_Place`:
+  - `m_OZG_WKind` (registered 0..15);
+  - `m_OZG_W0`..`m_OZG_W15` (registered 0..1073741823);
+  - `OZG_SetWorld(kind, words)` writes them and calls `SetSynchDirty()` only when one changed;
+  - `OZG_WorldKey()` is the kind and the 16 words joined with `|`, each `ToString()` into its own local first.
 
-```html
-      <div style="position: relative; margin: 7px 0 0 0; padding: 19px 16px 14px 16px; border: 1px solid var(--edge, #3c3c3a); border-radius: 4px; background: var(--head, #131312); display: flex; flex-direction: column; gap: 8px">
-        <span data-dz="OzgSetLeg5" data-dz-label="OzgSetLeg5Text" style="position: absolute; left: 16px; top: -8px; padding: 0 6px; box-shadow: inset 0 -8px 0 0 #131312; white-space: nowrap; font-family: 'Fira Sans Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; color: var(--muted, #a09f99)">У СВІТІ</span>
-        <label data-dz="BtnOzgRealCards" data-dz-kind="button" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer"><input data-dz="OzgRealCardsTick" type="checkbox" checked="checked" style="width: 16px; height: 16px; margin: 0; accent-color: var(--accent, #e8782b)">Реальні карти в руках</label>
-        <span data-dz-text="OzgD_RealCards" style="color: var(--muted, #a09f99); font-size: 12px; line-height: 1.4">типово увімкнено</span>
-        <span style="color: var(--muted, #a09f99); font-size: 12px; line-height: 1.5">Віяло в руках гравця показує його справжні карти: хто стоїть позаду, може підгледіти.</span>
-      </div>
-```
+- [ ] **Step 4: the session sets it.** In `OZG_Session`:
+  - **When.** `Pulse()` calls a new `World()`:
+    - nothing (`NONE`) without a game, or in the lobby;
+    - otherwise an `OZG_WorldIn` from `m_Game.PublicView()`, `m_Game.GameId()`, `m_Game.SetKind()`, the seats' directions, `OZG_BoardRead.LooksOf(m_Place)`, `OZG_BoardRead.LookOf(m_R.DeckClass)`, `m_ThrownLooks`, and the can's dice looks for the rest (the place's deck's attached dice, `OZG_BoardRead.DieLookOf`).
+  - **Directions.** For seat i: `vector local = m_Place.WorldToModel(s.Where());` then `angle = Math.Atan2(local[0], local[2]) * Math.RAD2DEG` (0..360) and `dir = Math.Round(angle * 64 / 360) % 64`.
+  - **"A game is on"** (`WorldLook` 0):
+    - `m_WorldStart` (bool) is set where a game begins: the line made then is kept in `m_WorldKept` (kind and words) and used for every change until the game ends;
+    - dice give `DICE_REST`, and card games give `NONE`.
+  - **The board turns** where a board game begins: the view's `White` seat's position goes to `OZG_BoardPlace.OZG_TurnToward`.
 
-- [ ] **Step 3: convert** -- `python -m dayz_mcp.css2layout ui/css2layout.json settings` (the MCP repository's `src` on `PYTHONPATH`, or the MCP's `layout_convert`). Expected: the report names `BtnOzgRealCards`, `OzgRealCardsTick`, `OzgD_RealCards`, `OzgSetLeg5`; no pending strings; nothing of the page overflows (the report's re-flow list as before, plus at most the new group).
+- [ ] **Step 5: the board turns** (`OZG_BoardPlace.OZG_TurnToward`).
+  - `GetTransform(m4)`. Of the four candidates `-m4[2]`, `-m4[0]`, `m4[2]`, `m4[0]`, take the one with the largest dot product with `at - m4[3]` projected on the plane.
+  - Make it the new `-Z`, keeping the up axis and the position:
+    - for `-m4[0]`: new X = -old Z, new Z = old X;
+    - for `m4[2]`: new X = -old X, new Z = -old Z;
+    - for `m4[0]`: new X = old Z, new Z = -old X.
+  - `SetTransform(m4)`; then `OZG_Log.Info("board " + id + " turned to White, quarter " + k)`.
+  - Returns false (and logs nothing) when `-Z` already looks there.
 
-- [ ] **Step 4: the pane** -- in `OZG_VppPane.c`, the same five places as `m_OzgDebugOn`: a field `private bool m_OzgRealOn;` (default true in the constructor), read from the file (`m_OzgRealOn = m_OzgCfg.RealCardsInHands == 1;`, beside line 741), painted in `OzgPaintSwitches()` (`OzgTick(m_OzgSetPane, "OzgRealCardsTick", m_OzgRealOn);` and `OzgSwitchLine("OzgD_RealCards", "#STR_OZG_VPP_ON_DEFAULT", m_OzgRealOn != fileReal);` with `fileReal` read like `fileDebug`, default true), listed among the changes (group `#STR_OZG_VPP_G_WORLD`, item `#STR_OZG_VPP_REAL_CARDS`, beside lines 1494-1502), written on save (`int real = 0; if (m_OzgRealOn) real = 1; m_OzgCfg.RealCardsInHands = real;`), toggled by a click (`nm == "BtnOzgRealCards" || nm == "OzgRealCardsTick"`, as lines 1824-1831).
+- [ ] **Step 6: the stand op** `world id=`: `"world <id>: kind=<k> " + OZG_WorldLine.Describe(kind, words)`.
+  - Chess and draughts: the 64 letters in eight ranks, `/` between them.
+  - Nardy: the points and the dice.
+  - Dice: `seat dir: faces`.
+  - Cards: zone `id: faces`.
 
-- [ ] **Step 5: Check** -- stand with VPP (the games stand's profile carries it), End, the module "Ігри", page Налаштування: the tick on, its line "типово увімкнено"; untick, Save: the file holds `"RealCardsInHands": 0`, `fanof` says `real=0` after the next deal; tick again. Both languages (`client_start language=English`).
+- [ ] **Step 7: check on the stand.**
+  - **Chess with bots:**
+    - `lay set=OZG_Board_Classic`, `ask game val=chess`, two seats (me and a bot), `ask deal`;
+    - `world` gives the start position and `kind=1`;
+    - a bot's move changes the two squares and the last move;
+    - the board place turned so that `-Z` looks at White's seat: `world_state` of the place, its yaw before and after.
+  - **Draughts and nardy** the same way: `kind=2` and `kind=4` with their positions.
+  - **Dice:** `ask game val=dicepoker`, deal, a throw: the seat's faces.
+  - **Durak:** a deal and an attack: the stock count, the trump and the attack.
+  - **`WorldLook` 0** (file, restart): chess keeps the start position after a move; dice give `kind=6`; durak `kind=0`.
+  - Then `log_verdict` passes.
 
-- [ ] **Step 6: Commit** ("The module's tick for the real cards in the hands"); the mockup is in `E:/openzone/docs`, not a repository.
+- [ ] **Step 8: commit** ("The line on the place: the game as every watcher sees it").
 
 ---
 
-### Task 4: The words, and the whole once more
+### Task 4: Show classes and the client's drawing; the boards
 
-**Files:** `README.md` (Settings: `RealCardsInHands`; the fan), `docs/test-commands.md` (`fan`, `fanof`, the checks of Task 2 Step 7), `docs/2026-12-01-game-in-the-world-record.md` (new: what was built, measured, the probe's answer), the design's §4 if the probe changed anything.
+**Files:**
+- Modify: `OpenZone_Games/config.cpp`:
+  - `class OZG_Show: Inventory_Base` with `scope = 1`, `itemSize[] = {1,1}`, `weight = 1`;
+  - one class per model: `OZG_Show_ozg_chess_<k>` (6), `OZG_Show_ozg_chess_stalker_<w|b><k>` (12), `OZG_Show_ozg_disc`, `OZG_Show_ozg_disc_faces`, `OZG_Show_ozg_die`, `OZG_Show_ozg_card`. Each gets `model` and the item's `hiddenSelections[]`.
+- Create: `OpenZone_Games/scripts/4_World/OpenZone_Games/OZG_WorldShow.c`:
+  - `OZG_Show` (as `OZG_SeatMark`: no actions, not takeable, `CanBeActionTarget` false);
+  - `OZG_ShowThing`;
+  - `OZG_PlaceShow`;
+  - `OZG_WorldShow`.
+- Create: `OpenZone_Games/scripts/4_World/OpenZone_Games/OZG_ShowBoards.c`: the boards' layouts (and in Task 5 nardy's and the dice's).
+- Modify: `OZG_MissionGameplay.c` (`OnUpdate` calls `OZG_WorldShow.Tick(timeslice)`); `OZG_Items.c` (`OZG_Place.EEDelete` calls `OZG_WorldShow.Gone(this)`).
 
-- [ ] **Step 1:** write the three, in the series' style (what was done, what was measured, what was not looked at).
-- [ ] **Step 2:** one stand run of Task 2 Step 7's list end to end, Ukrainian and English clients, five poses with a 13-card fan (`client_shot` each).
-- [ ] **Step 3:** commit; ask the owner about push and publishing (games and the VPP glue together).
+**Interfaces:**
+- `OZG_ShowThing` (one object to draw):
+  - `string Item` (the item class it stands for);
+  - `vector Pos` (in the place's frame);
+  - `vector AX, AY, AZ` (the model's axes in the place's frame);
+  - `float Scale`;
+  - `string Face`, `string Back` (card pictures; "" for none).
+- `static void OZG_ShowMath.Yawed(float yawDeg, out vector ax, out vector ay, out vector az)`:
+  - ax = (cos, 0, -sin);
+  - ay = (0, 1, 0);
+  - az = (sin, 0, cos).
+- `static string OZG_WorldShow.ShowClassOf(string item)`: `"OZG_Show_" + the model file's name without its folder and `.p3d``, read from `CfgVehicles <item> model`.
+- `static void OZG_ShowBoards.Lay(int kind, OZG_WorldLine line, array<ref OZG_ShowThing> into)`.
+
+- [ ] **Step 1: the classes in config.cpp** (as above). Check: `mod_build` lints clean.
+
+- [ ] **Step 2: OZG_WorldShow.**
+  - **The tick**, every 0.5 s on a client: for every `OZG_Place.All()` with a kind other than `NONE`:
+    - within 20 m of `GetGame().GetCurrentCameraPosition()`, draw it if its key (`OZG_WorldKey()` plus its transform as text) differs from the drawn one;
+    - beyond 25 m, clear it.
+  - **Drawing:**
+    - clear the old objects;
+    - lay the things (`OZG_ShowBoards.Lay`, and later `OZG_ShowCards.Lay`);
+    - for each thing, `GetGame().CreateObjectEx(ShowClassOf(Item), worldPos, ECE_LOCAL)`;
+    - its transform from the place's: `m4[0] = P0*AX[0] + P1*AX[1] + P2*AX[2]` (the same for AY and AZ), and `m4[3] = P3 + P0*Pos[0] + P1*Pos[1] + P2*Pos[2]`;
+    - then `SetTransform(m4)`, `SetScale(Scale)` when it is not 1, and the textures and materials of `Item` (`hiddenSelectionsTextures`/`Materials` of its config), or a card's `Face`/`Back`.
+  - **`Gone(place)`** clears at once.
+  - **Logging.** `OZG_Log.Dbg("world: place <id> drawn, <n> things, kind <k>")` on every draw.
+
+- [ ] **Step 3: the boards' layout** (chess, draughts, corners):
+  - **Squares.** Square `sq` is at `file = sq % 8`, `rank = sq / 8`. The thing for a letter is at `Pos = (-0.1225 + 0.035 * file, 0.025, -0.1225 + 0.035 * rank)`.
+  - **Items.** `OZG_BoardRead.ClassOf(face, look)`, with face `w`/`b` + the piece letter upper case (`P` -> `wP`, `p` -> `bP`), and look `Classic` or `Stalker` from the looks bit.
+  - **Discs.** A draughts letter is a disc: `w` -> `wD`, `b` -> `bD`.
+  - **Facing.** White's things face +Z (yaw 0), Black's face -Z (yaw 180), so the knights look at each other.
+  - **Kings.** A king (`W`/`B`) in the classic look gets a second disc 7 mm higher; in the stalker look, one disc turned over: AY = (0, -1, 0), AZ = (0, 0, -1), and 7 mm higher so it lies on its face.
+
+- [ ] **Step 4: check on the stand.**
+  - Chess (classic): `client_shot` from beside the board (`client_look` at the board) shows the start position, the knights looking across, White's side towards White's seat.
+  - A bot's move: the piece moved, within half a second of the window.
+  - The stalker set: its models. A stalker queen put into the classic set: its own model.
+  - Draughts with a king.
+  - Aiming at the board with pieces on it still offers "Сісти" and "Зібрати"; `ui_find` the action line.
+  - Walking 30 m away: the pieces go (`log_tail` shows `cleared`); back within 20 m, drawn again.
+  - `log_verdict` passes; no `NULL pointer`.
+
+- [ ] **Step 5: commit** ("The boards show their game in the world").
+
+---
+
+### Task 5: Nardy, the dice, the stalker disc
+
+**Files:**
+- Modify: `models/src/disc.py` (the stalker disc's top cap once); rebuild `ozg_disc_faces.p3d` (the Task 1 Step 2 pipeline with `disc.blend`).
+- Modify: `OZG_ShowBoards.c`: nardy, `DICE`, `DICE_REST`.
+
+- [ ] **Step 1: the disc.** In `disc.py`, the faced disc's top: the cap is written twice. Write it once. Rebuild and run `asset_check`; the triangle count drops by the cap's.
+
+- [ ] **Step 2: nardy's layout.**
+  - **Discs.** Scale 0.7, Y from 0.025.
+  - **Points.**
+    - Point p (0..23, White's numbers 1..24) lies in row `-Z` for p 0..11 and `+Z` for 12..23.
+    - Column `c = 11 - p` for p 0..11 and `c = p - 12` for 12..23.
+    - Column X: -0.129, -0.107, -0.085, -0.063, -0.041, -0.019, then +0.019 ... +0.129.
+    - The n-th disc (0-based) lies at |Z| = 0.1295 - 0.021 * (n % 5), on layer n / 5, each layer 0.0049 higher. `-Z` for row `-Z`.
+  - **Bar.** X = 0. White's discs go to Z = -0.035 - 0.022 * n, Black's to +0.035 + 0.022 * n.
+  - **Off.** A row at Z = -0.175 (White) or +0.175 (Black), X = -0.147 + 0.021 * n, Y = 0.
+  - **Dice** (when Thrown): Y = 0.025 + half the die, X = 0.065 and 0.085, Z = 0.
+  - **Facing a die up.** Axes by the face up, then a yaw:
+    - face 1: AX X, AY Y, AZ Z;
+    - face 6: X, -Y, -Z;
+    - face 2: X, -Z, Y;
+    - face 5: X, Z, -Y;
+    - face 3: Y, -X, Z;
+    - face 4: -Y, X, Z.
+  
+  The probe in Step 4 settles which face is which.
+
+- [ ] **Step 3: the dice games' layout.**
+  - **Seats.** For seat s with direction d, the angle is `d * 5.625` degrees. The middle of its row is 0.23 m along that angle: `(sin, 0, cos) * 0.23`.
+  - **Dice.** The row runs across that direction, 20 mm apart and centred. Y = half the die. A die's yaw is the angle + `(s * 37 + i * 53) % 30 - 15`.
+  - **At rest.** The dice lie in a row on the felt from (-0.02, 0.006 + half, -0.10), 20 mm apart along X.
+
+- [ ] **Step 4: check on the stand.**
+  - A die of each face: the stand op `world` shows the faces; `client_shot` of the dice matches them. If a face is wrong, fix the table in Step 2 and look again.
+  - Nardy long and short:
+    - the start position;
+    - a throw, whose dice lie in the right half;
+    - a move;
+    - a disc borne off (`setpos` of the bridge, as test-commands' nardy endgame).
+  - Dice poker with two bots: three rows of dice in front of their seats. Perudo: none until the reveal.
+  - The stalker disc no longer flickers: a shot close up.
+  - `log_verdict` passes.
+
+- [ ] **Step 5: commit** ("Nardy and the dice in the world; the stalker disc's cap once").
+
+---
+
+### Task 6: The cards on the mat
+
+**Files:**
+- Create: `OpenZone_Games/scripts/4_World/OpenZone_Games/OZG_ShowCards.c`: `static void OZG_ShowCards.Lay(int kind, OZG_WorldLine line, array<ref OZG_ShowThing> into)`.
+- Modify: `OZG_Items.c` (`OZG_Place.OZG_Look`): hide the deck block (`SetObjectTexture(deck, "")`) while the line draws a pile at the deck's spot. The test is a bool `OZG_WorldShow.HidesDeck(place)`, set by the drawing.
+
+- [ ] **Step 1: a card lying on the mat.** The card's model stands upright, X across, Y up, its face towards -Z or +Z.
+  - Face up: AY = (0, 0, 1) (the card's top away from the deck's spot), AZ = (0, -1, 0) or (0, 1, 0), whichever shows the face (the probe in Step 4).
+  - Face down: the other.
+  - Then a yaw.
+  - Y = 0.004 + 0.00015 for the first; a pile goes 1 mm a drawn card higher.
+  - The pictures: `OZG_Decks.CardFaceAt(look, face)`, `OZG_Decks.CardBackAt(look)`.
+
+- [ ] **Step 2: the layouts** (design §5.6, the mat's frame):
+  - **The stock pile:** at (+0.12, 0.004, 0), yaw 10; `ceil(n / 2)` cards face down.
+  - **Durak's trump:** face up at (+0.10, 0.004, 0), yaw 100, under the pile.
+  - **The pairs** (i 0..5): X = -0.08 + 0.065 * (i % 3), Z = +0.055 for i < 3 and -0.055 after. The attack is face up at yaw 0; its defence is on it at (+0.008, +0.0006, +0.012), yaw 15.
+  - **The discard and the pile** (muck, discards): at (-0.20, 0.004, +0.05), yaw 80, `ceil(n / 2)` face down.
+  - **Hold'em's board:** X = -0.13 + 0.05 * i, Z = 0, face up.
+  - **The talon:** at (-0.05, 0.004, +0.11), 0.02 apart; its faces up, then its backs down.
+  - **The trick:** card k at 0.05 m from the middle towards the direction of the seat that laid it, yaw = that direction + 10 * k; a card with no seat lies in a row in the middle.
+  - **Open cards of a seat:** a row across the seat's direction, 0.12 m from the middle, 0.02 m apart, face up; a second row 0.03 m nearer after 7.
+
+- [ ] **Step 3: the mat's block.** `OZG_Look` paints the block only when `OZG_WorldShow.HidesDeck(this)` is false. The drawing calls `place.OZG_Repaint()` when that changes.
+
+- [ ] **Step 4: check on the stand.**
+  - **Durak with two bots, real state:**
+    - the pile shrinks after the deal;
+    - the trump shows under it;
+    - an attack, then a defence on it;
+    - a take;
+    - the discard grows after a beaten round.
+  - **Hold'em:** the flop, the turn, the river.
+  - **Preferans:** the talon face down, then open while the declarer takes it, and the trick towards the seats.
+  - **Bridge:** the dummy's hand in front of the dummy, the trick in the middle.
+  - **A card of the stalker deck** in a classic durak: its own face and back on the table.
+  - **`WorldLook` 0:** the deck block on the mat, no cards.
+  - `client_shot` of each, then `log_verdict` passes.
+
+- [ ] **Step 5: commit** ("The cards on the mat, as the window shows them").
+
+---
+
+### Task 7: The VPP ticks
+
+The steps of the VPP tick, as planned for the fan alone, now for two ticks in the group "У СВІТІ":
+
+- [ ] **Step 1: strings.** Add these, then run `python -I tools/stringtable.py OpenZone_Games`:
+  ```
+  STR_OZG_VPP_G_WORLD,У СВІТІ,IN THE WORLD
+  STR_OZG_VPP_REAL_CARDS,Реальні карти в руках,Real cards in the hands
+  STR_OZG_VPP_REAL_CARDS_NOTE,"Віяло в руках гравця показує його справжні карти: хто стоїть позаду, може підгледіти.","The fan in a player's hands shows his real cards: whoever stands behind him can peek."
+  STR_OZG_VPP_WORLD_LOOK,Справжній стан гри,The game's real state
+  STR_OZG_VPP_WORLD_LOOK_NOTE,"Фігури, кості й карти на столі показують гру, як її бачить глядач у вікні. Вимкнено: лише видно, що гра йде.","The pieces, the dice and the cards on the table show the game as a watcher's window does. Off: one only sees that a game is on."
+  ```
+- [ ] **Step 2: the mockup.** After the ЖУРНАЛ group in `E:/openzone/docs/specs/2026-11-12-openzone-vpp-mockup/project/GamesSettings.dc.html`, add the group `OzgSetLeg5`. It holds two ticks:
+  - `BtnOzgRealCards` / `OzgRealCardsTick` / `OzgD_RealCards`;
+  - `BtnOzgWorldLook` / `OzgWorldLookTick` / `OzgD_WorldLook`.
+
+  Each has its note, in the markup of the existing `DebugLog` tick.
+- [ ] **Step 3: convert.** `python -m dayz_mcp.css2layout ui/css2layout.json settings`. The report names the six widgets, has no pending strings, and nothing new overflows.
+- [ ] **Step 4: the pane** (`OZG_VppPane.c`). `m_OzgRealOn` and `m_OzgWorldOn` go in the five places of `m_OzgDebugOn`: read, painted, listed among the changes under `#STR_OZG_VPP_G_WORLD`, written on save, toggled by a click.
+- [ ] **Step 5: check.** Stand with VPP: End, the module "Ігри", Налаштування.
+  - Both ticks are on.
+  - Untick the world look and save: the file says `"WorldLook": 0`, and the next game shows the start position only. Tick it again.
+  - Both languages.
+- [ ] **Step 6: commit** ("The module's ticks for the game in the world").
+
+---
+
+### Task 8: The animations: the probe, then stop
+
+- [ ] **Step 1: the world's moves** (no body). In `OZG_WorldShow`, when a place's line changes by one move, move only what moved:
+  - a piece slides from its old square to the new one: 0.3 s, ten steps of `SetPosition` from the tick;
+  - a card comes from its seat's direction at 0.25 m to its spot;
+  - a die drops from 5 cm while turning.
+  
+  Everything else is drawn as before.
+- [ ] **Step 2: the body's probe.** On the stand, a seated bot (cross-legged, legs out, squatting) with the stand op `world_action` of the game's own reach clips:
+  - the inventory's "take from the ground" reach;
+  - the throw's start;
+  - the mod's `OZG_Rest` squat.
+  
+  Look at what plays over each pose and what breaks it (`client_shot` before, during and after). Write down what played.
+- [ ] **Step 3: stop.** Write the probe's answer into the record and show the owner the shots with a choice of how the body moves. Nothing of the body is built before his word.
+
+---
+
+### Task 9: The words, and the whole once more
+
+**Files:**
+- `README.md`: the settings `RealCardsInHands` and `WorldLook`; the fan; the game in the world.
+- `docs/test-commands.md`: `fan`, `fanof`, `world`, the checks of Tasks 2 to 6.
+- `docs/2026-12-01-game-in-the-world-record.md` (new): what was built, what was measured, the probe's answer.
+- The design's §4 to §6, if the stand changed anything.
+- `models/README.md`: the disc's triangles.
+
+- [ ] **Step 1:** write them in the series' style: what was done, what was measured, what was not looked at.
+- [ ] **Step 2:** one stand run end to end, Ukrainian and English clients:
+  - Task 2's fan list;
+  - a game of each kind in both looks;
+  - five poses with a 13-card fan;
+  - `client_shot` of each.
+- [ ] **Step 3:** commit. Then ask the owner about pushing and publishing; the games and the VPP glue go together.
 
 ---
 
 ## Self-review
 
-- Spec §4.1 (setting, v12, VPP tick): Task 2 Step 3, Task 3. §4.2 (his cards, window order, own look, 16, no marks, off): Task 2 Steps 1, 2, 4, 5 (no marks: nothing sends them). §4.3 (packing, six numbers, dirty on change): Task 2 Step 4. §4.4 (16 places, bones, axis, rule, probe, fallback, poses): Task 1, Task 4 Step 2. §4.5 (checks): Task 2 Step 7, Task 3 Step 5, Task 4 Step 2.
-- Names used across tasks: `OZG_Hand.CARDS`, `OZG_Set`, `OZG_SetFaces`, `OZG_Describe`, `OZG_Turn`, `StepFor`, `FanCards`, `HandKey`, `SortInHand`, `FaceCode`, `FaceOfCode`, `RealCardsInHands` -- one spelling each.
+- **Part 1 (design §4):** Tasks 1, 2, 7 and 9, as before.
+- **§5.1:**
+  - the setting: Task 2 Step 3 and Task 3;
+  - the public view only: Task 3 Step 2;
+  - "a game is on": Task 3 Step 4, Task 5 Step 3, Task 6 Step 4;
+  - the lobby: Task 3 Step 4.
+- **§5.2:** Task 3 Steps 1-4.
+- **§5.3:** Task 4 Steps 1-2. Cursor: Task 4 Step 4. Radius: Task 4 Steps 2 and 4.
+- **§5.4:** Task 3 Step 5 (the turn), Task 4 Step 3, Task 5 Step 2.
+- **§5.5:** Task 5 Step 3.
+- **§5.6:** Task 6.
+- **§5.7:** Task 5 Step 1.
+- **§5.8:** Task 3 Step 2.
+- **§6:** Task 8.
+- **Names:** `OZG_WorldLine`, `OZG_WorldKind`, `OZG_WorldIn`, `OZG_WorldWrite.Make`, `OZG_SetWorld`, `OZG_WorldKey`, `OZG_WorldShow`, `OZG_ShowThing`, `OZG_ShowBoards.Lay`, `OZG_ShowCards.Lay`, `OZG_Show`, `ShowClassOf`, `OZG_TurnToward`, `WorldLook`. One spelling each.
