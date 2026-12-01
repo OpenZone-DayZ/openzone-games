@@ -101,21 +101,38 @@ class OZG_Sessions
             OZ_Rpc.Notice(id, op, false, why);
     }
 
-    // A new deck of a class: into free hands, else onto the spot.
-    protected static void GiveDeck(PlayerBase to, string deckClass, vector at)
+    // A new deck of a class, onto the spot.
+    protected static void GiveDeck(string deckClass, vector at)
     {
         if (deckClass == "")
             deckClass = OZG_Decks.FirstClass();
         if (deckClass == "")
             return;
-        if (to && to.IsAlive() && !to.GetItemInHands())
-        {
-            if (to.GetHumanInventory().CreateInHands(deckClass))
-                return;
-        }
-        Object deck = GetGame().CreateObjectEx(deckClass, at, ECE_PLACE_ON_SURFACE);
+        EntityAI deck = EntityAI.Cast(GetGame().CreateObjectEx(deckClass, at, ECE_PLACE_ON_SURFACE));
         if (deck)
-            deck.SetPosition(at);
+            PinTo(deck, at);
+    }
+
+    // The deck exactly where the place lay (the owner, 2026-12-01: "exactly on
+    // the table's spot, not two or three metres off"). The engine sets a thing
+    // it makes on the ground aside when somebody stands close (the game's paper,
+    // 2026-11-30: two metres); a deck further than 5 cm from the spot goes back
+    // onto it, at the place's own height, and onto the surface under it.
+    protected static void PinTo(EntityAI deck, vector at)
+    {
+        vector landed = deck.GetPosition();
+        float dx = landed[0] - at[0];
+        float dy = landed[1] - at[1];
+        float dz = landed[2] - at[2];
+        float off = dx * dx + dy * dy + dz * dz;
+        if (off <= 0.0025)
+            return;
+        deck.SetPosition(at);
+        deck.PlaceOnSurface();
+        vector now = deck.GetPosition();
+        string landedText = landed.ToString();
+        string nowText = now.ToString();
+        OZG_Log.Info(deck.GetType() + " was set down at " + landedText + ", put back on the place's spot " + nowText);
     }
 
     // The deploy completed: the server decides again and makes the place.
@@ -237,12 +254,16 @@ class OZG_Sessions
         OZG_Log.Warn("place " + id + " was unlaid: its deck did not reach it");
     }
 
-    // The deck goes back. It leaves the place for the ground where the place
-    // lies, at once, so that the place can be deleted; then free hands are
-    // asked to take it up (man.c:197; the hands answer a tick later, and a
-    // deck they do not take lies where the place lay). A place that holds no
+    // The deck goes back onto the spot where the place lies: it leaves the
+    // place for the ground at once, so that the place can be deleted, and lies
+    // there for whoever picks it up (the owner, 2026-12-01: "we do not put the
+    // deck into the hands at all, the players pick it up themselves"). Until
+    // then the server took it into the folder's free hands, and the folder's
+    // client refused that take while its own F still ran, and could see it
+    // before the deck's move to the ground had reached it: the deck lay there
+    // on the client and sat in the hands on the server. A place that holds no
     // deck gives a new one of its class.
-    protected static void ReturnDeck(OZG_Place place, PlayerBase to, string deckClass, vector at)
+    protected static void ReturnDeck(OZG_Place place, string deckClass, vector at)
     {
         OZG_Deck_Base deck;
         if (place)
@@ -254,15 +275,14 @@ class OZG_Sessions
         }
         if (!deck)
         {
-            GiveDeck(to, deckClass, at);
+            GiveDeck(deckClass, at);
             return;
         }
+        PinTo(deck, at);
         // Gathered up (design §17): the place goes in this frame, so the deck
         // carries the sound. A deck made anew for a place that held none
         // (GiveDeck) comes into the clients' world with it and is not heard.
         deck.OZG_HearOne(OZG_SoundIds.PICKUP);
-        if (to && to.IsAlive() && !to.GetItemInHands())
-            to.ServerTakeEntityToHands(deck);
     }
 
     // ------------------------------------------------------------ the actions on a place
@@ -299,7 +319,7 @@ class OZG_Sessions
                 vector at = place.GetPosition();
                 // The deck is out before the place goes: a thing deleted
                 // takes what it holds with it.
-                ReturnDeck(place, player, deck, at);
+                ReturnDeck(place, deck, at);
                 GetGame().ObjectDelete(place);
             }
             return;
@@ -312,8 +332,8 @@ class OZG_Sessions
         Fold(s, player, OZG_Const.SAY_FOLDED);
     }
 
-    // The game folds into its deck: into the folder's free hands, else where
-    // the place lay. Every window on it closes with a word why.
+    // The game folds into its deck, which lies where the place lay. Every
+    // window on it closes with a word why.
     static void Fold(OZG_Session s, PlayerBase by, string why)
     {
         if (!s)
@@ -337,7 +357,7 @@ class OZG_Sessions
         s_ById.Remove(id);
         // The deck is out before the place goes: a thing deleted takes what
         // it holds with it.
-        ReturnDeck(place, by, deck, at);
+        ReturnDeck(place, deck, at);
         if (place)
             GetGame().ObjectDelete(place);
         OZG_Log.Info("place " + id + " folded: " + why);

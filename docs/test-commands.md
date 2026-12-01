@@ -108,7 +108,8 @@ fills itself again): take a new one with `!ozg deck`.
    nothing. With too few cards for the players at the table the deal is refused: "not
    enough cards in the deck".
 3. "Fold the game" (the host, from the window) or "Gather the deck" on the mat: the
-   very deck comes back into your hands with the cards it had. There is no count in
+   very deck lies on the mat's spot with the cards it had, for whoever picks it up
+   (since 2026-12-01; before, it came into the folder's hands). There is no count in
    the window: a deck is counted by its slots, in the hands of whoever holds it.
 4. More cards than slots: put the cards of a second deck into a card sharp's deck
    until it is full (sixty-two). What a game holds beyond its deck's slots (the
@@ -129,7 +130,7 @@ fills itself again): take a new one with `!ozg deck`.
 | watching | with no seat at the game take "Watch" on the mat: the same window without a hand and without buttons. It closes when you walk more than five metres away |
 | the fan of cards | while a game runs every present seated player whose hands are empty holds a fan, as many cards as he has (eight at most). It goes when the hands are needed for something else |
 | a restart | stop the server in mid-bout and start it: the place, the seats, the hands and whose move it is are as they were |
-| gathering the deck | "Gather the deck" on a mat where no seat is taken, kept or left with cards; the host folds at any time from the window. The deck that was laid out comes back, into free hands or onto the spot |
+| gathering the deck | "Gather the deck" on a mat where no seat is taken, kept or left with cards; the host folds at any time from the window. The deck that was laid out comes back onto the spot where the mat lay, exactly there |
 
 ## Marks and studying a card
 

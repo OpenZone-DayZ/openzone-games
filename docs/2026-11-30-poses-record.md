@@ -382,3 +382,47 @@ skill (items-and-processing.md).
 
 On the way: the stand's eleven old tables folded by themselves at 02:59, five minutes after the
 boot -- the new `IdleMinutes` (section 19) at work; their decks lie where the tables stood.
+
+## 22. The deck stays on the ground, exactly on the place's spot (2026-12-01)
+
+The owner asked next whether folding from the window "worked before" by logic or by timing --
+"because we test on a local server where everything is fast, and a real one has ping". On the
+server it was logic: the fan is deleted and the deck dropped in one tick, the take sent a tick
+later (the game defers a server's hand event). On the client only the network's order held it: the
+drop and the delete are one kind of message, the take a player's sync juncture, another, and
+nothing proves the engine keeps them in order; the 33 and 40 ms on the stand are a machine without
+ping. The same was true of F after section 21's fix.
+
+A take by the folder's own client was built and measured that night (the server naming the deck,
+the client asking for it the game's way, `PredictiveTakeEntityToHands`, once its own picture
+showed the deck on the ground, the hands empty and its action ended): it held even with the order
+reversed on purpose. Then the owner: "in short, we do not put the deck into the hands at all, we
+just leave it on the ground; the players pick it up themselves" -- and "make sure it stays EXACTLY
+ON THE TABLE'S SPOT, not two or three metres off". So nothing takes the deck now:
+`OZG_Sessions.ReturnDeck` drops it out of the place onto the place's own transform, and a deck made
+anew for a place that held none (`GiveDeck`) is made there. `PinTo` then puts a deck more than 5 cm
+off the spot back onto it and onto the surface under it (the engine sets a thing it makes aside
+when somebody stands close: the game's paper, two metres, on 2026-11-30). Section 21's
+`OnExecuteClient` and the client's take are gone; the confirmations of folding a board and a can
+say the board or the can "lies where the game was", no longer "comes back to your hands"
+(`STR_OZG_BWIN_FOLD_TEXT`, `STR_OZG_DWIN_FOLD_TEXT`).
+
+Measured on the stand (positions from the server; the place's own position before the fold):
+
+| how | who stood where | the place | the deck after |
+|---|---|---|---|
+| fold from the window, the host seated with the fan | 1.16 m off | 6107.600 107.550 6055.000 | 6107.600 107.541 6055.000 |
+| "Gather the deck" (the server's half of F) | on the place's centre | 6110.400 107.550 6057.800 | 6110.400 107.541 6057.800 |
+| the same, a place that held no deck (stand op `lay bare=1`) | on the place's centre | 6112.400 107.550 6059.600 | 6112.400 107.541 6059.600 |
+
+Every deck on the spot to the millimetre across, 9 mm under the place's origin, on the ground; the
+hands empty on the server and on the client, the client's picture the same (the deck at the
+player's feet). `PinTo` never had to move one. The decks of earlier runs lay on their spots after a
+restart too.
+
+The verdict of the run with the client's take said "fail" for six `NULL pointer to instance`: each
+the game's own diag-only line (`dayzplayerinventory.c:670` and `:735`, `#ifdef DIAG_DEVELOPER`, the
+unregistered `PluginInventoryDebug`) around a juncture take, each followed by `juncture needed and
+acquired` and `ExecuteHandEventCommandServer | Success`: the stack and the outcome were read before
+putting it down to the stand. The runs of the deck left on the ground passed clean.
+

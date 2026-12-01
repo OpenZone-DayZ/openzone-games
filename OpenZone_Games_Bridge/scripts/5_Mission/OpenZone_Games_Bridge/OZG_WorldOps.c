@@ -241,8 +241,10 @@ class OZG_WorldOps
             detail = "lay: no place was made";
             return false;
         }
-        // No hands lay this one out: its deck is made in it.
-        s.m_Place.OZG_MakeDeck(deck);
+        // No hands lay this one out: its deck is made in it -- unless bare=1,
+        // a place that lost its deck (gathering it makes a new one on the spot).
+        if (OZG_VerbOps.Arg(args, "bare", "0") != "1")
+            s.m_Place.OZG_MakeDeck(deck);
         s.Changed();
         detail = "laid " + s.Id() + " seats=" + ring.Count().ToString() + " kind=" + ring.Kind.ToString();
         return true;

@@ -117,10 +117,11 @@ class OZG_StakePaper
         EntityAI made = null;
         if (by)
         {
-            // Into a pocket, never the hands: the deck goes into free hands
-            // next (OZG_Sessions.ReturnDeck). A player's CreateInInventory
+            // Into a pocket, never the hands: a player's CreateInInventory
             // takes the hands when no pocket has room (humaninventory.c), and
-            // the deck was left on the ground (the stand, 2026-11-30).
+            // a paper nobody asked to hold should not take them (until
+            // 2026-12-01 the hands were also kept free for the deck, which now
+            // stays on the ground).
             InventoryLocation pocket = new InventoryLocation();
             if (by.GetInventory().FindFirstFreeLocationForNewEntity("OZG_GamePaper", FindInventoryLocationType.CARGO | FindInventoryLocationType.ATTACHMENT, pocket))
                 made = GameInventory.LocationCreateEntity(pocket, "OZG_GamePaper", ECE_IN_INVENTORY, RF_DEFAULT);
