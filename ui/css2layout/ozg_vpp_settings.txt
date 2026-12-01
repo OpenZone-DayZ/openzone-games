@@ -1,11 +1,10 @@
 settings: GamesSettings.dc.html -> OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
-widgets: 120; 3 of them the browser re-flows as the page grows (the rule keeps them as designed)
+widgets: 144; 10 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_game_row.layout
-  OpenZone_Games_VPP/gui/layouts/_demo_ozg_vpp_settings.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzgSetOpen  ButtonWidget (parts: BtnOzgSetOpenEdge, BtnOzgSetOpenBg)
@@ -18,6 +17,14 @@ NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzgDebug  ButtonWidget
   OzgDebugTick  ButtonWidget (a checkbox; parts: OzgDebugTickEdge, OzgDebugTickBg); its mark is OzgDebugTickMark: show it when on
   OzgD_DebugLog  TextWidget (filled by script)
+  OzgSetLeg5  Frame (parts: OzgSetLeg5Bar)
+  OzgSetLeg5Text  TextWidget (a caption: recolour only)
+  BtnOzgRealCards  ButtonWidget
+  OzgRealCardsTick  ButtonWidget (a checkbox; parts: OzgRealCardsTickEdge, OzgRealCardsTickBg); its mark is OzgRealCardsTickMark: show it when on
+  OzgD_RealCards  TextWidget (filled by script)
+  BtnOzgWorldLook  ButtonWidget
+  OzgWorldLookTick  ButtonWidget (a checkbox; parts: OzgWorldLookTickEdge, OzgWorldLookTickBg); its mark is OzgWorldLookTickMark: show it when on
+  OzgD_WorldLook  TextWidget (filled by script)
   OzgSetLeg1  Frame (parts: OzgSetLeg1Bar)
   OzgSetLeg1Text  TextWidget (a caption: recolour only)
   OzgL_MaxSeats  TextWidget (filled by script)
@@ -72,9 +79,16 @@ ROW TEMPLATES
       OzgGameNote  TextWidget (filled by script)
 
 CSS THE ENGINE HAS NO ANSWER FOR
-  border-radius  x18
+  border-radius  x19
 
 RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
-  Panel gs6
+  Frame gs8
   Panel gs9
+  Panel gs12
   Frame OzgSetLeg4
+  Panel gs16
+  RichText gs19
+  Button BtnOzgWorldLook
+  Text OzgD_WorldLook
+  RichText gs21
+  Frame OzgSetLeg5

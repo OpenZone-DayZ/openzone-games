@@ -39,17 +39,6 @@
       "root": "OzgShPane",
       "auto": "gh",
       "hidden": true
-    },
-    "poses": {
-      "page": "GamesPoses.dc.html",
-      "size": [
-        1360,
-        812
-      ],
-      "layout": "ozg_vpp_poses",
-      "root": "OzgPoPane",
-      "auto": "gq",
-      "hidden": true
     }
   }
 }

@@ -1,25 +1,25 @@
 // OpenZone Games in the OpenZone window of VPP (2026-11-25): the module "games" on
-// the window's rail, three pages over one file, OZ_Games_Settings.json -- the games
+// the window's rail, two pages over one file, OZ_Games_Settings.json -- the games
 // register it in the core's admin console as "games_settings" (OZG_Cfg.ADMIN_NAME):
 //   Налаштування -- which games are played, the table and its seats, presence, time,
 //                   the mod's detailed log;
 //   Шулерство    -- marks, noticing and sleight of hand (card sharp's design §7), and
 //                   since 2026-11-27 the numbers of boards and dice (boards and dice
 //                   design §11): the loads of a die and how they are noticed, the swap,
-//                   the wait between sleights on a board;
-//   Пози         -- how a player sits or stands at a game (PoseList).
+//                   the wait between sleights on a board.
+// The page Пози went on 2026-12-01 (the owner: the poses need no setting now); the
+// poses the file holds are written back as they were read.
 // Файли конфігів joins the module by itself: the core's window adds it under every
 // module that owns a file of its console.
 //
 // The layouts are converted from the mockup's boards (css2layout, 2026-11-25;
-// docs/specs/2026-11-13-openzone-vpp-page-guide.md): GamesSettings.dc.html,
-// GamesSharp.dc.html and GamesPoses.dc.html under
-// docs/specs/2026-11-12-openzone-vpp-mockup/project. They carry their own colours and
-// follow the window by themselves; what this file names is in the reports
-// ui/css2layout/ozg_vpp_*.txt. The games and the poses are lists of rows made from
-// two templates.
+// docs/specs/2026-11-13-openzone-vpp-page-guide.md): GamesSettings.dc.html and
+// GamesSharp.dc.html under docs/specs/2026-11-12-openzone-vpp-mockup/project. They
+// carry their own colours and follow the window by themselves; what this file names is
+// in the reports ui/css2layout/ozg_vpp_*.txt. The games are a list of rows made from a
+// template.
 //
-// ONE FILE, ONE SAVE. The three pages are one form: the bar at the bottom of each
+// ONE FILE, ONE SAVE. The two pages are one form: the bar at the bottom of each
 // names what is not saved on any of them, and saving writes them all after the
 // window's confirm strip (design 3.4). The boxes refuse what the server's own check
 // (OZG_Settings.Validate) would put right without a word, and name the rule: what the
@@ -42,26 +42,22 @@ modded class OZ_VppAdminMenu
     static const string OZG_MOD        = "games";
     static const string OZG_PAGE_SET   = "games.settings";
     static const string OZG_PAGE_SHARP = "games.sharp";
-    static const string OZG_PAGE_POSES = "games.poses";
 
     // Numbers of the converted layouts, in layout units. The engine does not read the
     // boards, so they live twice: convert a page again, check these against its report.
     // BAR: the bar at the bottom of every page (the confirm strip stands over it).
     // LEG_*: a caption over a box's border -- its room left and right of the words, the
-    // height of its ground and of its line. Rows: a game 393 x 38, a pose 487 x 46.
+    // height of its ground and of its line. Rows: a game 393 x 38.
     static const float OZG_BAR_H     = 61;
     static const float OZG_LEG_PAD   = 6;
     static const float OZG_LEG_BAR_H = 8;
     static const float OZG_LEG_H     = 15;
     static const float OZG_GAME_W    = 393;
     static const float OZG_GAME_H    = 38;
-    static const float OZG_POSE_W    = 487;
-    static const float OZG_POSE_H    = 46;
 
     // The pages, as created.
     private Widget m_OzgSetPane;
     private Widget m_OzgShPane;
-    private Widget m_OzgPoPane;
 
     // What is fitted to its words waits for the page to be on screen: frames left.
     private int m_OzgFitTries;
@@ -86,14 +82,13 @@ modded class OZ_VppAdminMenu
     // The switches as the admin has set them: the games ticked, the log, card sharping.
     private ref array<string> m_OzgGamesOn;
     private bool m_OzgDebugOn;
+    // The game in the world (game in the world design §4.1, §5.1).
+    private bool m_OzgRealOn;
+    private bool m_OzgWorldOn;
     private bool m_OzgCheatOn;
 
-    // The two lists, and the poses as the admin is editing them (copies made by
-    // script), with the one on the card.
+    // The list of games.
     private ref OZ_VppFlexRows m_OzgGameRows;
-    private ref OZ_VppFlexRows m_OzgPoseRows;
-    private ref array<ref OZG_Pose> m_OzgPoses;
-    private int m_OzgPosePick;
 
     override void OnCreate(Widget RootW)
     {
@@ -104,8 +99,9 @@ modded class OZ_VppAdminMenu
         m_OzgFitTries = 0;
         m_OzgFill = false;
         m_OzgDebugOn = false;
+        m_OzgRealOn = true;
+        m_OzgWorldOn = true;
         m_OzgCheatOn = true;
-        m_OzgPosePick = 0;
 
         m_OzgKeys = new array<string>();
         m_OzgLabels = new array<string>();
@@ -114,7 +110,6 @@ modded class OZ_VppAdminMenu
         m_OzgMins = new array<float>();
         m_OzgMaxs = new array<float>();
         m_OzgGamesOn = new array<string>();
-        m_OzgPoses = new array<ref OZG_Pose>();
         OzgTable();
 
         // The constructor fills the shipped values.
@@ -122,7 +117,6 @@ modded class OZ_VppAdminMenu
 
         m_OzgSetPane = OzgAddPage(OZG_PAGE_SET, "#STR_OZG_VPP_PAGE_SET", "ozg_vpp_settings", "OzgSetPane");
         m_OzgShPane = OzgAddPage(OZG_PAGE_SHARP, "#STR_OZG_VPP_PAGE_SHARP", "ozg_vpp_sharp", "OzgShPane");
-        m_OzgPoPane = OzgAddPage(OZG_PAGE_POSES, "#STR_OZG_VPP_PAGE_POSES", "ozg_vpp_poses", "OzgPoPane");
 
         if (m_OzgSetPane)
         {
@@ -131,14 +125,6 @@ modded class OZ_VppAdminMenu
                 m_OzgGameRows = new OZ_VppFlexRows(m_Flex, gameHost, "OpenZone_Games_VPP/gui/layouts/ozg_vpp_game_row.layout", "OZG_VppGameRow", OZG_GAME_W, OZG_GAME_H);
             else
                 OZ_Log.Error("games vpp page: the games list has no OzgGamesRows");
-        }
-        if (m_OzgPoPane)
-        {
-            Widget poseHost = m_OzgPoPane.FindAnyWidget("OzgPoListRows");
-            if (poseHost)
-                m_OzgPoseRows = new OZ_VppFlexRows(m_Flex, poseHost, "OpenZone_Games_VPP/gui/layouts/ozg_vpp_pose_row.layout", "OZG_VppPoseRow", OZG_POSE_W, OZG_POSE_H);
-            else
-                OZ_Log.Error("games vpp page: the poses list has no OzgPoListRows");
         }
 
         // The captions and the empty form, before any file arrives.
@@ -164,9 +150,7 @@ modded class OZ_VppAdminMenu
 
     private bool OzgIsPage(string id)
     {
-        if (id == OZG_PAGE_SET || id == OZG_PAGE_SHARP)
-            return true;
-        return id == OZG_PAGE_POSES;
+        return id == OZG_PAGE_SET || id == OZG_PAGE_SHARP;
     }
 
     private bool OzgShown()
@@ -187,8 +171,6 @@ modded class OZ_VppAdminMenu
         m_OzgFitTries = 30;
         if (id == OZG_PAGE_SET)
             OzgBuildGames();
-        if (id == OZG_PAGE_POSES)
-            OzgBuildPoses();
 
         array<string> changed = new array<string>();
         OzgChanged(changed, false);
@@ -258,8 +240,6 @@ modded class OZ_VppAdminMenu
             return;
         if (m_OzgGameRows)
             m_OzgGameRows.Fit();
-        if (m_OzgPoseRows)
-            m_OzgPoseRows.Fit();
     }
 
     // The captions over the boxes' borders are as wide as their words in the game's
@@ -273,7 +253,7 @@ modded class OZ_VppAdminMenu
         int g;
         if (m_Shown == OZG_PAGE_SET)
         {
-            for (g = 0; g < 5; g++)
+            for (g = 0; g < 6; g++)
             {
                 if (!OzgFitLegend(m_OzgSetPane, "OzgSetLeg" + g.ToString()))
                     done = false;
@@ -284,14 +264,6 @@ modded class OZ_VppAdminMenu
             for (g = 0; g < 7; g++)
             {
                 if (!OzgFitLegend(m_OzgShPane, "OzgShLeg" + g.ToString()))
-                    done = false;
-            }
-        }
-        else if (m_Shown == OZG_PAGE_POSES)
-        {
-            for (g = 0; g < 2; g++)
-            {
-                if (!OzgFitLegend(m_OzgPoPane, "OzgPoLeg" + g.ToString()))
                     done = false;
             }
         }
@@ -724,7 +696,7 @@ modded class OZ_VppAdminMenu
         OzgFillFromCfg();
     }
 
-    // The form as the file is: the boxes, the switches, the poses.
+    // The form as the file is: the boxes and the switches.
     private void OzgFillFromCfg()
     {
         if (!m_OzgCfg)
@@ -740,14 +712,12 @@ modded class OZ_VppAdminMenu
             m_OzgGamesOn.Insert(m_OzgCfg.GameIds[g]);
         bool debugOn = m_OzgCfg.DebugLog == 1;
         m_OzgDebugOn = debugOn;
+        bool realOn = m_OzgCfg.RealCardsInHands == 1;
+        m_OzgRealOn = realOn;
+        bool worldOn = m_OzgCfg.WorldLook == 1;
+        m_OzgWorldOn = worldOn;
         bool cheatOn = m_OzgCfg.Cheating == 1;
         m_OzgCheatOn = cheatOn;
-
-        m_OzgPoses = new array<ref OZG_Pose>();
-        for (int p = 0; p < m_OzgCfg.PoseList.Count(); p++)
-            m_OzgPoses.Insert(m_OzgCfg.PoseList[p].Copy());
-        if (m_OzgPosePick >= m_OzgPoses.Count())
-            m_OzgPosePick = 0;
 
         OzgPaintAll();
     }
@@ -759,8 +729,6 @@ modded class OZ_VppAdminMenu
         OzgPaintNumbers();
         OzgPaintSwitches();
         OzgBuildGames();
-        OzgBuildPoses();
-        OzgPaintCard();
         OzgPaintNotice();
         OzgPaintLoads();
         OzgPaintDirty();
@@ -827,15 +795,23 @@ modded class OZ_VppAdminMenu
     {
         bool fileDebug = false;
         bool fileCheat = true;
+        bool fileReal = true;
+        bool fileWorld = true;
         if (m_OzgCfg)
         {
             fileDebug = m_OzgCfg.DebugLog == 1;
             fileCheat = m_OzgCfg.Cheating == 1;
+            fileReal = m_OzgCfg.RealCardsInHands == 1;
+            fileWorld = m_OzgCfg.WorldLook == 1;
         }
         OzgTick(m_OzgSetPane, "OzgDebugTick", m_OzgDebugOn);
         OzgTick(m_OzgShPane, "OzgCheatTick", m_OzgCheatOn);
+        OzgTick(m_OzgSetPane, "OzgRealCardsTick", m_OzgRealOn);
+        OzgTick(m_OzgSetPane, "OzgWorldLookTick", m_OzgWorldOn);
         OzgSwitchLine("OzgD_DebugLog", "#STR_OZG_VPP_OFF_DEFAULT", m_OzgDebugOn != fileDebug);
         OzgSwitchLine("OzgD_Cheating", "#STR_OZG_VPP_ON_DEFAULT", m_OzgCheatOn != fileCheat);
+        OzgSwitchLine("OzgD_RealCards", "#STR_OZG_VPP_ON_DEFAULT", m_OzgRealOn != fileReal);
+        OzgSwitchLine("OzgD_WorldLook", "#STR_OZG_VPP_ON_DEFAULT", m_OzgWorldOn != fileWorld);
     }
 
     private void OzgSwitchLine(string name, string key, bool dirty)
@@ -1089,374 +1065,9 @@ modded class OZ_VppAdminMenu
         }
     }
 
-    // ================================================= Пози
-
-    private OZG_Pose OzgPicked()
-    {
-        if (m_OzgPosePick < 0 || m_OzgPosePick >= m_OzgPoses.Count())
-            return null;
-        return m_OzgPoses[m_OzgPosePick];
-    }
-
-    // A pose's name as this client words it: its key translated, its id when it has
-    // no key.
-    private string OzgPoseName(OZG_Pose p)
-    {
-        if (!p)
-            return "";
-        if (p.LabelKey == "")
-            return p.PoseId;
-        return Widget.TranslateString("#" + p.LabelKey);
-    }
-
-    private string OzgKindWord(int kind)
-    {
-        if (kind == OZG_Const.KIND_STANDING)
-            return "#STR_OZG_VPP_KIND_STAND";
-        return "#STR_OZG_VPP_KIND_SIT";
-    }
-
-    private string OzgStanceWord(string stance)
-    {
-        if (stance == "erect")
-            return "#STR_OZG_VPP_ST_ERECT";
-        if (stance == "crouch")
-            return "#STR_OZG_VPP_ST_CROUCH";
-        return "#STR_OZG_VPP_ST_KEEP";
-    }
-
-    private void OzgBuildPoses()
-    {
-        if (!m_OzgPoseRows)
-            return;
-        m_OzgPoseRows.Clear();
-        Widget row;
-        for (int i = 0; i < m_OzgPoses.Count(); i++)
-        {
-            row = m_OzgPoseRows.Add(i.ToString());
-            if (row)
-                OzgPaintPoseRow(row, i);
-        }
-        m_OzgPoseRows.Fit();
-    }
-
-    private void OzgPaintPoseRow(Widget row, int i)
-    {
-        OZG_Pose p = m_OzgPoses[i];
-        if (!p)
-            return;
-        int cInk = ARGB(255, 224, 223, 218);
-        int cMuted = ARGB(255, 160, 159, 153);
-        OzgRowSay(row, "OzgPoRowName", OzgPoseName(p), cInk);
-        OzgRowSay(row, "OzgPoRowId", p.PoseId, cMuted);
-        OzgRowSay(row, "OzgPoRowKind", OzgKindWord(p.Kind), cMuted);
-
-        bool picked = i == m_OzgPosePick;
-        if (picked)
-        {
-            OZ_VppFlex.Paint(row, "OZG_VppPoseRowEdge", ARGB(255, 232, 120, 43));
-            OZ_VppFlex.Paint(row, "OZG_VppPoseRowBg", ARGB(255, 47, 29, 17));
-            return;
-        }
-        OZ_VppFlex.Paint(row, "OZG_VppPoseRowEdge", ARGB(255, 19, 19, 18));
-        OZ_VppFlex.Paint(row, "OZG_VppPoseRowBg", ARGB(255, 19, 19, 18));
-    }
-
-    private void OzgRepaintPoseRows()
-    {
-        if (!m_OzgPoseRows)
-            return;
-        Widget row;
-        for (int i = 0; i < m_OzgPoseRows.Count(); i++)
-        {
-            row = m_OzgPoseRows.Row(i);
-            if (row && i < m_OzgPoses.Count())
-                OzgPaintPoseRow(row, i);
-        }
-    }
-
-    // The card of the picked pose: its boxes, its words and the checks.
-    private void OzgPaintCard()
-    {
-        if (!m_OzgPoPane)
-            return;
-        OZG_Pose p = OzgPicked();
-        m_OzgFill = true;
-        if (p)
-        {
-            SetEdit("OzgPoF_Id", p.PoseId);
-            SetEdit("OzgPoF_Label", p.LabelKey);
-        }
-        else
-        {
-            SetEdit("OzgPoF_Id", "");
-            SetEdit("OzgPoF_Label", "");
-        }
-        m_OzgFill = false;
-        OzgPaintCardWords();
-        OzgPaintChecks();
-    }
-
-    // The card's words that follow its boxes: the title, how this client words the
-    // key, the two selects.
-    private void OzgPaintCardWords()
-    {
-        int cInk = ARGB(255, 224, 223, 218);
-        int cMuted = ARGB(255, 160, 159, 153);
-        OZG_Pose p = OzgPicked();
-        if (!p)
-        {
-            OzgSay("OzgPoTitle", "#STR_OZG_VPP_NO_POSE", cMuted);
-            OzgSay("OzgPoF_Says", "", cMuted);
-            OzgSay("OzgPoF_KindText", "", cInk);
-            OzgSay("OzgPoF_StanceText", "", cInk);
-            return;
-        }
-        string name = OzgPoseName(p);
-        OzgSay("OzgPoTitle", name, cInk);
-        string fmt = Widget.TranslateString("#STR_OZG_VPP_SAYS");
-        OzgSay("OzgPoF_Says", string.Format(fmt, name), cMuted);
-        OzgSay("OzgPoF_KindText", OzgKindWord(p.Kind), cInk);
-        OzgSay("OzgPoF_StanceText", OzgStanceWord(p.Stance), cInk);
-    }
-
-    // The checks of the list: how many of each kind, whether an id is empty or twice.
-    // No gesture numbers (2026-11-30): every pose plays the mod's own clips.
-    private void OzgPaintChecks()
-    {
-        if (!m_OzgPoPane)
-            return;
-
-        int standing = 0;
-        int sitting = 0;
-        string empty = "";
-        string twice = "";
-        array<string> seen = new array<string>();
-        OZG_Pose p;
-        for (int i = 0; i < m_OzgPoses.Count(); i++)
-        {
-            p = m_OzgPoses[i];
-            if (p.Kind == OZG_Const.KIND_STANDING)
-                standing++;
-            else
-                sitting++;
-            if (p.PoseId == "")
-            {
-                if (empty == "")
-                    empty = OzgPoseName(p);
-                continue;
-            }
-            if (seen.Find(p.PoseId) >= 0 && twice == "")
-                twice = p.PoseId;
-            seen.Insert(p.PoseId);
-        }
-
-        string fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_COUNT");
-        string counts = string.Format(fmt, standing.ToString(), sitting.ToString());
-        if (standing == 0 || sitting == 0)
-            OzgCheck(0, counts, 1);
-        else
-            OzgCheck(0, counts, 0);
-
-        if (empty != "")
-        {
-            fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_ID_EMPTY");
-            OzgCheck(1, string.Format(fmt, empty), 2);
-        }
-        else if (twice != "")
-        {
-            fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_ID_TWICE");
-            OzgCheck(1, string.Format(fmt, twice), 2);
-        }
-        else
-            OzgCheck(1, "#STR_OZG_VPP_CHK_IDS_OK", 0);
-    }
-
-    // One check: its words and its sign. state 0: right (a check, ok), 1: to look at (a
-    // ring, alert), 2: wrong (a cross, bad), 3: a plain fact (a dot, muted).
-    private void OzgCheck(int i, string text, int state)
-    {
-        int tint = ARGB(255, 102, 199, 92);
-        int ink = ARGB(255, 224, 223, 218);
-        string image = "check";
-        if (state == 1)
-        {
-            tint = ARGB(255, 245, 199, 64);
-            ink = tint;
-            image = "ring";
-        }
-        else if (state == 2)
-        {
-            tint = ARGB(255, 224, 82, 74);
-            ink = tint;
-            image = "cross";
-        }
-        else if (state == 3)
-        {
-            tint = ARGB(255, 160, 159, 153);
-            image = "dot";
-        }
-        OzgSay("OzgPoChk" + i.ToString(), text, ink);
-
-        if (!m_OzgPoPane)
-            return;
-        ImageWidget sign = ImageWidget.Cast(m_OzgPoPane.FindAnyWidget("OzgPoDot" + i.ToString()));
-        if (!sign)
-            return;
-        sign.Show(text != "");
-        sign.LoadImageFile(0, "set:ozv_ui image:" + image);
-        sign.SetImage(0);
-        sign.SetColor(tint);
-    }
-
-    private void OzgPickPose(int i)
-    {
-        if (i < 0 || i >= m_OzgPoses.Count())
-            return;
-        m_OzgPosePick = i;
-        OzgRepaintPoseRows();
-        OzgPaintCard();
-    }
-
-    // A box of the card changed: the pose follows it at once, and the list with it.
-    private void OzgPoseEdited(string name)
-    {
-        OZG_Pose p = OzgPicked();
-        if (!p)
-            return;
-        string typed = GetEdit(name);
-        typed = typed.Trim();
-        if (name == "OzgPoF_Id")
-            p.PoseId = typed;
-        else if (name == "OzgPoF_Label")
-            p.LabelKey = typed;
-        OzgRepaintPoseRows();
-        OzgPaintCardWords();
-        OzgPaintChecks();
-        OzgPaintDirty();
-    }
-
-    private void OzgPoseKind()
-    {
-        OZG_Pose p = OzgPicked();
-        if (!p)
-            return;
-        if (p.Kind == OZG_Const.KIND_STANDING)
-            p.Kind = OZG_Const.KIND_SITTING;
-        else
-            p.Kind = OZG_Const.KIND_STANDING;
-        OzgRepaintPoseRows();
-        OzgPaintCardWords();
-        OzgPaintChecks();
-        OzgPaintDirty();
-    }
-
-    // The stance steps: leave the body as it is, stand up straight, crouch.
-    private void OzgPoseStance()
-    {
-        OZG_Pose p = OzgPicked();
-        if (!p)
-            return;
-        if (p.Stance == "")
-            p.Stance = "erect";
-        else if (p.Stance == "erect")
-            p.Stance = "crouch";
-        else
-            p.Stance = "";
-        OzgPaintCardWords();
-        OzgPaintDirty();
-    }
-
-    // A new pose at the end of the list: sitting, no key, no gesture, an id nobody has.
-    private void OzgPoseNew()
-    {
-        string id;
-        int n = 1;
-        while (true)
-        {
-            id = "pose" + n.ToString();
-            if (!OzgPoseIdTaken(id))
-                break;
-            n++;
-        }
-        m_OzgPoses.Insert(OZG_Pose.Make(id, "", OZG_Const.KIND_SITTING, "", 0));
-        m_OzgPosePick = m_OzgPoses.Count() - 1;
-        OzgBuildPoses();
-        OzgPaintCard();
-        OzgPaintDirty();
-    }
-
-    private bool OzgPoseIdTaken(string id)
-    {
-        for (int i = 0; i < m_OzgPoses.Count(); i++)
-        {
-            if (m_OzgPoses[i] && m_OzgPoses[i].PoseId == id)
-                return true;
-        }
-        return false;
-    }
-
-    // The picked pose one place up (by < 0) or down; the order is the order a player
-    // steps through the poses of his kind.
-    private void OzgPoseMove(int by)
-    {
-        int src = m_OzgPosePick;
-        int dst = src + by;
-        if (src < 0 || src >= m_OzgPoses.Count())
-            return;
-        if (dst < 0 || dst >= m_OzgPoses.Count())
-            return;
-        OZG_Pose a = m_OzgPoses[src];
-        OZG_Pose b = m_OzgPoses[dst];
-        m_OzgPoses.Set(dst, a);
-        m_OzgPoses.Set(src, b);
-        m_OzgPosePick = dst;
-        OzgRepaintPoseRows();
-        OzgPaintCard();
-        OzgPaintDirty();
-    }
-
-    private void OzgPoseDelete()
-    {
-        if (m_OzgPosePick < 0 || m_OzgPosePick >= m_OzgPoses.Count())
-            return;
-        m_OzgPoses.RemoveOrdered(m_OzgPosePick);
-        if (m_OzgPosePick >= m_OzgPoses.Count())
-            m_OzgPosePick = m_OzgPoses.Count() - 1;
-        if (m_OzgPosePick < 0)
-            m_OzgPosePick = 0;
-        OzgBuildPoses();
-        OzgPaintCard();
-        OzgPaintDirty();
-    }
-
-    // Whether the poses differ from the file's, in anything or in their order.
-    private bool OzgPosesChanged()
-    {
-        if (!m_OzgCfg)
-            return false;
-        array<ref OZG_Pose> was = m_OzgCfg.PoseList;
-        if (was.Count() != m_OzgPoses.Count())
-            return true;
-        OZG_Pose a;
-        OZG_Pose b;
-        for (int i = 0; i < was.Count(); i++)
-        {
-            a = was[i];
-            b = m_OzgPoses[i];
-            if (a.PoseId != b.PoseId || a.LabelKey != b.LabelKey)
-                return true;
-            if (a.Kind != b.Kind || a.Stance != b.Stance)
-                return true;
-            if (a.Gesture != b.Gesture)
-                return true;
-        }
-        return false;
-    }
-
     // ================================================= saving
 
-    // What differs from the file, on all three pages, in the order of the pages.
+    // What differs from the file, on both pages, in the order of the pages.
     // withValues: "СТІЛ: між місцями, м 0.7 -> 0.8".
     private void OzgChanged(array<string> items, bool withValues)
     {
@@ -1500,6 +1111,25 @@ modded class OZ_VppAdminMenu
                 item = item + " " + OzgOnOff(fileOn, onWord, offWord) + " -> " + OzgOnOff(m_OzgDebugOn, onWord, offWord);
             items.Insert(item);
         }
+        // У світі: the fan's real cards, the game's real state.
+        fileOn = m_OzgCfg.RealCardsInHands == 1;
+        if (fileOn != m_OzgRealOn)
+        {
+            group = Widget.TranslateString("#STR_OZG_VPP_G_WORLD");
+            item = group + ": " + Widget.TranslateString("#STR_OZG_VPP_REAL_CARDS");
+            if (withValues)
+                item = item + " " + OzgOnOff(fileOn, onWord, offWord) + " -> " + OzgOnOff(m_OzgRealOn, onWord, offWord);
+            items.Insert(item);
+        }
+        fileOn = m_OzgCfg.WorldLook == 1;
+        if (fileOn != m_OzgWorldOn)
+        {
+            group = Widget.TranslateString("#STR_OZG_VPP_G_WORLD");
+            item = group + ": " + Widget.TranslateString("#STR_OZG_VPP_WORLD_LOOK");
+            if (withValues)
+                item = item + " " + OzgOnOff(fileOn, onWord, offWord) + " -> " + OzgOnOff(m_OzgWorldOn, onWord, offWord);
+            items.Insert(item);
+        }
 
         // Шулерство: the switch, then its boxes.
         fileOn = m_OzgCfg.Cheating == 1;
@@ -1513,21 +1143,6 @@ modded class OZ_VppAdminMenu
         }
         for (i = 9; i < m_OzgKeys.Count(); i++)
             OzgChangedBox(i, items, withValues);
-
-        // Пози.
-        if (OzgPosesChanged())
-        {
-            group = Widget.TranslateString("#STR_OZG_VPP_PAGE_POSES");
-            now = Widget.TranslateString("#STR_OZG_VPP_LIST_CHANGED");
-            item = group + ": " + now;
-            if (withValues)
-            {
-                was = m_OzgCfg.PoseList.Count().ToString();
-                now = m_OzgPoses.Count().ToString();
-                item = item + " " + was + " -> " + now;
-            }
-            items.Insert(item);
-        }
     }
 
     private void OzgChangedBox(int i, array<string> items, bool withValues)
@@ -1597,7 +1212,6 @@ modded class OZ_VppAdminMenu
         }
         OzgSay("OzgSetDirty", line, ink);
         OzgSay("OzgShDirty", line, ink);
-        OzgSay("OzgPoDirty", line, ink);
     }
 
     // "Зберегти": what is wrong is named and nothing is sent; otherwise the strip asks.
@@ -1630,42 +1244,10 @@ modded class OZ_VppAdminMenu
             return;
         }
 
-        string why = OzgPosesBad();
-        if (why != "")
-        {
-            Hint(why);
-            return;
-        }
-
         string ask = Widget.TranslateString("#STR_OZG_VPP_ASK_SAVE");
         OzgChanged(items, true);
         string list = OzgList(items, 0);
         ConfirmApply(ask + " " + list, "#STR_OZG_VPP_SAVE", "ozg:save");
-    }
-
-    // What the server would drop from the poses without a word (OZG_Settings.Validate
-    // skips a pose with no id), and what it would keep but no player could tell apart.
-    private string OzgPosesBad()
-    {
-        array<string> seen = new array<string>();
-        OZG_Pose p;
-        string fmt;
-        for (int i = 0; i < m_OzgPoses.Count(); i++)
-        {
-            p = m_OzgPoses[i];
-            if (p.PoseId == "")
-            {
-                fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_ID_EMPTY");
-                return string.Format(fmt, OzgPoseName(p));
-            }
-            if (seen.Find(p.PoseId) >= 0)
-            {
-                fmt = Widget.TranslateString("#STR_OZG_VPP_CHK_ID_TWICE");
-                return string.Format(fmt, p.PoseId);
-            }
-            seen.Insert(p.PoseId);
-        }
-        return "";
     }
 
     private void OzgAskDrop()
@@ -1710,15 +1292,18 @@ modded class OZ_VppAdminMenu
         if (m_OzgDebugOn)
             logOn = 1;
         m_OzgCfg.DebugLog = logOn;
+        int realOn = 0;
+        if (m_OzgRealOn)
+            realOn = 1;
+        m_OzgCfg.RealCardsInHands = realOn;
+        int worldOn = 0;
+        if (m_OzgWorldOn)
+            worldOn = 1;
+        m_OzgCfg.WorldLook = worldOn;
         int cheat = 0;
         if (m_OzgCheatOn)
             cheat = 1;
         m_OzgCfg.Cheating = cheat;
-
-        array<ref OZG_Pose> poses = new array<ref OZG_Pose>();
-        for (int p = 0; p < m_OzgPoses.Count(); p++)
-            poses.Insert(m_OzgPoses[p].Copy());
-        m_OzgCfg.PoseList = poses;
 
         string body;
         string err;
@@ -1790,11 +1375,6 @@ modded class OZ_VppAdminMenu
                 OzgPaintDirty();
                 return true;
             }
-            if (nm.IndexOf("OzgPoF_") == 0)
-            {
-                OzgPoseEdited(nm);
-                return true;
-            }
         }
         return super.OnChange(w, x, y, finished);
     }
@@ -1806,17 +1386,17 @@ modded class OZ_VppAdminMenu
 
         string nm = w.GetName();
 
-        if (nm == "BtnOzgSetSave" || nm == "BtnOzgShSave" || nm == "BtnOzgPoSave")
+        if (nm == "BtnOzgSetSave" || nm == "BtnOzgShSave")
         {
             OzgAskSave();
             return true;
         }
-        if (nm == "BtnOzgSetDrop" || nm == "BtnOzgShDrop" || nm == "BtnOzgPoDrop")
+        if (nm == "BtnOzgSetDrop" || nm == "BtnOzgShDrop")
         {
             OzgAskDrop();
             return true;
         }
-        if (nm == "BtnOzgSetOpen" || nm == "BtnOzgShOpen" || nm == "BtnOzgPoOpen")
+        if (nm == "BtnOzgSetOpen" || nm == "BtnOzgShOpen")
         {
             OzgOpenFile();
             return true;
@@ -1829,6 +1409,22 @@ modded class OZ_VppAdminMenu
             OzgPaintDirty();
             return true;
         }
+        if (nm == "BtnOzgRealCards" || nm == "OzgRealCardsTick")
+        {
+            bool realOn = !m_OzgRealOn;
+            m_OzgRealOn = realOn;
+            OzgPaintSwitches();
+            OzgPaintDirty();
+            return true;
+        }
+        if (nm == "BtnOzgWorldLook" || nm == "OzgWorldLookTick")
+        {
+            bool worldOn = !m_OzgWorldOn;
+            m_OzgWorldOn = worldOn;
+            OzgPaintSwitches();
+            OzgPaintDirty();
+            return true;
+        }
         if (nm == "BtnOzgCheat" || nm == "OzgCheatTick")
         {
             bool cheatOn = !m_OzgCheatOn;
@@ -1837,37 +1433,6 @@ modded class OZ_VppAdminMenu
             OzgPaintDirty();
             return true;
         }
-        if (nm == "BtnOzgPoNew")
-        {
-            OzgPoseNew();
-            return true;
-        }
-        if (nm == "BtnOzgPoUp")
-        {
-            OzgPoseMove(-1);
-            return true;
-        }
-        if (nm == "BtnOzgPoDown")
-        {
-            OzgPoseMove(1);
-            return true;
-        }
-        if (nm == "BtnOzgPoDel")
-        {
-            OzgPoseDelete();
-            return true;
-        }
-        if (nm == "OzgPoF_Kind")
-        {
-            OzgPoseKind();
-            return true;
-        }
-        if (nm == "OzgPoF_Stance")
-        {
-            OzgPoseStance();
-            return true;
-        }
-
         // A row of the games: its tick.
         if (m_OzgGameRows)
         {
@@ -1878,17 +1443,6 @@ modded class OZ_VppAdminMenu
                 return true;
             }
         }
-        // A row of the poses: its pose on the card.
-        if (m_OzgPoseRows)
-        {
-            int pose = m_OzgPoseRows.IndexOf(w);
-            if (pose != -1)
-            {
-                OzgPickPose(pose);
-                return true;
-            }
-        }
-
         return super.OnClick(w, x, y, button);
     }
 }
