@@ -1,12 +1,15 @@
 // Where the pieces, the discs and the dice of a line lie on their place (game
 // in the world design §5.4, §5.5), in the place's frame: X to the right, Y up,
-// Z forward, metres. The board's White edge is its -Z.
+// Z forward, metres. The open board's picture lies on its model turned half
+// round (seen on the stand, 2026-12-01: the frame's "8" and "h..a" at -Z): rank
+// 1 and White's home are its +Z, file a its +X. The board turns its +Z to
+// White's seat (OZG_BoardPlace.OZG_TurnToward).
 class OZG_ShowBoards
 {
-    // The open board: its field's surface, a square, the first square's middle.
+    // The open board: its field's surface, a square, a1's middle (+X, +Z).
     static const float BOARD_TOP = 0.025;
     static const float SQUARE = 0.035;
-    static const float FIRST = -0.1225;
+    static const float FIRST = 0.1225;
     // A disc: 30 x 7 mm; nardy's are drawn at 0.7 to fit a point of 22 mm.
     static const float DISC_HIGH = 0.007;
     static const float NARDY_SCALE = 0.7;
@@ -74,8 +77,8 @@ class OZG_ShowBoards
             string c = letters.Substring(code, 1);
             int file = sq % 8;
             int rank = sq / 8;
-            float x = FIRST + SQUARE * file;
-            float z = FIRST + SQUARE * rank;
+            float x = FIRST - SQUARE * file;
+            float z = FIRST - SQUARE * rank;
             if (kind == OZG_WorldKind.CHESS)
                 Chessman(c, x, z, looks, into);
             else
@@ -83,21 +86,26 @@ class OZG_ShowBoards
         }
     }
 
-    // A chess piece: an upper-case letter is White's. White's look towards +Z,
-    // Black's towards -Z, so the knights look at each other.
+    // A chess piece: an upper-case letter is White's. The two sides look at
+    // each other: White's (at +Z) towards -Z, Black's towards +Z. A classic
+    // piece looks along its model's +Z (the knight's muzzle), a stalker
+    // figurine along its -Z (the owner, 2026-12-01: "they stand back to back").
     protected static void Chessman(string c, float x, float z, int looks, array<ref OZG_ShowThing> into)
     {
         string up = c;
         up.ToUpper();
         string side = "b";
-        float yaw = 180.0;
+        float yaw = 0.0;
         if (up == c)
         {
             side = "w";
-            yaw = 0.0;
+            yaw = 180.0;
         }
         string face = side + up;
-        string item = OZG_BoardRead.ClassOf(face, LookOf(looks, face));
+        string look = LookOf(looks, face);
+        if (look == "Stalker")
+            yaw = yaw + 180.0;
+        string item = OZG_BoardRead.ClassOf(face, look);
         into.Insert(OZG_ShowThing.Of(item, Vector(x, BOARD_TOP, z), yaw));
     }
 
@@ -106,11 +114,11 @@ class OZG_ShowBoards
     protected static void Draughtsman(string c, float x, float z, int looks, array<ref OZG_ShowThing> into)
     {
         string side = "b";
-        float yaw = 180.0;
+        float yaw = 0.0;
         if (c == "w" || c == "W")
         {
             side = "w";
-            yaw = 0.0;
+            yaw = 180.0;
         }
         string face = side + "D";
         string look = LookOf(looks, face);
@@ -160,15 +168,16 @@ class OZG_ShowBoards
                 item = black;
                 count = -count;
             }
-            // Points 1..12 of White's count lie along -Z, 13..24 along +Z.
-            int c = p - 12;
+            // As the window draws them from White's side (BNWhere): points
+            // 1..12 of White's count along White's edge (+Z), 1 at the -X end;
+            // 13..24 along the far edge, 13 at the +X end.
+            float x = ColumnX(p);
             float sign = 1.0;
-            if (p < 12)
+            if (p >= 12)
             {
-                c = 11 - p;
+                x = ColumnX(23 - p);
                 sign = -1.0;
             }
-            float x = ColumnX(c);
             for (int n = 0; n < count; n++)
             {
                 int along = n % 5;
@@ -184,17 +193,18 @@ class OZG_ShowBoards
         int barBlack = line.Take(4);
         int offWhite = line.Take(4);
         int offBlack = line.Take(4);
-        Bar(white, barWhite, -1.0, into);
-        Bar(black, barBlack, 1.0, into);
-        Off(white, offWhite, -1.0, into);
-        Off(black, offBlack, 1.0, into);
+        Bar(white, barWhite, 1.0, into);
+        Bar(black, barBlack, -1.0, into);
+        Off(white, offWhite, 1.0, into);
+        Off(black, offBlack, -1.0, into);
         int thrown = line.Take(1);
         int d0 = line.Take(6);
         int d1 = line.Take(6);
         if (thrown != 1)
             return;
-        DieAt(d0, Vector(0.065, BOARD_TOP, 0), 15.0, into);
-        DieAt(d1, Vector(0.087, BOARD_TOP, 0), -20.0, into);
+        // In the middle of the right half as White sees it (-X).
+        DieAt(d0, Vector(-0.065, BOARD_TOP, 0), 15.0, into);
+        DieAt(d1, Vector(-0.087, BOARD_TOP, 0), -20.0, into);
     }
 
     protected static void Bar(string item, int count, float sign, array<ref OZG_ShowThing> into)
@@ -207,7 +217,7 @@ class OZG_ShowBoards
         }
     }
 
-    // Borne off: a row on the ground just outside the owner's edge.
+    // Borne off: a row on the ground just outside the owner's edge (White's +Z).
     protected static void Off(string item, int count, float sign, array<ref OZG_ShowThing> into)
     {
         for (int n = 0; n < count; n++)
