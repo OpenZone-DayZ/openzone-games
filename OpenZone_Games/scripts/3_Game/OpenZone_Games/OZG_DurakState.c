@@ -42,6 +42,12 @@ class OZG_DurakConst
     static const string NO_TRANSFER_LATE = "STR_OZG_DURAK_NO_TRANSFER_LATE";
     static const string NO_TRANSFER_RANK = "STR_OZG_DURAK_NO_TRANSFER_RANK";
     static const string NO_TRANSFER_FEW  = "STR_OZG_DURAK_NO_TRANSFER_FEW";
+    static const string NO_BEATEN        = "STR_OZG_DURAK_NO_BEATEN";
+
+    // What the game says as a bout closes: beaten off to the discards, or taken.
+    // The window's journal keeps the bout alone and begins again after either.
+    static const string SAID_SWEPT = "STR_OZG_DURAK_SAID_SWEPT";
+    static const string SAID_TAKEN = "STR_OZG_DURAK_SAID_TAKEN";
 }
 
 // One seat's part of a game.
@@ -90,6 +96,11 @@ class OZG_DurakState
     int AttackLimit;
     // 1: the defender said "take".
     int Taking;
+    // 1: everything is beaten and nobody may throw in: the bout lies on the table
+    // for the session's pause before it goes to the discards, so that everyone sees
+    // what beat what (the owner, 2026-12-02). No VERSION of its own: a game saved
+    // before it has 0.
+    int Beaten;
     // 1 until a bout of this game has closed.
     int FirstBout;
     // 1: the game is over.
@@ -166,6 +177,8 @@ class OZG_DurakPublic
     int DefenderSeat;
     int AttackLimit;
     int Taking;
+    // 1: the bout is beaten off and lies on the table a moment before the discards.
+    int Beaten;
     ref array<ref OZG_DurakSeatPublic> SeatList;
     // The seats the game stands still for.
     ref array<int> Awaited;

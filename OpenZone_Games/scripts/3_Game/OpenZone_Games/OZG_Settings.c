@@ -98,6 +98,9 @@ class OZG_Settings : OZ_ConfigBase
     int   NoticeLoaded;
     int   DiceSwaps;
     int   ChanceDiceSwap;
+    // Durak: how long a beaten bout lies on the table before it goes to the
+    // discards, seconds (the owner, 2026-12-02); 0: at once.
+    int   DiscardPauseSeconds;
 
     void OZG_Settings()
     {
@@ -115,9 +118,11 @@ class OZG_Settings : OZ_ConfigBase
     // noticing marks begins after one deal, not five (the owner, 2026-12-01).
     // 12: the game in the world: RealCardsInHands, WorldLook (the owner,
     // 2026-12-01).
+    // 13: durak's pause before the discards, DiscardPauseSeconds (the owner,
+    // 2026-12-02).
     override int LatestVersion()
     {
-        return 12;
+        return 13;
     }
 
     // Every game of the mod, the order the host steps through them in (only
@@ -235,6 +240,7 @@ class OZG_Settings : OZ_ConfigBase
         NoticeGrace = 1;
         NoticeStep = 4;
         NoticeMax = 40;
+        DiscardPauseSeconds = 3;
         DefaultSleights();
         DefaultDiceCheats();
     }
@@ -369,6 +375,9 @@ class OZG_Settings : OZ_ConfigBase
             RealCardsInHands = 1;
             WorldLook = 1;
         }
+        // Version 12 had no pause before the discards: three seconds.
+        if (from < 13)
+            DiscardPauseSeconds = 3;
         Version = LatestVersion();
         return true;
     }
@@ -461,6 +470,11 @@ class OZG_Settings : OZ_ConfigBase
         if (MarkSeconds < 5)
         {
             MarkSeconds = 20;
+            warnings++;
+        }
+        if (DiscardPauseSeconds < 0 || DiscardPauseSeconds > 30)
+        {
+            DiscardPauseSeconds = 3;
             warnings++;
         }
         if (MaxSeats < 2 || MaxSeats > 12)

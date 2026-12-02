@@ -14,7 +14,9 @@
 // The game counts the points 1 to 24 the way White does, White moving down to 1; the
 // canvas lays a point q = 24 - point out from the top right corner leftwards and back
 // along the bottom (Black sees the board turned half round). A move is picked a disc, then
-// a point; bearing off is the player's own tray, right.
+// a point; bearing off is the player's own tray, right. The step played flies
+// (OZG_Flights.c): the disc from where it stood, a disc it hit to the bar, a disc
+// borne off into its tray.
 modded class OZG_GameMenu
 {
     // The board's measures in the window (the canvas): its corner, the frame, a half, the
@@ -40,6 +42,11 @@ modded class OZG_GameMenu
     protected int m_BNLogSeen = -1;
     // "Put back" at nardy picks the tray first: "w" or "b".
     protected string m_BNSlWho = "";
+    // The key a disc flies under (OZG_GameMenuBoard.c, BWLay): BN_KEY and the point for a
+    // point's top disc, BN_KEY + 25 and + 26 for the top disc White and Black have on the
+    // bar, BN_KEY itself for a disc borne off -- of the colour m_BNOffWhite says.
+    protected static const int BN_KEY = 100;
+    protected bool m_BNOffWhite;
 
     protected bool BWNardy()
     {
@@ -202,6 +209,18 @@ modded class OZG_GameMenu
 
     override protected void BWNardyPaint()
     {
+        // The position drawn last, for the step played since to fly.
+        bool newer = false;
+        bool moved = false;
+        if (m_BPub && m_BPub.Points != m_BNShown)
+        {
+            moved = true;
+            if (m_BNShown != "" && m_V.Rev > m_BNShownRev && m_BNPts)
+                newer = true;
+        }
+        OZG_NardyBoard was = null;
+        if (newer)
+            was = BNBoard();
         BNRead();
         if (!BWPlaying())
             m_BNSel = -1;
@@ -210,6 +229,10 @@ modded class OZG_GameMenu
         m_DTBlocked = false;
         BNThrowSeen();
         m_BNBadgesUsed = 0;
+        if (was)
+            BNPlanFlight(was);
+        else if (moved)
+            BWAnimClear();
         BNPaintTitle();
         BNPaintPlate("OZG_BOpp", BWTopSeat(), false);
         BNPaintPlate("OZG_BMe", BWBottomSeat(), true);
@@ -232,6 +255,12 @@ modded class OZG_GameMenu
             }
         }
         BWPaintDialogs();
+        if (m_BPub)
+        {
+            m_BNShown = m_BPub.Points;
+            m_BNShownRev = m_V.Rev;
+        }
+        BWTickPieces(0);
     }
 
     protected void BNPaintTitle()
@@ -764,6 +793,7 @@ modded class OZG_GameMenu
         }
         if (!m_BPub)
             return;
+        int plain = ARGB(255, 255, 255, 255);
         array<string> steps = new array<string>();
         BNSteps(steps);
         // where the picked disc may go
@@ -812,8 +842,11 @@ modded class OZG_GameMenu
                 float cy = BN_Y + 880 - BN_EDGE - 2 - BN_CK - k * step;
                 if (top)
                     cy = BN_Y + BN_EDGE + 2 + k * step;
-                BWPic(BW_FIELD, BNTop(white, true), cx - BN_X, cy - BN_Y + 3, BN_CK, BN_CK, 10 + k * 2, ARGB(255, 255, 255, 255));
-                BWPic(BW_FIELD, BNTop(white, false), cx - BN_X, cy - BN_Y, BN_CK, BN_CK, 11 + k * 2, ARGB(255, 255, 255, 255));
+                int key = -1;
+                if (k == n - 1)
+                    key = BN_KEY + point;
+                BWLay(BNTop(white, true), key, cx - BN_X, cy - BN_Y + 3, BN_CK, BN_CK, 10 + k * 2, plain, 1, false);
+                BWLay(BNTop(white, false), key, cx - BN_X, cy - BN_Y, BN_CK, BN_CK, 11 + k * 2, plain, 1, true);
                 if (picked && k == n - 1)
                     BWPic(BW_FIELD, BW_TEX + "ozg_ring6_ca.paa", cx - BN_X - 3, cy - BN_Y - 3, BN_CK + 6, BN_CK + 6, 12 + k * 2, ARGB(255, 231, 194, 122));
             }
@@ -843,16 +876,197 @@ modded class OZG_GameMenu
             float wy = BN_Y + 470 + i * 34;
             if (m_BFlip)
                 wy = BN_Y + 356 - i * 34;
-            BWPic(BW_FIELD, BNTop(true, false), barX - BN_X, wy - BN_Y, BN_CK, BN_CK, 30 + i, ARGB(255, 255, 255, 255));
+            int wKey = -1;
+            if (i == m_BNBarW - 1)
+                wKey = BN_KEY + 25;
+            BWLay(BNTop(true, false), wKey, barX - BN_X, wy - BN_Y, BN_CK, BN_CK, 30 + i, plain, 1, true);
         }
         for (i = 0; i < m_BNBarB; i++)
         {
             float ky = BN_Y + 356 - i * 34;
             if (m_BFlip)
                 ky = BN_Y + 470 + i * 34;
-            BWPic(BW_FIELD, BNTop(false, false), barX - BN_X, ky - BN_Y, BN_CK, BN_CK, 30 + i, ARGB(255, 255, 255, 255));
+            int bKey = -1;
+            if (i == m_BNBarB - 1)
+                bKey = BN_KEY + 26;
+            BWLay(BNTop(false, false), bKey, barX - BN_X, ky - BN_Y, BN_CK, BN_CK, 30 + i, plain, 1, true);
+        }
+        // a disc borne off flies to its tray and goes as it lands there
+        OZG_PieceFlight borne = BWFlightTo(BN_KEY);
+        float ox;
+        float oy;
+        if (borne && BNTraySpot(m_BNOffWhite, ox, oy))
+        {
+            int at = m_BWPieceW.Count();
+            BWLay(BNTop(m_BNOffWhite, false), BN_KEY, ox, oy, BN_CK, BN_CK, 40, plain, 1, true);
+            if (at < m_BWPieceW.Count())
+                BWFadeOne(at, 0, borne.Seconds() - BW_TURN, BW_FADE);
         }
         BNPaintDice();
+    }
+
+    // ------------------------------------------------------------ the disc flying
+
+    // How many discs of a colour a point's count holds (White up, Black down).
+    protected int BNOwn(int count, bool white)
+    {
+        if (white && count > 0)
+            return count;
+        if (!white && count < 0)
+            return -count;
+        return 0;
+    }
+
+    // The step the last view brought flies (OZG_Flights.c): its disc from where it
+    // stood to where it stands, a disc it hit from there to the bar as it lands, a disc
+    // borne off into its tray. Nothing flies when the position does not show that step
+    // (a sleight, two steps in one view).
+    protected void BNPlanFlight(OZG_NardyBoard was)
+    {
+        BWAnimClear();
+        int from;
+        int to;
+        BNEnds(m_BPub.Last, from, to);
+        if (from < 0 || to < 0)
+            return;
+        bool white = true;
+        float fx;
+        float fy;
+        if (from == OZG_NardyConst.BAR_POS)
+        {
+            if (m_BNBarW == was.Bar[0] - 1)
+                white = true;
+            else if (m_BNBarB == was.Bar[1] - 1)
+                white = false;
+            else
+                return;
+            int barWas = was.Bar[1];
+            if (white)
+                barWas = was.Bar[0];
+            BNBarSpot(white, barWas - 1, fx, fy);
+        }
+        else
+        {
+            int had = was.Pts[from - 1];
+            if (had == 0)
+                return;
+            white = had > 0;
+            if (BNOwn(had, white) - BNOwn(m_BNPts[from - 1], white) != 1)
+                return;
+            int n0 = Math.AbsInt(had);
+            BNDiscSpot(from, n0 - 1, n0, fx, fy);
+        }
+        float tx;
+        float ty;
+        int key = BN_KEY;
+        if (to == 0)
+        {
+            int offWas = was.Off[1];
+            int offNow = m_BNOffB;
+            if (white)
+            {
+                offWas = was.Off[0];
+                offNow = m_BNOffW;
+            }
+            if (offNow != offWas + 1 || !BNTraySpot(white, tx, ty))
+                return;
+            m_BNOffWhite = white;
+        }
+        else
+        {
+            int has = m_BNPts[to - 1];
+            if (BNOwn(has, white) != BNOwn(was.Pts[to - 1], white) + 1)
+                return;
+            int n1 = Math.AbsInt(has);
+            BNDiscSpot(to, n1 - 1, n1, tx, ty);
+            key = BN_KEY + to;
+        }
+        OZG_PieceFlight f = new OZG_PieceFlight();
+        f.Key = key;
+        f.Through(fx - tx, fy - ty);
+        f.Through(0, 0);
+        m_BWFly.Insert(f);
+        // short nardy: a lone disc of the other side hit there goes to the bar
+        if (to > 0 && BNOwn(was.Pts[to - 1], !white) == 1)
+        {
+            int barNow = m_BNBarW;
+            int barBefore = was.Bar[0];
+            int hitKey = BN_KEY + 25;
+            if (white)
+            {
+                barNow = m_BNBarB;
+                barBefore = was.Bar[1];
+                hitKey = BN_KEY + 26;
+            }
+            if (barNow == barBefore + 1)
+            {
+                float hx;
+                float hy;
+                float bx;
+                float by;
+                BNDiscSpot(to, 0, 1, hx, hy);
+                BNBarSpot(!white, barNow - 1, bx, by);
+                OZG_PieceFlight hit = new OZG_PieceFlight();
+                hit.Key = hitKey;
+                hit.Wait = f.Seconds() - BW_TURN;
+                hit.Through(hx - bx, hy - by);
+                hit.Through(0, 0);
+                m_BWFly.Insert(hit);
+            }
+        }
+        m_BWAnimT = 0;
+        m_BWAnimOn = true;
+    }
+
+    // Where the disc `k` (from the board's edge) of a stack of `n` on `point` lies: its
+    // corner, units of the field.
+    protected void BNDiscSpot(int point, int k, int n, out float x, out float y)
+    {
+        int col;
+        bool top;
+        BNWhere(point, col, top);
+        float step = BN_CK;
+        if (n > 5)
+            step = (318 - BN_CK) / (n - 1);
+        x = BNColX(col) + (BN_PW - BN_CK) / 2 - BN_X;
+        y = 880 - BN_EDGE - 2 - BN_CK - k * step;
+        if (top)
+            y = BN_EDGE + 2 + k * step;
+    }
+
+    // Where the disc `i` of a colour lies on the bar (White from the middle down, Black
+    // up; the other way round for the seat that plays Black).
+    protected void BNBarSpot(bool white, int i, out float x, out float y)
+    {
+        x = BN_EDGE + BN_HALF + BN_BAR / 2 - BN_CK / 2;
+        bool down = white != m_BFlip;
+        y = 356 - i * 34;
+        if (down)
+            y = 470 + i * 34;
+    }
+
+    // Where a disc borne off lands in its tray (this player's right, the other side's
+    // beside it), in the field's units; false when the tray is not drawn.
+    protected bool BNTraySpot(bool white, out float x, out float y)
+    {
+        x = 0;
+        y = 0;
+        string name = "OZG_BOffBStack";
+        if (white != m_BFlip)
+            name = "OZG_BOffWStack";
+        Widget stack = BW(name);
+        Widget field = m_BWPoolParent[BW_FIELD];
+        if (!stack || !field || m_K <= 0)
+            return false;
+        float sx;
+        float sy;
+        float ox;
+        float oy;
+        stack.GetScreenPos(sx, sy);
+        field.GetScreenPos(ox, oy);
+        x = (sx - ox) / m_K + 32 - BN_CK / 2;
+        y = (sy - oy) / m_K + 26 - BN_CK / 2;
+        return true;
     }
 
     protected int m_BNBadgesUsed;

@@ -2,7 +2,8 @@
 // (design §11; card sharp's design §6.1, §10). The window draws what the
 // server said at once; these only move pictures over it, so nothing waits for
 // them: a click goes through them to the table, and a newer view lands every
-// card still in the air before it is drawn (OZG_GameMenu.LandAll).
+// card still in the air before it is drawn (OZG_GameMenu.LandAll). At the end, a
+// board's pieces in the air (OZG_PieceFlight, 2026-12-02).
 
 // Where a card lies in the window: its middle, its size and its turn
 // (degrees, clockwise), in layout units of the 1600 x 900 window -- the
@@ -257,5 +258,167 @@ class OZG_Shakes
     {
         m_Region.Clear();
         m_Age.Clear();
+    }
+}
+
+// A piece flying over a board's window (the owner, 2026-12-02: the pieces of chess,
+// draughts and nardy fly on the board, and a man taking several lands on every square
+// on its way). The window lays every piece where it rests; a flight carries the
+// pictures of one piece off that rest -- the piece lifted and a little larger on each
+// leg, its shadow on the board under it -- and brings them back there, leg after leg.
+// Nothing waits for it: a newer view lays the board anew and its flights start over.
+// (The board's window plans and draws them: OZG_GameMenuBoard.c, OZG_GameMenuNardy.c.)
+class OZG_PieceFlight
+{
+    // How much larger a piece is at the top of a leg, as a card in the air
+    // (OZG_Flights.LIFT), and how high it rises, units: a little on a short leg, more
+    // on a long one, never more than RISE_MAX.
+    static const float GROW = 0.08;
+    static const float RISE_MIN = 10.0;
+    static const float RISE_PER = 0.14;
+    static const float RISE_MAX = 46.0;
+    // A leg's seconds: 0.2 and a little more for each unit of its length, never more
+    // than LEG_MAX.
+    static const float LEG_MIN = 0.2;
+    static const float LEG_PER = 0.0006;
+    static const float LEG_MAX = 0.45;
+
+    // The piece it carries: the key the window keeps its pictures under (the board:
+    // the square it lands on; nardy: OZG_GameMenu's BN_KEY and the point).
+    int Key;
+    // The board's squares on its way, the first where it set off; empty at nardy.
+    ref array<int> Path;
+    // The way, units off the piece's rest: from where it sets off to (0, 0).
+    ref array<float> WayX;
+    ref array<float> WayY;
+    // Each leg's seconds, the seconds before it sets off, its age.
+    ref array<float> Secs;
+    float Wait;
+    float Age;
+    // What it shows on its way when that is not what lands (a pawn that lands a
+    // queen, a man crowned as it lands); "" the same.
+    string Was;
+
+    void OZG_PieceFlight()
+    {
+        Path = new array<int>();
+        WayX = new array<float>();
+        WayY = new array<float>();
+        Secs = new array<float>();
+    }
+
+    // The next point of its way, units off the rest; each leg timed by its length.
+    void Through(float x, float y)
+    {
+        int n = WayX.Count();
+        WayX.Insert(x);
+        WayY.Insert(y);
+        if (n == 0)
+            return;
+        float s = LEG_MIN + LegLength(n - 1) * LEG_PER;
+        if (s > LEG_MAX)
+            s = LEG_MAX;
+        Secs.Insert(s);
+    }
+
+    float LegLength(int leg)
+    {
+        float dx = WayX[leg + 1] - WayX[leg];
+        float dy = WayY[leg + 1] - WayY[leg];
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    // From its start until it has landed.
+    float Seconds()
+    {
+        float s = Wait;
+        for (int i = 0; i < Secs.Count(); i++)
+            s = s + Secs[i];
+        return s;
+    }
+
+    // From its start until it is `part` of the way along the leg `leg`.
+    float When(int leg, float part)
+    {
+        float s = Wait;
+        for (int i = 0; i < leg && i < Secs.Count(); i++)
+            s = s + Secs[i];
+        if (leg < Secs.Count())
+            s = s + Secs[leg] * part;
+        return s;
+    }
+
+    bool Done()
+    {
+        return Age >= Seconds();
+    }
+
+    // Set off and not landed yet.
+    bool Aloft()
+    {
+        return Age > Wait && Age < Seconds();
+    }
+
+    // Where it is: units off its rest on the board, how high over that, how much
+    // larger than on the board.
+    void At(out float dx, out float dy, out float up, out float grow)
+    {
+        dx = 0;
+        dy = 0;
+        up = 0;
+        grow = 1;
+        if (WayX.Count() < 2)
+            return;
+        float t = Age - Wait;
+        if (t <= 0)
+        {
+            dx = WayX[0];
+            dy = WayY[0];
+            return;
+        }
+        for (int i = 0; i < Secs.Count(); i++)
+        {
+            if (t < Secs[i])
+            {
+                float u = t / Secs[i];
+                float e = OZG_Flights.EaseOf(u);
+                dx = WayX[i] + (WayX[i + 1] - WayX[i]) * e;
+                dy = WayY[i] + (WayY[i + 1] - WayY[i]) * e;
+                float arc = Math.Sin(u * Math.PI);
+                float rise = RISE_MIN + LegLength(i) * RISE_PER;
+                if (rise > RISE_MAX)
+                    rise = RISE_MAX;
+                up = rise * arc;
+                grow = 1 + GROW * arc;
+                return;
+            }
+            t = t - Secs[i];
+        }
+    }
+
+    // When it is over the board's square `sq` between two squares it lands on (a
+    // piece it takes), seconds from its start; -1 when it never is.
+    float Over(int sq)
+    {
+        for (int i = 0; i + 1 < Path.Count(); i++)
+        {
+            int a = Path[i];
+            int b = Path[i + 1];
+            int df = b % 8 - a % 8;
+            int dr = b / 8 - a / 8;
+            int n = Math.AbsInt(df);
+            if (n < 2 || n != Math.AbsInt(dr))
+                continue;
+            int step = (dr / n) * 8 + df / n;
+            for (int k = 1; k < n; k++)
+            {
+                if (a + step * k != sq)
+                    continue;
+                float part = k;
+                part = part / n;
+                return When(i, part);
+            }
+        }
+        return -1;
     }
 }

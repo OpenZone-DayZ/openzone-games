@@ -10,7 +10,8 @@
 // shadow; the stalker figurines inscribed in their classic pieces (§15, the
 // owner's word 36), seen "at the table" -- your own from behind, the other side's
 // from the front; the stalker draughts with their faces, a king the disc turned
-// over. A move slides, a piece taken fades.
+// over. A move flies (OZG_Flights.c), landing on every square of its way; a
+// piece taken goes as the flier passes over it.
 //
 // The window decides nothing: it shows what the server last said and asks for
 // every move and every sleight.
@@ -32,9 +33,11 @@ modded class OZG_GameMenu
     protected static const int BW_FIELD = 0;
     protected static const int BW_OPP = 1;
     protected static const int BW_ME = 2;
-    // How long a move slides and a piece taken fades (the canvas: 0.35 s, 0.25 s).
-    protected static const float BW_SLIDE = 0.35;
+    // How long a piece taken fades (the canvas: 0.25 s) and a piece that lands another
+    // turns into it; how much higher a piece in the air sorts than on the board.
     protected static const float BW_FADE = 0.25;
+    protected static const float BW_TURN = 0.1;
+    protected static const int BW_ALOFT = 100;
 
     protected ref OZG_BPublic m_BPub;
     protected ref OZG_BPrivate m_BOwn;
@@ -48,23 +51,37 @@ modded class OZG_GameMenu
     protected ref array<int> m_BWTintsUsed;
     protected ref array<Widget> m_BWPoolParent;
 
-    // The pieces as drawn: each widget, the square it stands on, where it rests (units
-    // in the field), the alpha it ends at.
+    // The pieces as drawn: each widget, the key it flies under (the square it stands
+    // on, -1 for none), where it rests and its size (units in the field), its sort, the
+    // alpha it ends at, 1 when it rises in a flight (a piece) and 0 when it stays on the
+    // board under it (its shadow).
     protected ref array<Widget> m_BWPieceW;
     protected ref array<int> m_BWPieceSq;
     protected ref array<float> m_BWPieceX;
     protected ref array<float> m_BWPieceY;
+    protected ref array<float> m_BWPieceWd;
+    protected ref array<float> m_BWPieceHt;
+    protected ref array<int> m_BWPieceP;
     protected ref array<float> m_BWPieceA;
-    // A move sliding: the square it ends on, where it came from (units, from its rest),
-    // time gone; a piece fading: its square and whether it goes out or comes in.
-    protected ref array<int> m_BWSlideSq;
-    protected ref array<float> m_BWSlideDX;
-    protected ref array<float> m_BWSlideDY;
-    protected ref array<float> m_BWSlideT;
+    protected ref array<int> m_BWPieceUp;
+    // The last move's animation, laid again by every paint until it is over: its clock
+    // (seconds since the view that brought the move), the pieces flying
+    // (OZG_Flights.c), the pieces it took (their letters, squares and the seconds
+    // each waits for the flier), the squares whose pieces came from nowhere.
+    protected bool m_BWAnimOn;
+    protected float m_BWAnimT;
+    protected ref array<ref OZG_PieceFlight> m_BWFly;
+    protected ref array<string> m_BWGoneL;
+    protected ref array<int> m_BWGoneSq;
+    protected ref array<float> m_BWGoneWait;
+    protected ref array<int> m_BWCameSq;
+    // The fades of the pictures laid now: each widget, 1 when it comes in, the alpha it
+    // ends at, the seconds it waits and fades.
     protected ref array<Widget> m_BWFadeW;
-    protected ref array<float> m_BWFadeT;
     protected ref array<int> m_BWFadeIn;
     protected ref array<float> m_BWFadeA;
+    protected ref array<float> m_BWFadeWait;
+    protected ref array<float> m_BWFadeLen;
     // The field as drawn last ("" before the first), and the game it was of.
     protected string m_BWShown;
     protected int m_BWShownRev = -1;
@@ -100,8 +117,11 @@ modded class OZG_GameMenu
     protected ref array<string> m_BWHostMoves;
     // The games of the menu, in its rows.
     protected ref array<string> m_BWMenuGames;
-    // Nardy's pills of a crowded point (OZG_GameMenuNardy.c), forgotten with the window.
+    // Nardy's pills of a crowded point (OZG_GameMenuNardy.c), forgotten with the window,
+    // and the position drawn last ("" before the first) with the view it was of.
     protected ref array<Widget> m_BNBadges;
+    protected string m_BNShown = "";
+    protected int m_BNShownRev = -1;
 
     // ------------------------------------------------------------ which window
 
@@ -169,15 +189,21 @@ modded class OZG_GameMenu
         m_BWPieceSq = new array<int>();
         m_BWPieceX = new array<float>();
         m_BWPieceY = new array<float>();
+        m_BWPieceWd = new array<float>();
+        m_BWPieceHt = new array<float>();
+        m_BWPieceP = new array<int>();
         m_BWPieceA = new array<float>();
-        m_BWSlideSq = new array<int>();
-        m_BWSlideDX = new array<float>();
-        m_BWSlideDY = new array<float>();
-        m_BWSlideT = new array<float>();
+        m_BWPieceUp = new array<int>();
+        m_BWFly = new array<ref OZG_PieceFlight>();
+        m_BWGoneL = new array<string>();
+        m_BWGoneSq = new array<int>();
+        m_BWGoneWait = new array<float>();
+        m_BWCameSq = new array<int>();
         m_BWFadeW = new array<Widget>();
-        m_BWFadeT = new array<float>();
         m_BWFadeIn = new array<int>();
         m_BWFadeA = new array<float>();
+        m_BWFadeWait = new array<float>();
+        m_BWFadeLen = new array<float>();
         m_PickPath = new array<int>();
         m_SawSquares = new array<int>();
         m_BWHostMoves = new array<string>();
@@ -201,16 +227,14 @@ modded class OZG_GameMenu
             m_BWPoolParent[BW_FIELD] = BW("OZG_DField");
         m_BWPoolParent[BW_OPP] = BW("OZG_BOppTaken");
         m_BWPoolParent[BW_ME] = BW("OZG_BMeTaken");
-        m_BWPieceW.Clear();
-        m_BWPieceSq.Clear();
-        m_BWPieceX.Clear();
-        m_BWPieceY.Clear();
-        m_BWPieceA.Clear();
-        BWSlidesClear();
+        BWPiecesClear();
+        BWAnimClear();
         if (m_BNBadges)
             m_BNBadges.Clear();
         m_BWShown = "";
         m_BWShownRev = -1;
+        m_BNShown = "";
+        m_BNShownRev = -1;
         m_BWMenuOpen = false;
         m_BWFoldAsk = false;
         PickClear();
@@ -427,11 +451,26 @@ modded class OZG_GameMenu
             m_BWPicsUsed[i] = 0;
             m_BWTintsUsed[i] = 0;
         }
+        BWPiecesClear();
+    }
+
+    // The pieces laid and their fades: laid again by every paint.
+    protected void BWPiecesClear()
+    {
         m_BWPieceW.Clear();
         m_BWPieceSq.Clear();
         m_BWPieceX.Clear();
         m_BWPieceY.Clear();
+        m_BWPieceWd.Clear();
+        m_BWPieceHt.Clear();
+        m_BWPieceP.Clear();
         m_BWPieceA.Clear();
+        m_BWPieceUp.Clear();
+        m_BWFadeW.Clear();
+        m_BWFadeIn.Clear();
+        m_BWFadeA.Clear();
+        m_BWFadeWait.Clear();
+        m_BWFadeLen.Clear();
     }
 
     protected void BWPoolsEnd()
@@ -771,37 +810,35 @@ modded class OZG_GameMenu
     {
         string face = BWFace(letter);
         string look = BWLookOf(face);
+        int plain = ARGB(255, 255, 255, 255);
         if (BoardDiscs())
         {
-            // A disc: 92 wide, standing on the square's bottom less 0 (the canvas:
-            // a box of 92 x 108, the disc at its foot, a king's second disc 14 higher).
+            // A disc: 92 wide, standing on the square's bottom. A king is the disc
+            // turned over, the crown on its back, as the piece in the world (the
+            // owner, 2026-12-02: not a disc on a disc).
             float dx = sx + (BW_S - 92) / 2;
             float dy = sy + BW_S - 92;
             if (look == "stalker")
             {
-                BWKeep(BWPic(BW_FIELD, BWDiscPicture(letter, true), dx, dy + 4, 92, 92, prio, ARGB(255, 255, 255, 255)), sq, dx, dy + 4, 1);
-                BWKeep(BWPic(BW_FIELD, BWDiscPicture(letter, false), dx, dy, 92, 92, prio + 1, ARGB(255, 255, 255, 255)), sq, dx, dy, 1);
+                BWLay(BWDiscPicture(letter, true), sq, dx, dy + 4, 92, 92, prio, plain, 1, false);
+                BWLay(BWDiscPicture(letter, false), sq, dx, dy, 92, 92, prio + 1, plain, 1, true);
                 return;
             }
-            string disc = "set:ozg_pieces_classic image:" + face;
-            BWKeep(BWPic(BW_FIELD, disc + "_s", dx, dy + 4, 92, 92, prio, ARGB(255, 255, 255, 255)), sq, dx, dy + 4, 1);
-            BWKeep(BWPic(BW_FIELD, disc, dx, dy, 92, 92, prio + 1, ARGB(255, 255, 255, 255)), sq, dx, dy, 1);
-            if (BWKing(letter))
-            {
-                BWKeep(BWPic(BW_FIELD, disc + "_s", dx, dy - 10, 92, 92, prio + 1, ARGB(255, 255, 255, 255)), sq, dx, dy - 10, 1);
-                BWKeep(BWPic(BW_FIELD, disc, dx, dy - 14, 92, 92, prio + 1, ARGB(255, 255, 255, 255)), sq, dx, dy - 14, 1);
-            }
+            string disc = BWClassicDisc(letter);
+            BWLay(disc + "_s", sq, dx, dy + 4, 92, 92, prio, plain, 1, false);
+            BWLay(disc, sq, dx, dy, 92, 92, prio + 1, plain, 1, true);
             return;
         }
         // A chess piece of the classic set: 106 x 106, its foot 6 above the square's
-        // bottom; the same picture dark at 36% is the classic shape a stalker figure is
-        // inscribed in.
+        // bottom; the same picture dark at 62% is the classic shape a stalker figure is
+        // inscribed in (the canvas had 36%; the owner, 2026-12-02: more distinct).
         float cx = sx + (BW_S - 106) / 2;
         float cy = sy + BW_S - 112;
         string classic = "set:ozg_pieces_classic image:" + face;
         if (look == "stalker")
         {
-            BWKeep(BWPic(BW_FIELD, classic, cx, cy, 106, 106, prio, ARGB(92, 0, 0, 0)), sq, cx, cy, 0.36);
+            // the classic shape rises with its figure: it tells which piece it is
+            BWLay(classic, sq, cx, cy, 106, 106, prio, ARGB(158, 0, 0, 0), 0.62, true);
             string view = BWView(face);
             float fx;
             float fy;
@@ -809,23 +846,34 @@ modded class OZG_GameMenu
             float fh;
             BWInscribed(face, view, fx, fy, fw, fh);
             string figure = "set:ozg_pieces_stalker image:" + face + "_" + view;
-            BWKeep(BWPic(BW_FIELD, figure + "_s", sx + fx, sy + fy + 4, fw, fh, prio + 1, ARGB(255, 255, 255, 255)), sq, sx + fx, sy + fy + 4, 1);
-            BWKeep(BWPic(BW_FIELD, figure, sx + fx, sy + fy, fw, fh, prio + 1, ARGB(255, 255, 255, 255)), sq, sx + fx, sy + fy, 1);
+            BWLay(figure + "_s", sq, sx + fx, sy + fy + 4, fw, fh, prio + 1, plain, 1, false);
+            BWLay(figure, sq, sx + fx, sy + fy, fw, fh, prio + 1, plain, 1, true);
             return;
         }
-        BWKeep(BWPic(BW_FIELD, classic + "_s", cx, cy + 5, 106, 106, prio, ARGB(255, 255, 255, 255)), sq, cx, cy + 5, 1);
-        BWKeep(BWPic(BW_FIELD, classic, cx, cy, 106, 106, prio + 1, ARGB(255, 255, 255, 255)), sq, cx, cy, 1);
+        BWLay(classic + "_s", sq, cx, cy + 5, 106, 106, prio, plain, 1, false);
+        BWLay(classic, sq, cx, cy, 106, 106, prio + 1, plain, 1, true);
     }
 
-    protected void BWKeep(Widget w, int sq, float x, float y, float alpha)
+    // A piece's picture laid on the field and kept for its flight and its fade: `up`
+    // rises with the piece in the air, else it stays on the board (a shadow). `key`:
+    // what it flies under (the square it stands on), -1 for nothing.
+    protected void BWLay(string picture, int key, float x, float y, float w, float h, int prio, int colour, float alpha, bool up)
     {
-        if (!w)
+        Widget pic = BWPic(BW_FIELD, picture, x, y, w, h, prio, colour);
+        if (!pic)
             return;
-        m_BWPieceW.Insert(w);
-        m_BWPieceSq.Insert(sq);
+        m_BWPieceW.Insert(pic);
+        m_BWPieceSq.Insert(key);
         m_BWPieceX.Insert(x);
         m_BWPieceY.Insert(y);
+        m_BWPieceWd.Insert(w);
+        m_BWPieceHt.Insert(h);
+        m_BWPieceP.Insert(prio);
         m_BWPieceA.Insert(alpha);
+        int rises = 0;
+        if (up)
+            rises = 1;
+        m_BWPieceUp.Insert(rises);
     }
 
     // A small picture of a piece beside a plate (taken, the avatar, the promotion's).
@@ -837,7 +885,18 @@ modded class OZG_GameMenu
             return BWDiscPicture(letter, false);
         if (look == "stalker")
             return "set:ozg_pieces_stalker image:" + face + "_front";
+        if (BoardDiscs())
+            return BWClassicDisc(letter);
         return "set:ozg_pieces_classic image:" + face;
+    }
+
+    // A classic disc's picture: a man face up, a king turned over ("wDK", "bDK").
+    protected string BWClassicDisc(string letter)
+    {
+        string pic = "set:ozg_pieces_classic image:" + BWFace(letter);
+        if (BWKing(letter))
+            pic = pic + "K";
+        return pic;
     }
 
     // ------------------------------------------------------------ the field's squares
@@ -1886,21 +1945,19 @@ modded class OZG_GameMenu
         }
         if (!m_BPub)
         {
-            BWSlidesClear();
+            BWAnimClear();
             m_BWShown = "";
             return;
         }
-        // What moved since the field drawn last slides, what went fades.
+        // What moved since the field drawn last flies, what it took fades.
         bool newer = m_BWShown != "" && m_BWShown != m_BPub.Board && m_V.Rev > m_BWShownRev;
-        string was = m_BWShown;
         if (newer)
-            BWPlanSlides(was, m_BPub.Board);
+            BWPlanFlights(m_BWShown, m_BPub.Board);
         else if (m_BWShown != m_BPub.Board)
-            BWSlidesClear();
+            BWAnimClear();
         BWPaintLights();
         BWPaintPieces();
-        if (newer)
-            BWPlanFades(was, m_BPub.Board);
+        BWLayFades();
         BWPaintDots();
         m_BWShown = m_BPub.Board;
         m_BWShownRev = m_V.Rev;
@@ -1980,7 +2037,9 @@ modded class OZG_GameMenu
         }
     }
 
-    // The pieces, the far rows first: a piece stands over the square behind it.
+    // The pieces, the far rows first: a piece stands over the square behind it. A piece
+    // flying in that lands another (a pawn a queen, a man crowned) flies as it was and
+    // turns into what it is as it lands.
     protected void BWPaintPieces()
     {
         for (int row = 0; row < 8; row++)
@@ -1994,7 +2053,23 @@ modded class OZG_GameMenu
                 float x;
                 float y;
                 SquareCorner(sq, x, y);
-                BWPieceAt(letter, sq, x, y, 10 + row * 3);
+                int prio = 10 + row * 3;
+                OZG_PieceFlight f = BWFlightTo(sq);
+                if (!f || f.Was == "")
+                {
+                    BWPieceAt(letter, sq, x, y, prio);
+                    continue;
+                }
+                int was = m_BWPieceW.Count();
+                BWPieceAt(f.Was, sq, x, y, prio);
+                int becomes = m_BWPieceW.Count();
+                BWPieceAt(letter, -1, x, y, prio);
+                float turn = f.Seconds() - BW_TURN;
+                int i;
+                for (i = was; i < becomes; i++)
+                    BWFadeOne(i, 0, turn, BW_TURN);
+                for (i = becomes; i < m_BWPieceW.Count(); i++)
+                    BWFadeOne(i, 1, turn, BW_TURN);
             }
         }
     }
@@ -2032,44 +2107,71 @@ modded class OZG_GameMenu
         }
     }
 
-    // ------------------------------------------------------------ slides and fades
+    // ------------------------------------------------------------ flights and fades
 
-    protected void BWSlidesClear()
+    // The animation over (or cut short by a field it does not lead to): what was going
+    // goes at once, what flies lands.
+    protected void BWAnimClear()
     {
-        if (!m_BWSlideSq)
+        if (!m_BWFly)
             return;
-        m_BWSlideSq.Clear();
-        m_BWSlideDX.Clear();
-        m_BWSlideDY.Clear();
-        m_BWSlideT.Clear();
         for (int i = 0; i < m_BWFadeW.Count(); i++)
         {
             if (m_BWFadeW[i] && m_BWFadeIn[i] == 0)
                 m_BWFadeW[i].Show(false);
         }
         m_BWFadeW.Clear();
-        m_BWFadeT.Clear();
         m_BWFadeIn.Clear();
         m_BWFadeA.Clear();
+        m_BWFadeWait.Clear();
+        m_BWFadeLen.Clear();
+        m_BWFly.Clear();
+        m_BWGoneL.Clear();
+        m_BWGoneSq.Clear();
+        m_BWGoneWait.Clear();
+        m_BWCameSq.Clear();
+        m_BWAnimOn = false;
+        m_BWAnimT = 0;
     }
 
-    // The same kind of piece leaving one square and arriving on another moved there
-    // (castling moves two); a man crowned on arriving is still that man.
-    protected void BWPlanSlides(string was, string now)
+    // What the last view changed: the move the server tells flies its own way (every
+    // square it lands on, the pawn it was); anything else that moved (a rook castling,
+    // a sleight) flies straight from the nearest square the same kind of piece left;
+    // what left and did not fly was taken, what came from nowhere comes in.
+    protected void BWPlanFlights(string was, string now)
     {
-        BWSlidesClear();
+        BWAnimClear();
         array<int> gone = new array<int>();
         array<int> came = new array<int>();
         BWDiff(was, now, gone, came);
-        array<int> used = new array<int>();
+        array<int> goneUsed = new array<int>();
+        array<int> cameUsed = new array<int>();
+        array<int> path = new array<int>();
+        string tail;
+        BoardPath(m_BPub.Last, path, tail);
+        if (path.Count() >= 2)
+        {
+            int from = path[0];
+            int to = path[path.Count() - 1];
+            int g0 = gone.Find(from);
+            int c0 = came.Find(to);
+            if (g0 >= 0 && c0 >= 0 && BWLands(was.Get(from), now.Get(to), tail))
+            {
+                BWFlyAlong(path, was.Get(from), now.Get(to));
+                goneUsed.Insert(g0);
+                cameUsed.Insert(c0);
+            }
+        }
         for (int c = 0; c < came.Count(); c++)
         {
+            if (cameUsed.Find(c) >= 0)
+                continue;
             string arrived = BWKind(now.Get(came[c]));
             int best = -1;
             int bestD = 99;
             for (int g = 0; g < gone.Count(); g++)
             {
-                if (used.Find(g) >= 0 || BWKind(was.Get(gone[g])) != arrived)
+                if (goneUsed.Find(g) >= 0 || BWKind(was.Get(gone[g])) != arrived)
                     continue;
                 int d = BWDistance(gone[g], came[c]);
                 if (d < bestD)
@@ -2079,69 +2181,125 @@ modded class OZG_GameMenu
                 }
             }
             if (best < 0)
+            {
+                m_BWCameSq.Insert(came[c]);
                 continue;
-            used.Insert(best);
-            float fx;
-            float fy;
-            float tx;
-            float ty;
-            SquareCorner(gone[best], fx, fy);
-            SquareCorner(came[c], tx, ty);
-            m_BWSlideSq.Insert(came[c]);
-            m_BWSlideDX.Insert(fx - tx);
-            m_BWSlideDY.Insert(fy - ty);
-            m_BWSlideT.Insert(0);
+            }
+            goneUsed.Insert(best);
+            cameUsed.Insert(c);
+            array<int> straight = new array<int>();
+            straight.Insert(gone[best]);
+            straight.Insert(came[c]);
+            BWFlyAlong(straight, was.Get(gone[best]), now.Get(came[c]));
         }
+        for (int k = 0; k < gone.Count(); k++)
+        {
+            if (goneUsed.Find(k) >= 0)
+                continue;
+            m_BWGoneSq.Insert(gone[k]);
+            m_BWGoneL.Insert(was.Get(gone[k]));
+            m_BWGoneWait.Insert(BWTakenWhen(gone[k]));
+        }
+        m_BWAnimT = 0;
+        bool busy = m_BWFly.Count() > 0 || m_BWGoneSq.Count() > 0 || m_BWCameSq.Count() > 0;
+        m_BWAnimOn = busy;
     }
 
-    // What left the field and stayed off fades out where it stood; what arrived from
-    // nowhere (a piece put back, a pawn become a queen) fades in.
-    protected void BWPlanFades(string was, string now)
+    // The piece that left the move's first square is the one on its last: the same
+    // kind of piece (a man crowned as it lands is still that man), or a pawn of the
+    // same side become the piece the move names.
+    protected bool BWLands(string was, string now, string tail)
     {
-        array<int> gone = new array<int>();
-        array<int> came = new array<int>();
-        BWDiff(was, now, gone, came);
-        for (int i = 0; i < m_BWPieceW.Count(); i++)
+        if (BWWhite(was) != BWWhite(now))
+            return false;
+        return BWKind(was) == BWKind(now) || tail != "";
+    }
+
+    protected void BWFlyAlong(array<int> path, string wasLetter, string nowLetter)
+    {
+        OZG_PieceFlight f = new OZG_PieceFlight();
+        int to = path[path.Count() - 1];
+        f.Key = to;
+        float tx;
+        float ty;
+        SquareCorner(to, tx, ty);
+        for (int i = 0; i < path.Count(); i++)
         {
-            int sq = m_BWPieceSq[i];
-            if (came.Find(sq) < 0 || m_BWSlideSq.Find(sq) >= 0)
-                continue;
-            m_BWFadeW.Insert(m_BWPieceW[i]);
-            m_BWFadeT.Insert(0);
-            m_BWFadeIn.Insert(1);
-            m_BWFadeA.Insert(m_BWPieceA[i]);
+            float x;
+            float y;
+            SquareCorner(path[i], x, y);
+            f.Path.Insert(path[i]);
+            f.Through(x - tx, y - ty);
         }
-        // the pieces gone and not slid: laid again where they stood, fading out
-        for (int g = 0; g < gone.Count(); g++)
+        if (wasLetter != nowLetter)
+            f.Was = wasLetter;
+        m_BWFly.Insert(f);
+    }
+
+    // When a piece taken goes: as a flier passes over it, else as the last flier lands
+    // (on it, or beside it: en passant); at once when nothing flies.
+    protected float BWTakenWhen(int sq)
+    {
+        float land = 0;
+        for (int i = 0; i < m_BWFly.Count(); i++)
         {
-            string letter = was.Get(gone[g]);
-            bool slid = false;
-            for (int s = 0; s < m_BWSlideSq.Count(); s++)
-            {
-                float fx;
-                float fy;
-                SquareCorner(m_BWSlideSq[s], fx, fy);
-                float gx;
-                float gy;
-                SquareCorner(gone[g], gx, gy);
-                if (Math.AbsFloat(fx + m_BWSlideDX[s] - gx) < 1 && Math.AbsFloat(fy + m_BWSlideDY[s] - gy) < 1)
-                    slid = true;
-            }
-            if (slid)
-                continue;
+            OZG_PieceFlight f = m_BWFly[i];
+            float over = f.Over(sq);
+            if (over >= 0)
+                return over;
+            if (f.Seconds() > land)
+                land = f.Seconds();
+        }
+        if (land > BW_TURN)
+            return land - BW_TURN;
+        return 0;
+    }
+
+    protected OZG_PieceFlight BWFlightTo(int key)
+    {
+        if (!m_BWFly || !m_BWAnimOn)
+            return null;
+        for (int i = 0; i < m_BWFly.Count(); i++)
+        {
+            if (m_BWFly[i].Key == key)
+                return m_BWFly[i];
+        }
+        return null;
+    }
+
+    // The pieces the move took, laid again where they stood (under the others) and
+    // going when the flier gets to them; the pieces that came from nowhere coming in.
+    protected void BWLayFades()
+    {
+        if (!m_BWAnimOn)
+            return;
+        int i;
+        for (i = 0; i < m_BWPieceW.Count(); i++)
+        {
+            if (m_BWPieceSq[i] >= 0 && m_BWCameSq.Find(m_BWPieceSq[i]) >= 0)
+                BWFadeOne(i, 1, 0, BW_FADE);
+        }
+        for (int g = 0; g < m_BWGoneSq.Count(); g++)
+        {
             int before = m_BWPieceW.Count();
             float x;
             float y;
-            SquareCorner(gone[g], x, y);
-            BWPieceAt(letter, -1, x, y, 9);
-            for (int k = before; k < m_BWPieceW.Count(); k++)
-            {
-                m_BWFadeW.Insert(m_BWPieceW[k]);
-                m_BWFadeT.Insert(0);
-                m_BWFadeIn.Insert(0);
-                m_BWFadeA.Insert(m_BWPieceA[k]);
-            }
+            SquareCorner(m_BWGoneSq[g], x, y);
+            BWPieceAt(m_BWGoneL[g], -1, x, y, 9);
+            for (i = before; i < m_BWPieceW.Count(); i++)
+                BWFadeOne(i, 0, m_BWGoneWait[g], BW_FADE);
         }
+    }
+
+    // The picture laid `piece`-th goes (comesIn 0) or comes in (1) after `wait` seconds
+    // of the animation, over `len`.
+    protected void BWFadeOne(int piece, int comesIn, float wait, float len)
+    {
+        m_BWFadeW.Insert(m_BWPieceW[piece]);
+        m_BWFadeIn.Insert(comesIn);
+        m_BWFadeA.Insert(m_BWPieceA[piece]);
+        m_BWFadeWait.Insert(wait);
+        m_BWFadeLen.Insert(len);
     }
 
     protected void BWDiff(string was, string now, array<int> gone, array<int> came)
@@ -2180,62 +2338,92 @@ modded class OZG_GameMenu
         return dx + dy;
     }
 
-    // Every piece where it is now in its slide, every fade where it is in its fade.
+    // The animation `dt` seconds on: every flier where it is in its flight, every fade
+    // where it is in its fade; over when the last has landed and faded.
     protected void BWTickPieces(float dt)
     {
+        if (!m_BWAnimOn)
+            return;
+        m_BWAnimT = m_BWAnimT + dt;
         int i;
-        for (i = m_BWSlideT.Count() - 1; i >= 0; i--)
+        float end = 0;
+        for (i = 0; i < m_BWFly.Count(); i++)
         {
-            m_BWSlideT[i] = m_BWSlideT[i] + dt;
-            if (m_BWSlideT[i] >= BW_SLIDE)
-            {
-                m_BWSlideSq.Remove(i);
-                m_BWSlideDX.Remove(i);
-                m_BWSlideDY.Remove(i);
-                m_BWSlideT.Remove(i);
-            }
+            m_BWFly[i].Age = m_BWAnimT;
+            end = Math.Max(end, m_BWFly[i].Seconds());
         }
         for (i = 0; i < m_BWPieceW.Count(); i++)
         {
-            Widget w = m_BWPieceW[i];
-            if (!w)
+            if (m_BWPieceSq[i] < 0)
                 continue;
-            float ox = 0;
-            float oy = 0;
-            int s = m_BWSlideSq.Find(m_BWPieceSq[i]);
-            if (s >= 0 && m_BWPieceSq[i] >= 0)
-            {
-                float t = m_BWSlideT[s] / BW_SLIDE;
-                float e = 1 - t * t * (3 - 2 * t);
-                ox = m_BWSlideDX[s] * e;
-                oy = m_BWSlideDY[s] * e;
-            }
-            w.SetPos((m_BWPieceX[i] + ox) * m_K, (m_BWPieceY[i] + oy) * m_K);
+            OZG_PieceFlight f = BWFlightTo(m_BWPieceSq[i]);
+            if (f)
+                BWPutFlying(i, f);
         }
-        for (i = m_BWFadeW.Count() - 1; i >= 0; i--)
+        for (i = 0; i < m_BWFadeW.Count(); i++)
         {
-            m_BWFadeT[i] = m_BWFadeT[i] + dt;
-            float f = m_BWFadeT[i] / BW_FADE;
-            if (f > 1)
-                f = 1;
-            float a = f;
-            if (m_BWFadeIn[i] == 0)
-                a = 1 - f;
+            end = Math.Max(end, m_BWFadeWait[i] + m_BWFadeLen[i]);
             Widget fw = m_BWFadeW[i];
-            if (fw)
-            {
-                fw.SetAlpha(a * m_BWFadeA[i]);
-                if (m_BWFadeIn[i] == 0 && f >= 1)
-                    fw.Show(false);
-            }
-            if (f >= 1)
-            {
-                m_BWFadeW.Remove(i);
-                m_BWFadeT.Remove(i);
-                m_BWFadeIn.Remove(i);
-                m_BWFadeA.Remove(i);
-            }
+            if (!fw)
+                continue;
+            float k = (m_BWAnimT - m_BWFadeWait[i]) / m_BWFadeLen[i];
+            if (k < 0)
+                k = 0;
+            if (k > 1)
+                k = 1;
+            float a = k;
+            if (m_BWFadeIn[i] == 0)
+                a = 1 - k;
+            fw.SetAlpha(a * m_BWFadeA[i]);
+            if (m_BWFadeIn[i] == 0 && k >= 1)
+                fw.Show(false);
         }
+        if (m_BWAnimT < end)
+            return;
+        // landed: nothing left to move; what went stays hidden till the next paint
+        m_BWFly.Clear();
+        m_BWGoneL.Clear();
+        m_BWGoneSq.Clear();
+        m_BWGoneWait.Clear();
+        m_BWCameSq.Clear();
+        m_BWFadeW.Clear();
+        m_BWFadeIn.Clear();
+        m_BWFadeA.Clear();
+        m_BWFadeWait.Clear();
+        m_BWFadeLen.Clear();
+        m_BWAnimOn = false;
+    }
+
+    // The picture laid `i`-th where its flight has it: a piece lifted and larger, its
+    // shadow on the board under it; over the other pieces while in the air.
+    protected void BWPutFlying(int i, OZG_PieceFlight f)
+    {
+        Widget w = m_BWPieceW[i];
+        if (!w)
+            return;
+        float dx;
+        float dy;
+        float up;
+        float grow;
+        f.At(dx, dy, up, grow);
+        float wd = m_BWPieceWd[i];
+        float ht = m_BWPieceHt[i];
+        float x = m_BWPieceX[i] + dx;
+        float y = m_BWPieceY[i] + dy;
+        if (m_BWPieceUp[i] == 1)
+        {
+            x = x - (grow - 1) * wd * 0.5;
+            y = y - (grow - 1) * ht * 0.5;
+            y = y - up;
+            wd = wd * grow;
+            ht = ht * grow;
+        }
+        int sort = m_BWPieceP[i];
+        if (f.Aloft())
+            sort = sort + BW_ALOFT;
+        w.SetSort(sort);
+        w.SetPos(x * m_K, y * m_K);
+        w.SetSize(wd * m_K, ht * m_K);
     }
 
     // ------------------------------------------------------------ the dialogs
@@ -3024,7 +3212,7 @@ modded class OZG_GameMenu
         if (!BWUp() || !m_Win || m_Closing || !m_V)
             return;
         BWInit();
-        if (m_BWSlideT.Count() > 0 || m_BWFadeW.Count() > 0)
+        if (m_BWAnimOn)
             BWTickPieces(timeslice);
         DGTick(timeslice);
         // The sleight's timer, a second at a time; the line under the board, its time.

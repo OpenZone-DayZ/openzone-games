@@ -9,6 +9,9 @@
 class OZG_Durak : OZG_Game
 {
     protected ref OZG_DurakState m_S;
+    // The session's pause before a beaten bout goes to the discards, seconds; 0
+    // (rules alone, the benches): at once.
+    protected int m_Hold;
 
     // ---- what the lobby asks -------------------------------------------------
 
@@ -236,6 +239,11 @@ class OZG_Durak : OZG_Game
         if (i < 0 || m_S.SeatList[i].Gone != OZG_DurakConst.IN_PLAY)
         {
             refusal = OZG_Const.NO_SEAT;
+            return false;
+        }
+        if (m_S.Beaten == 1)
+        {
+            refusal = OZG_DurakConst.NO_BEATEN;
             return false;
         }
 
@@ -512,6 +520,8 @@ class OZG_Durak : OZG_Game
     {
         if (m_S.AttackCards.Count() == 0)
             return;
+        if (m_S.Beaten == 1)
+            return;
         if (m_S.Taking == 0 && HasUnbeaten())
             return;
         for (int i = 0; i < m_S.SeatList.Count(); i++)
@@ -519,6 +529,32 @@ class OZG_Durak : OZG_Game
             if (m_S.SeatList[i].Passed == 0 && CanThrow(i))
                 return;
         }
+        // Beaten off: the table lies as it is for the session's pause, then goes to
+        // the discards (HoldDone). Taken cards were all seen as they were laid.
+        if (m_S.Taking == 0 && m_Hold > 0)
+        {
+            m_S.Beaten = 1;
+            return;
+        }
+        CloseBout();
+    }
+
+    // ---- the beaten bout's pause (OZG_Game: a step the game holds back) -------
+
+    override void TakeHold(int seconds)
+    {
+        m_Hold = seconds;
+    }
+
+    override bool Holding()
+    {
+        return m_S && m_S.Ended == 0 && m_S.Beaten == 1;
+    }
+
+    override void HoldDone()
+    {
+        if (!Holding())
+            return;
         CloseBout();
     }
 
@@ -526,6 +562,12 @@ class OZG_Durak : OZG_Game
     {
         int defender = m_S.Defender;
         bool took = m_S.Taking == 1;
+        m_S.Beaten = 0;
+        // the journal's line between two bouts (the window begins it again here)
+        if (took)
+            Say(OZG_DurakConst.SAID_TAKEN);
+        else
+            Say(OZG_DurakConst.SAID_SWEPT);
         int i;
         if (took)
         {
@@ -674,6 +716,7 @@ class OZG_Durak : OZG_Game
         m_S.AttackCards.Clear();
         m_S.DefenceCards.Clear();
         m_S.Taking = 0;
+        m_S.Beaten = 0;
         ClearPassed();
         // Its hand and the table swept to the discards.
         if (m_S.DiscardCards.Count() > before)
@@ -985,6 +1028,9 @@ class OZG_Durak : OZG_Game
     {
         if (!m_S || m_S.Ended == 1)
             return false;
+        // a beaten bout waits for nobody: the session clears it
+        if (m_S.Beaten == 1)
+            return false;
         int i = IndexOfSeat(seat);
         if (i < 0 || m_S.SeatList[i].Gone != OZG_DurakConst.IN_PLAY)
             return false;
@@ -1025,7 +1071,7 @@ class OZG_Durak : OZG_Game
     // What this seat may do now. The window lights these; a check plays them.
     override void Moves(int seat, array<string> into)
     {
-        if (!m_S || m_S.Ended == 1)
+        if (!m_S || m_S.Ended == 1 || m_S.Beaten == 1)
             return;
         int i = IndexOfSeat(seat);
         if (i < 0 || m_S.SeatList[i].Gone != OZG_DurakConst.IN_PLAY)
@@ -1258,6 +1304,7 @@ class OZG_Durak : OZG_Game
         v.DefenderSeat = SeatNoAt(m_S.Defender);
         v.AttackLimit = m_S.AttackLimit;
         v.Taking = m_S.Taking;
+        v.Beaten = m_S.Beaten;
         v.Ended = m_S.Ended;
         v.DurakSeat = m_S.DurakSeat;
         v.Tie = m_S.Tie;

@@ -1,10 +1,11 @@
 settings: GamesSettings.dc.html -> OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
-widgets: 144; 10 of them the browser re-flows as the page grows (the rule keeps them as designed)
+widgets: 150; 10 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_settings.layout
   OpenZone_Games_VPP/gui/layouts/ozg_vpp_game_row.layout
+  OpenZone_Games_VPP/gui/layouts/_demo_ozg_vpp_settings.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzgSetOpen  ButtonWidget (parts: BtnOzgSetOpenEdge, BtnOzgSetOpenBg)
@@ -67,6 +68,10 @@ NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   OzgD_MarkSeconds  TextWidget (filled by script)
   OzgBox_MarkSeconds  Frame (parts: OzgBox_MarkSecondsEdge, OzgBox_MarkSecondsBg)
   Ozg_MarkSeconds  EditBox
+  OzgL_DiscardPauseSeconds  TextWidget (filled by script)
+  OzgD_DiscardPauseSeconds  TextWidget (filled by script)
+  OzgBox_DiscardPauseSeconds  Frame (parts: OzgBox_DiscardPauseSecondsEdge, OzgBox_DiscardPauseSecondsBg)
+  Ozg_DiscardPauseSeconds  EditBox
   OzgSetDirty  TextWidget (filled by script)
   BtnOzgSetDrop  ButtonWidget (parts: BtnOzgSetDropEdge, BtnOzgSetDropBg)
   BtnOzgSetSave  ButtonWidget (parts: BtnOzgSetSaveBg)
@@ -79,7 +84,7 @@ ROW TEMPLATES
       OzgGameNote  TextWidget (filled by script)
 
 CSS THE ENGINE HAS NO ANSWER FOR
-  border-radius  x19
+  border-radius  x20
 
 RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
   Frame gs8

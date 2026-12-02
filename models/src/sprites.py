@@ -6,8 +6,11 @@
 Opens models/src/chess_<k>.blend and disc.blend (built by chess.py and disc.py), puts the
 white or the black picture on, and renders each piece from in front and a little above (the
 knight from its left side), with the same scale for all, on a clear ground:
-art/pieces/classic/<face>.png, 128 px square (wK .. bP, wD, bD). tools/make_board_art.py
-packs them into the window's imageset.
+art/pieces/classic/<face>.png, 128 px square (wK .. bP, wD, bD). A draughts king is the
+disc turned over, its crown up, as the board in the world shows it (the owner, 2026-12-02):
+wDK, bDK. tools/make_board_art.py packs them into the window's imageset.
+
+    blender -b -t 4 --python models/src/sprites.py -- kings     the two kings alone
 """
 import math
 import os
@@ -34,12 +37,17 @@ def light(name, energy, rot):
     bpy.context.scene.collection.objects.link(ob)
 
 
-def render(blend, image_path, out_name, centre_z, scale, pitch, from_side=False):
+def render(blend, image_path, out_name, centre_z, scale, pitch, from_side=False, over=0.0):
     bpy.ops.wm.open_mainfile(filepath=blend)
     scene = bpy.context.scene
     for ob in bpy.data.objects:
         own = ob.a3ob_properties_object
         ob.hide_render = bool(own.is_a3_lod and own.lod != kit.VISUAL)
+        # `over`: the piece turned over about its width (Blender's X), lifted by its
+        # height (metres) to lie on the ground again
+        if over > 0.0 and not ob.hide_render and ob.parent is None:
+            ob.rotation_euler[0] = ob.rotation_euler[0] + math.pi
+            ob.location[2] = ob.location[2] + over
     img = bpy.data.images.load(image_path, check_existing=True)
     for mat in bpy.data.materials:
         node = mat.node_tree.nodes.get("picture") if mat.node_tree else None
@@ -87,6 +95,14 @@ def render(blend, image_path, out_name, centre_z, scale, pitch, from_side=False)
 def main():
     os.makedirs(OUT, exist_ok=True)
     src = kit.SRC
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    # the draughts king: the disc (7 mm high) turned over, its crown up
+    for side, colour in (("w", "white"), ("b", "black")):
+        render(os.path.join(src, "disc.blend"),
+               os.path.join(kit.MODELS, "disc", "data", "ozg_disc_%s_co.png" % colour),
+               side + "DK", 0.0035, 0.036, 55.0, over=0.007)
+    if "kings" in args:
+        return
     for kind in "kqrbnp":
         for side, colour in (("w", "white"), ("b", "black")):
             render(os.path.join(src, "chess_%s.blend" % kind),

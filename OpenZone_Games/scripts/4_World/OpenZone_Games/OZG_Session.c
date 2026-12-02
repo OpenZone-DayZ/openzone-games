@@ -188,6 +188,8 @@ class OZG_Session
     // have come out of the placer's hands (0: nothing is waited for), and who
     // placed it.
     protected int m_DeckDue;
+    // When the step the game holds back is made (OZG_Sessions.Now); 0: none waits.
+    protected int m_HoldDue;
     protected string m_DeckUid;
     // Noticing (card sharp's design §5): for each player id, the deals he was
     // dealt in while one of the deal's cards was marked and he neither read
@@ -3263,6 +3265,28 @@ class OZG_Session
         bool changed = false;
         bool anyone = false;
         int i;
+
+        // A step the game holds back (durak: a beaten bout lying on the table before
+        // the discards), made once the pause the settings give it is over.
+        if (m_Game && m_R.St == OZG_Const.ST_PLAYING)
+        {
+            m_Game.TakeHold(cfg.DiscardPauseSeconds);
+            if (!m_Game.Holding())
+            {
+                m_HoldDue = 0;
+            }
+            else if (m_HoldDue == 0)
+            {
+                m_HoldDue = OZG_Sessions.Now() + cfg.DiscardPauseSeconds;
+            }
+            else if (OZG_Sessions.Now() >= m_HoldDue)
+            {
+                m_HoldDue = 0;
+                m_Game.HoldDone();
+                Settle();
+                Changed();
+            }
+        }
 
         // Taken and kept turn into each other as the player comes and goes.
         for (i = 0; i < m_R.Seats.Count(); i++)

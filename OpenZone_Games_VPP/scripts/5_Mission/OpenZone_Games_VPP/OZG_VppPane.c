@@ -311,6 +311,7 @@ modded class OZ_VppAdminMenu
         OzgRow("IdleMinutes",     "IDLE",         "#STR_OZG_VPP_G_TIME",     false, 0, -1);
         OzgRow("HostAwayMinutes", "HOSTAWAY",     "#STR_OZG_VPP_G_TIME",     false, 1, -1);
         OzgRow("MarkSeconds",     "MARKSECONDS",  "#STR_OZG_VPP_G_TIME",     false, 5, -1);
+        OzgRow("DiscardPauseSeconds", "DISCARDPAUSE", "#STR_OZG_VPP_G_TIME", false, 0, 30);
         OzgRow("MarkUses",        "MARKUSES",     "#STR_OZG_VPP_G_SHARP",    false, 1, -1);
         OzgRow("MarkSeconds2",    "MARKSECONDS2", "#STR_OZG_VPP_G_SHARP",    false, 1, -1);
         OzgRow("StudySeconds",    "STUDY",        "#STR_OZG_VPP_G_SHARP",    false, 1, -1);
@@ -389,6 +390,8 @@ modded class OZ_VppAdminMenu
             return c.HostAwayMinutes;
         if (key == "MarkSeconds")
             return c.MarkSeconds;
+        if (key == "DiscardPauseSeconds")
+            return c.DiscardPauseSeconds;
         if (key == "MarkUses")
             return c.MarkUses;
         if (key == "MarkSeconds2")
@@ -462,6 +465,8 @@ modded class OZ_VppAdminMenu
             c.HostAwayMinutes = n;
         else if (key == "MarkSeconds")
             c.MarkSeconds = n;
+        else if (key == "DiscardPauseSeconds")
+            c.DiscardPauseSeconds = n;
         else if (key == "MarkUses")
             c.MarkUses = n;
         else if (key == "MarkSeconds2")
@@ -758,6 +763,7 @@ modded class OZ_VppAdminMenu
         string neverWord = Widget.TranslateString("#STR_OZG_VPP_NEVER");
         string noWaitWord = Widget.TranslateString("#STR_OZG_VPP_ZERO_NOWAIT");
         string noSwapsWord = Widget.TranslateString("#STR_OZG_VPP_ZERO_NONE");
+        string noPauseWord = Widget.TranslateString("#STR_OZG_VPP_ZERO_NOPAUSE");
 
         string key;
         string line;
@@ -775,6 +781,8 @@ modded class OZ_VppAdminMenu
                 line = line + " · " + neverWord;
             if (key == "BoardSleightMinutes")
                 line = line + " · " + noWaitWord;
+            if (key == "DiscardPauseSeconds")
+                line = line + " · " + noPauseWord;
             if (key == "DiceSwaps")
                 line = line + " · " + noSwapsWord;
             ink = cMuted;

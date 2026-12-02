@@ -769,3 +769,59 @@ down with it (legs out and by the fire let it, as they let the fan). Its clip is
 `ozg_rest_squat` of `tools/make_fan_clips.py`. The bot ids go on from the last one the server
 made; after a restart they start again at `bot1`, and ids the old places still keep are skipped
 (`seats` shows who holds a place's seats).
+
+## Pieces in flight, durak's pause and its journal (2026-12-02)
+
+Record: `2026-12-02-flights-and-durak-pause-record.md`.
+
+**Pieces fly in the board's window** (chess, draughts, giveaway; corners shares the field) and
+on nardy's: the piece rises off its square and lands on the next one, a capture of several
+squares stopping on every square it lands on; a piece taken fades as the flier passes over
+it, or as the move lands (a plain capture, en passant); a pawn promoted or a man crowned
+turns into its new picture as it lands; a castling's rook flies too. At nardy a disc flies
+from point to point, a disc hit flies to the bar as the mover lands, a disc enters from the
+bar and one borne off flies into its tray. What moved and is not the move the server tells (a
+sleight) flies straight from the nearest square the same kind of piece left. With the
+window open and a bot that waits, make the bot's moves yourself; `after` puts an ask off by
+that many ms, time to start a capture of the screen:
+
+    oz_games {"op":"lay","at":"<x y z>","deck":"OZG_Board_Classic"}                       OZG_Board_Stalker: the stalker set
+    oz_games {"op":"bots","id":"<place>","n":"1","on":"0"}
+    oz_games {"op":"seats","id":"<place>"}                                                the bot's id
+    oz_games {"op":"ask","id":"<place>","ask":"game","val":"draughts"}                    chess, giveaway, nardy_long ...
+    oz_games {"op":"ask","id":"<place>","ask":"deal"}
+    oz_games {"op":"ask","id":"<place>","who":"<bot>","ask":"act","move":"c3:e5:c7:a5","after":"2000"}
+
+A capture of several is set up by sleights first (`sleightcfg board=0`, then `bsleight`
+`off:`, `back:` and `move:` as in "Sleights on a board" above). The pictures of a piece in
+the air rise over the others; the client's script log says nothing of a board's flights.
+
+**A draughts king** is the disc turned over, its crown up, as the piece in the world (not a
+disc on a disc): crown a man (a move onto the far rank) or put one back with
+`back:W:<square>` / `back:B:<square>`. **The stalker set**: every figure stands in the
+classic piece's shape, dark at 62% (it was 36%): lay `OZG_Board_Stalker` and choose chess.
+
+**Durak, beaten off**: when everything on the table is beaten and nobody may throw in, the
+table lies as it is for a moment, the status says "Бито" / "Beaten off" and a move is
+refused ("Бито: стіл зараз піде у відбій"); then it goes to the discards. A table taken goes
+at once. The pause is `DiscardPauseSeconds` (default 3, 0 at once, at most 30), in VPP:
+"Ігри" -> "Налаштування" -> "Час", the last row; the session counts it on its tick of a
+second, so 3 lie 3 to 4 seconds. The case the owner named, the defence that leaves nothing
+to throw in, with a bot attacking and you defending (`hand` says what each seat holds; pick
+an attack whose rank and the rank that beats it the bot holds no more of):
+
+    oz_games {"op":"ask","id":"<place>","ask":"game","val":"durak"}
+    oz_games {"op":"ask","id":"<place>","ask":"deal"}
+    oz_games {"op":"hand","id":"<place>","seat":"<n>"}                                    Held, and what it may play
+    oz_games {"op":"ask","id":"<place>","who":"<bot>","ask":"act","move":"a:9s"}
+    oz_games {"op":"ask","id":"<place>","ask":"act","move":"d:Js:1","after":"2000"}
+    oz_games {"op":"sess","id":"<place>"}                                                 waits=- while it lies
+
+A shot taken the moment the move is made catches the card still at its place in the hand:
+it flies 0.35 s (the client's script log: `dbg: flights rev <n>: laid 1`, then
+`dbg: flights: all landed`).
+
+**Durak's journal** shows the bout being played alone: it begins again after a bout beaten
+off or taken and after a deal, and a seat that left with its cards begins it with its own
+line. The game still keeps every line: the bout's end is `say STR_OZG_DURAK_SAID_SWEPT` or
+`say STR_OZG_DURAK_SAID_TAKEN` in the view's log.

@@ -25,6 +25,9 @@ STR_OZG_DURAK_NO_TRANSFER_OFF,У цьому варіанті переводит�
 STR_OZG_DURAK_NO_TRANSFER_LATE,Переводити пізно: карту вже побито або ви берете,Too late to pass the attack on: a card is beaten or you are taking
 STR_OZG_DURAK_NO_TRANSFER_RANK,Перевести можна лише картою того самого рангу,The attack is passed on only with a card of the same rank
 STR_OZG_DURAK_NO_TRANSFER_FEW,У наступного гравця замало карт,The next player holds too few cards
+STR_OZG_DURAK_NO_BEATEN,Бито: стіл зараз піде у відбій,Beaten off: the table goes to the discards in a moment
+STR_OZG_DURAK_SAID_SWEPT,Бито,Beaten off
+STR_OZG_DURAK_SAID_TAKEN,Карти забрано,The cards are taken
 # -- the things
 STR_OZG_MODNAME,OpenZone Games,OpenZone Games
 STR_OZG_DECK_NAME,Колода карт,Deck of cards
@@ -141,6 +144,7 @@ STR_OZG_ST_NEED_TWO,Потрібно щонайменше двоє гравці�
 STR_OZG_ST_ATTACK,Ваш хід: ходіть,Your move: attack
 STR_OZG_ST_DEFEND,Ваш хід: бийте карти або беріть,Your move: beat the cards or take
 STR_OZG_ST_THROW,Можна підкинути або сказати пас,You may throw in or pass
+STR_OZG_ST_BEATEN,Бито,Beaten off
 STR_OZG_ST_WAIT,Хід гравця: %1,Waiting for: %1
 STR_OZG_ST_OVER_DURAK,Партію завершено. Дурень: %1,Game over. The durak: %1
 STR_OZG_ST_OVER_TIE,Партію завершено: нічия,Game over: a draw
@@ -566,6 +570,7 @@ STR_OZG_VPP_F_WATCHRADIUS,"бачить гру той, хто ближче, м",
 STR_OZG_VPP_F_IDLE,"гра без гравців складається, хв","a game with no players folds after, min"
 STR_OZG_VPP_F_HOSTAWAY,"господаря немає — роль переходить, хв","host away: the role passes after, min"
 STR_OZG_VPP_F_MARKSECONDS,"мітки вільних місць, с","free seats marked for, s"
+STR_OZG_VPP_F_DISCARDPAUSE,"дурень: пауза перед відбоєм, с","durak: pause before the discards, s"
 STR_OZG_VPP_F_MARKUSES,позначок одним набором,marks per kit
 STR_OZG_VPP_F_MARKSECONDS2,"крапити одну карту, с","marking one card, s"
 STR_OZG_VPP_F_STUDY,"роздивитися карту, с","studying a card, s"
@@ -594,6 +599,7 @@ STR_OZG_VPP_LOADS_OFF,Заряджених кісток не помічають:
 STR_OZG_VPP_DSWAP_NOTE,Як і з картами: коли підміну видно — кожен інший за столом кидає свій «помічає».,"As with cards: when a swap shows, every other player at the table rolls his own ""spots it""."
 STR_OZG_VPP_BOARDS_NOTE,"Хитрість на дошці одразу бачить кожен, хто дивиться на дошку: шансів тут немає.",A sleight on a board is seen at once by whoever watches the board: no chances here.
 STR_OZG_VPP_ZERO_NOWAIT,0 — без перерви,0: no wait
+STR_OZG_VPP_ZERO_NOPAUSE,0 — без паузи,0: no pause
 STR_OZG_VPP_ZERO_NONE,0 — без підмін,0: no swaps
 # -- the board games (boards and dice design)
 STR_OZG_GAME_CHESS,Шахи,Chess

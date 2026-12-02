@@ -283,6 +283,23 @@ class OZG_Game
         m_Heard.Insert(sound);
     }
 
+    // ---- a step the game holds back (durak: a beaten bout lies on the table a
+    // moment before the discards). The session tells the pause and makes the step
+    // once it is over; rules alone (the benches) are told none and hold nothing.
+
+    void TakeHold(int seconds)
+    {
+    }
+
+    bool Holding()
+    {
+        return false;
+    }
+
+    void HoldDone()
+    {
+    }
+
     // What was heard since the last ask, added to `into`; the list emptied.
     void TakeHeard(array<int> into)
     {

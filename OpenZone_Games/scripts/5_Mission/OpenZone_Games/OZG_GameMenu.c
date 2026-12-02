@@ -2651,6 +2651,11 @@ class OZG_GameMenu : UIScriptedMenu
         {
             status = DealStatus();
         }
+        else if (m_Pub && m_Pub.Beaten == 1)
+        {
+            // the bout beaten off lies a moment before it goes to the discards
+            status = Tr("STR_OZG_ST_BEATEN");
+        }
         else if (m_Pub)
         {
             bool mine = false;
@@ -2885,6 +2890,9 @@ class OZG_GameMenu : UIScriptedMenu
         }
         int have = m_V.Log.Count();
         int from = have - lines;
+        int first = DurakLogFrom();
+        if (from < first)
+            from = first;
         if (from < 0)
             from = 0;
         for (int i = 0; i < m_LogLines.Count(); i++)
@@ -2895,6 +2903,29 @@ class OZG_GameMenu : UIScriptedMenu
             if (m_LogLines[i])
                 m_LogLines[i].SetText(text);
         }
+    }
+
+    // Durak's journal keeps the bout being played alone (the owner, 2026-12-02: the
+    // players remember the cards, they do not read them back): the lines after the
+    // last bout that closed (beaten off or taken) or the deal; a seat that left with
+    // its cards swept the table, its line the first. 0 at the other games.
+    protected int DurakLogFrom()
+    {
+        if (!m_V || m_V.GameId != OZG_DurakConst.GAME_ID)
+            return 0;
+        string swept = "say " + OZG_DurakConst.SAID_SWEPT;
+        string taken = "say " + OZG_DurakConst.SAID_TAKEN;
+        for (int i = m_V.Log.Count() - 1; i >= 0; i--)
+        {
+            string line = m_V.Log[i];
+            if (line == "deal" || line.IndexOf("deal ") == 0)
+                return i + 1;
+            if (line.IndexOf(swept) == 0 || line.IndexOf(taken) == 0)
+                return i + 1;
+            if (line.IndexOf("drop ") == 0)
+                return i;
+        }
+        return 0;
     }
 
     // A click changed the column's buttons (stand up, fold, a seat picked):
