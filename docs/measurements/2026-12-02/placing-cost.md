@@ -34,7 +34,7 @@ jerks, ring 46 ms each): they share the hologram and the ring. The 64 things in 
 slots cost nothing.
 
 **The jerks are `OZG_Ring.Compute`.** The gaps between them are 252 to 253 ms, the client's
-"at most four times a second", and all but two or three of some thirty fell on a frame that
+"at most four times a second", and all but at most two of some thirty fell on a frame that
 ran the ring (the rest are the frame after). With the ring switched off there are none at the
 same places (worst frame 9 to 11 ms). Standing still does not stop it: the camera's own
 sway moves the spot by more than the 1 cm the ring takes for "the same spot", 0.25 to 0.5
