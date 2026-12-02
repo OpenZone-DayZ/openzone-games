@@ -1,8 +1,10 @@
 // What lies over a card where the window lays it, and a mark's box moved to
 // the part of the card that is seen in play (the owner's word, 2026-11-25: a
-// reader's pencil and a noticer's speck are never under another card). Boxes
+// reader's mark and a noticer's speck are never under another card). Boxes
 // are in pixels of a 200 x 280 card (OZG_MarkPlaces); the sign in a back's
-// pattern is not moved.
+// pattern is not moved. A reader's label on a back keeps its corner, which
+// every fan leaves in sight, and is drawn smaller where the fan is crowded
+// (FitOf, 2026-12-02).
 //
 // The window's fans all spread the same way in a card's own frame: the next
 // card lies to its right, turned on by the fan's step about a pivot below the
@@ -18,6 +20,8 @@ class OZG_Cover
 
     // A few pixels clear of the other card's edge.
     static const float PAD = 3;
+    // The smallest a label is drawn at, of its size.
+    static const float FIT_LEAST = 0.35;
 
     int   CoverKind;
     // The card's size, units.
@@ -102,6 +106,24 @@ class OZG_Cover
             return !Under(x + w * 0.5, y + h * 0.5);
         }
         return true;
+    }
+
+    // The part of its size, 1 at the most, at which a box whose top left
+    // corner stays at (x, y) is seen whole. The strip a fan leaves in sight
+    // narrows evenly down the card: the box is seen while
+    // x + part * w <= SeenWidth(y + part * h) - PAD.
+    float FitOf(float x, float y, float w, float h)
+    {
+        if (CoverKind != FAN)
+            return 1;
+        float above = SeenWidth(y);
+        float below = SeenWidth(y + h);
+        float part = (above - PAD - x) / (w + above - below);
+        if (part > 1)
+            return 1;
+        if (part < FIT_LEAST)
+            return FIT_LEAST;
+        return part;
     }
 
     // The box where it is seen: as it is, else mirrored across the card, up

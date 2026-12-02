@@ -86,7 +86,7 @@ FrameWidgetClass OZG_Card {
    "stretch mode" stretch_w_h
    visible 0
   }
-  ImageWidgetClass OZG_CardPencil {
+  ImageWidgetClass OZG_CardRead {
    ignorepointer 1
    color 1 1 1 1
    position 0 0

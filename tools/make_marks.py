@@ -1,11 +1,10 @@
 # Draws the marks of the game window (card sharp's design §4.4, §4.5). A sign
 # is a fault drawn INTO a back's own pattern, to show to whoever looks closely
-# and not at a glance; the face pencilled small and faint into the top corner
-# of the back is what its reader sees beside it. The kinds, their sizes and
-# inks and the pencil are those of the table mock-up the owner kept on
-# 2026-11-24 (its make_marks.py, outside the repository; the shapes here
-# GROW larger all round, so that they cover what the mock-up's covered); the
-# shade and the nail nick are the design's two more kinds.
+# and not at a glance: that is all a noticer is given. The kinds, their sizes
+# and inks are those of the table mock-up the owner kept on 2026-11-24 (its
+# make_marks.py, outside the repository; the shapes here GROW larger all round,
+# so that they cover what the mock-up's covered); the shade and the nail nick
+# are the design's two more kinds.
 #
 #   dot    a speck of dark ink inside one cell of the lattice
 #   block  block-out: a crossing of the lattice, the next one down its line
@@ -17,10 +16,18 @@
 # A sign is a number 1..99: (sign - 1) % 5 picks the kind and (sign - 1) // 5
 # its place among twenty of that kind, so ninety-nine signs are ninety-nine
 # faults. The places are drawn by lot from the back's lattice, away from its
-# emblem and from the pencil's corner, with fixed seeds: the same every run.
+# emblem and from the corner KEEP, with fixed seeds: the same every run.
 #
-# Every fault and every pencilled face is a picture of one ink on a clear
-# ground, laid over the back where it was drawn, as the mock-up laid it.
+# Every fault is a picture of one ink on a clear ground, laid over the back
+# where it was drawn, as the mock-up laid it.
+#
+# A READER knows the card, and is shown it at a glance (the owner, 2026-12-02;
+# until then the face was pencilled into the back's corner, small and faint,
+# and could not be made out): on a back, the face on a pale LABEL with a gold
+# edge, as the dealer's frame labels the cards it offers, in the corner a fan
+# leaves in sight; on a face, a gold PIN under the index. The label is drawn
+# four times over, for a card upright, lying on either side and turned right
+# round, so that its words stand upright for the player at every seat.
 #
 # On a FACE a sign is a small dark speck in the margin (design §4.5): one
 # picture for every sign, put where the sign says on a line MARGIN in from the
@@ -32,11 +39,13 @@
 # Usage: python -I tools/make_marks.py [--paa <ImageToPAA.exe>] [--no-paa]
 #
 # Reads art/cards/<style>/back.png and the faces art/cards/<style>/c_*.png
-# (tools/make_cards.py). Writes art/marks/<style>_signs.png (the ninety-nine
-# on that back, to look at), art/marks/<style>_specks.png (the ninety-nine
-# specks on one face, and where the faces of the style carry ink),
-# art/marks/_view.png (each kind, a read back and a noticed face, as the
-# mock-up's sheet), build/marks/ozg_marks_ca.png,
+# (tools/make_cards.py, whose font and suits the label is written with). Writes
+# art/marks/<style>_signs.png (the ninety-nine on that back, to look at),
+# art/marks/<style>_specks.png (the ninety-nine specks on one face, and where
+# the faces of the style carry ink), art/marks/_view.png (each kind, a read
+# back, a noticed face and a read face, as the mock-up's sheet),
+# art/marks/_labels.png (some labels, each in its four turns, larger),
+# build/marks/ozg_marks_ca.png,
 # OpenZone_Games/gui/imagesets/ozg_marks.imageset and, given ImageToPAA,
 # ozg_marks_ca.paa beside it, and
 # OpenZone_Games/scripts/5_Mission/OpenZone_Games/OZG_MarkPlaces.c.
@@ -47,19 +56,19 @@ import random
 import subprocess
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import make_cards as cards  # noqa: E402
+
 CARDS = os.path.join(REPO, "art", "cards")
 ART = os.path.join(REPO, "art", "marks")
 BUILD = os.path.join(REPO, "build", "marks")
 SETS = os.path.join(REPO, "OpenZone_Games", "gui", "imagesets")
 CODE = os.path.join(REPO, "OpenZone_Games", "scripts", "5_Mission", "OpenZone_Games", "OZG_MarkPlaces.c")
 IMAGE_TO_PAA = r"E:\Programs\Steam\steamapps\common\DayZ Tools\Bin\ImageToPAA\ImageToPAA.exe"
-# The mock-up's pencil: a hand and the symbols of Windows (art/marks/SOURCES.md).
-HAND = r"C:\Windows\Fonts\segoepr.ttf"
-SYMBOL = r"C:\Windows\Fonts\seguisym.ttf"
 
 SET = "ozg_marks"
 TEXTURE = "OpenZone_Games/gui/imagesets/ozg_marks_ca.paa"
@@ -75,7 +84,6 @@ SIGNS = 99
 RANKS = "23456789TJQKA"
 SUITS = "shdc"
 FACES = [r + u for u in SUITS for r in RANKS]
-SUIT_SIGN = {"s": "\u2660", "h": "\u2665", "d": "\u2666", "c": "\u2663"}
 
 # The lattices of the backs (tools/make_cards.py, back_classic and
 # back_stalker): the step between parallel lines and their slope. A crossing
@@ -86,14 +94,17 @@ LATTICE = {"classic": (14.0, math.tan(math.radians(55))), "stalker": (9.0, math.
 # fault touches: its middle and a radius with room round it.
 FIELD = {"classic": (16, 16, 184, 264), "stalker": (14, 14, 186, 266)}
 EMBLEM = {"classic": (94.5, 145.5, 50.0), "stalker": (100.0, 140.0, 50.0)}
-# The inks: the mock-up's dot, scrape and pencil; a shade a little darker
-# than the ground; a nick in a darker edge colour.
+# The inks: the mock-up's dot and scrape; a shade a little darker than the
+# ground; a nick in a darker edge colour.
 DOT = (18, 8, 8, 235)
 PALE = {"classic": (236, 226, 204, 230), "stalker": (224, 208, 172, 220)}
 SHADE = (0, 0, 0, 64)
 NICK = {"classic": (70, 62, 50, 235), "stalker": (54, 44, 28, 235)}
-PENCIL = (22, 12, 12, 125)
-ROOM = 6                            # kept clear round the emblem and the pencil
+# The corner of a back the reader's pencil took until 2026-12-02: the signs'
+# places were drawn by lot clear of it. The corner stays shut to them, so that
+# every sign stays where it is on cards already marked and noticed.
+KEEP = (15, 24, 83, 58)
+ROOM = 6                            # kept clear round the emblem and that corner
 GAP = {"dot": 22, "block": 22, "cut": 22, "shade": 22, "nick": 12}
 # The mock-up drew at a card's size, pixel by pixel, and Pillow counts a shape's last
 # pixels in whole; drawn larger and reduced, a shape covers as much when it is this
@@ -109,6 +120,48 @@ SPECK_R = 2.2
 MARGIN = 6.0
 SPECK_GAP = 6.5
 CORNER = 13.0
+# The label on a back its reader sees: its box on a card, px, and its picture,
+# about as large as the window draws it (a fan's card is 58 units wide, the
+# stock's 84). The plate inside it: LABEL_M left clear all round, for a turned
+# picture's edge to be soft; a dark line, a gold edge, the pale ground. The
+# rank and the suit are the cards' own (make_cards.py), the suit under the rank
+# where the label stands upright with its card, beside it where the card lies
+# on its side: either way the box on the card is the same narrow one, what a
+# crowded fan leaves in sight.
+LABEL = (5, 6, 62, 116)
+LABEL_PX = (36, 68)
+LABEL_M = 2.0
+LABEL_LINE = 1.6
+LABEL_EDGE = 3.4
+LABEL_R = 9.0
+LABEL_DARK = (30, 22, 14)
+LABEL_GOLD = (232, 176, 44)
+LABEL_PAPER = (252, 247, 233)
+LABEL_RED = (200, 26, 40)
+LABEL_BLACK = (24, 22, 24)
+TALL_TOP, TALL_CAP = 12.0, 46.0     # rank over suit: the top of the rank, its capital height,
+TALL_SUIT_Y, TALL_SUIT = 85.0, 36.0  # the suit's middle and its height
+WIDE_CAP, WIDE_SUIT = 39.0, 35.0    # rank beside suit, with WIDE_GAP between them
+WIDE_GAP = 7.0
+RANK_MOST = 44.0                    # a rank is drawn no wider than this
+# The pin on a face its reader sees: a gold ring round a dark dot, under the
+# index, where no face of either style carries ink; on the trump, whose top end
+# alone comes out from under the stock, in the other top corner.
+PIN = (8, 103, 28, 28)
+PIN_TOP = (164, 10, 28, 28)
+PIN_PX = 24
+PIN_RINGS = ((12.6, "dark"), (11.2, "gold"), (6.8, "dark"), (5.7, "paper"), (3.9, "dark"))
+# The sheet. Its first quarter holds the noticer's pictures, packed as they were while the
+# reader's pencil lay among them (a picture of PENCIL_SLOT a face, until 2026-12-02): those
+# places stay empty, so that every sign lies where it lay and comes out of the texture's
+# compression as it did. The reader's pictures lie in the rest of the sheet, AWAY from the
+# first quarter and LABEL_GAP from one another, for a smaller copy of the texture (a mip
+# level) not to run one into another.
+SHEET = (1024, 1024)
+NOTICER_SHEET = (512, 512)
+PENCIL_SLOT = (68, 34)
+AWAY = 16
+LABEL_GAP = 4
 # What is ink on a face: a pixel this much darker than the paper round it (a
 # median of MEDIAN px), or this much more coloured, in a patch OPEN px across
 # at the least -- the dirt and the creases of a worn face are thinner, and
@@ -150,30 +203,98 @@ def ground(back, x, y):
     return tuple(sum(c[k] for c in px) // len(px) for k in range(3))
 
 
-# ---------------------------------------------------------------- the pencil
+# ---------------------------------------------------------------- the reader's label and pin
 
-def pencil(face):
-    """The face pencilled into the top corner of a back, as the mock-up wrote it: the rank
-    in the hand, the suit's sign beside it a little lower."""
+def rank_mask(rank, cap):
+    """A rank as the cards write it, its capitals `cap` card pixels high: a mask cards.S times
+    larger, cut to its ink, and how far under its top the baseline is."""
+    mask, base = cards.glyphs("10" if rank == "T" else rank, cap, track=-0.03)
+    if mask.width > RANK_MOST * cards.S:
+        mask = mask.resize((int(RANK_MOST * cards.S), mask.height), LANCZOS)
+    return mask, base
+
+
+def suit_mask(suit, size):
+    """A suit `size` card pixels high, as the cards draw it: a mask cards.S times larger, cut
+    to its ink."""
+    n = int(size * cards.S * 1.4)
+    im = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(im)
+    for pts in cards.SHAPES[suit]:
+        d.polygon([(n / 2 + x * size * cards.S, n / 2 + y * size * cards.S) for x, y in pts], fill=255)
+    return im.crop(im.getbbox())
+
+
+def label(face, quarter):
+    """The label of a face for a card turned `quarter` quarters clockwise, as it lies in the
+    CARD's frame: its words stand upright on the screen."""
     rank, suit = face[0], face[1]
-    text = "10" if rank == "T" else rank
-    big = sheet(PENCIL)
-    d = ImageDraw.Draw(big)
-    hand = ImageFont.truetype(HAND, 30 * S)
-    sym = ImageFont.truetype(SYMBOL, 24 * S)
-    d.text((19 * S, 12 * S), text, font=hand, fill=PENCIL)
-    d.text((19 * S + d.textlength(text, font=hand) + S, 20 * S), SUIT_SIGN[suit], font=sym, fill=PENCIL)
-    return reduce(big, PENCIL)
+    wide = quarter % 2 == 1
+    w, h = (LABEL[3], LABEL[2]) if wide else (LABEL[2], LABEL[3])
+    k = cards.S
+    size = (w * k, h * k)
+
+    def box(inset):
+        return (inset * k, inset * k, (w - inset) * k - 1, (h - inset) * k - 1)
+
+    rgb = Image.new("RGB", size, LABEL_DARK)
+    d = ImageDraw.Draw(rgb)
+    for inset, fill in ((LABEL_LINE, LABEL_GOLD), (LABEL_LINE + LABEL_EDGE, LABEL_PAPER)):
+        d.rounded_rectangle(box(LABEL_M + inset), radius=(LABEL_R - inset) * k, fill=fill)
+    alpha = Image.new("L", size, 0)
+    ImageDraw.Draw(alpha).rounded_rectangle(box(LABEL_M), radius=LABEL_R * k, fill=255)
+
+    ink = LABEL_RED if suit in "hd" else LABEL_BLACK
+    if wide:
+        (rm, base), sm = rank_mask(rank, WIDE_CAP), suit_mask(suit, WIDE_SUIT)
+        x = (size[0] - rm.width - int(WIDE_GAP * k) - sm.width) // 2
+        rgb.paste(ink, (x, int((h + WIDE_CAP) / 2 * k) - base), rm)
+        rgb.paste(ink, (x + rm.width + int(WIDE_GAP * k), (size[1] - sm.height) // 2), sm)
+    else:
+        (rm, base), sm = rank_mask(rank, TALL_CAP), suit_mask(suit, TALL_SUIT)
+        rgb.paste(ink, ((size[0] - rm.width) // 2, int((TALL_TOP + TALL_CAP) * k) - base), rm)
+        rgb.paste(ink, ((size[0] - sm.width) // 2, int(TALL_SUIT_Y * k) - sm.height // 2), sm)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    # PIL turns counter-clockwise, as the words must stand against a card turned clockwise.
+    return out.rotate(90 * quarter, expand=True).resize(LABEL_PX, LANCZOS)
 
 
-def union_box(images):
-    """The box all of them cover, a pixel round it: (x0, y0, x1, y1), x1 and y1 past it."""
-    boxes = [im.getchannel("A").getbbox() for im in images]
-    x0 = max(0, min(b[0] for b in boxes) - 1)
-    y0 = max(0, min(b[1] for b in boxes) - 1)
-    x1 = min(W, max(b[2] for b in boxes) + 1)
-    y1 = min(H, max(b[3] for b in boxes) + 1)
-    return x0, y0, x1, y1
+def pin():
+    """The pin: rings of PIN_RINGS about the middle of its box."""
+    n = PIN[2] * cards.S
+    inks = {"dark": LABEL_DARK, "gold": LABEL_GOLD, "paper": LABEL_PAPER}
+
+    def disc(image, r, fill):
+        c = n / 2
+        ImageDraw.Draw(image).ellipse((c - r * cards.S, c - r * cards.S, c + r * cards.S, c + r * cards.S), fill=fill)
+
+    rgb = Image.new("RGB", (n, n), LABEL_DARK)
+    for r, name in PIN_RINGS:
+        disc(rgb, r, inks[name])
+    alpha = Image.new("L", (n, n), 0)
+    disc(alpha, PIN_RINGS[0][0], 255)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out.resize((PIN_PX, PIN_PX), LANCZOS)
+
+
+def laid(card, picture, box):
+    """A card with a picture laid on it at a box, as the window lays it."""
+    out = card.copy()
+    out.alpha_composite(picture.resize((box[2], box[3]), LANCZOS), (box[0], box[1]))
+    return out
+
+
+def labels_sheet(faces):
+    """Some labels three times larger: a column a face, a row a turn of the card."""
+    w, h = LABEL_PX[0] * 3, LABEL_PX[1] * 3
+    out = Image.new("RGB", (len(faces) * (w + 18) + 18, 4 * (h + 18) + 18), (70, 20, 30))
+    for k, face in enumerate(faces):
+        for q in range(4):
+            big = label(face, q).resize((w, h), LANCZOS)
+            out.paste(big, (18 + k * (w + 18), 18 + q * (h + 18)), big)
+    return out
 
 
 # ---------------------------------------------------------------- places
@@ -216,7 +337,7 @@ def candidates(style, kind, keep):
 
 
 def places(style, kind, keep):
-    """Twenty places of a kind on a back, drawn by lot, GAP apart."""
+    """Twenty places of a kind on a back, drawn by lot, GAP apart, clear of the box `keep`."""
     rng = random.Random("%s:%s" % (style, kind))
     pool = candidates(style, kind, keep)
     rng.shuffle(pool)
@@ -437,22 +558,45 @@ def pack(pieces, size):
     return spots
 
 
-def atlas(pieces):
-    """The pieces on the smallest sheet of the three that takes them, each with a pixel of
-    its own ink round it, clear."""
-    for size in ((512, 512), (1024, 512), (1024, 1024)):
-        spots = pack(pieces, size)
-        if spots:
-            break
-    else:
-        raise SystemExit("error: the marks do not fit a sheet of 1024 x 1024")
-    out = Image.new("RGBA", size, (0, 0, 0, 0))
+def shelves(pieces, regions):
+    """Pieces laid in shelves over regions (x0, y0, x1, y1), the tallest first, LABEL_GAP
+    apart, one region after another; None when they do not fit."""
+    order = sorted(pieces, key=lambda n: (-pieces[n].height, n))
+    spots, k = {}, 0
+    for x0, y0, x1, y1 in regions:
+        x, y, row = x0, y0, 0
+        while k < len(order):
+            w, h = pieces[order[k]].size
+            if x + w > x1:
+                x, y, row = x0, y + row + LABEL_GAP, 0
+            if y + h > y1:
+                break
+            spots[order[k]] = (x, y)
+            x, row, k = x + w + LABEL_GAP, max(row, h), k + 1
+    return spots if k == len(order) else None
+
+
+def atlas(noticer, reader):
+    """The sheet: the noticer's pictures in its first quarter, the reader's in the rest, each
+    with a pixel of its own colour round it, clear."""
+    slots = dict(noticer)
+    slots.update(("p_" + face, Image.new("RGBA", PENCIL_SLOT)) for face in FACES)
+    packed = pack(slots, NOTICER_SHEET)
+    spots = shelves(reader, ((NOTICER_SHEET[0] + AWAY, 2, SHEET[0] - 2, NOTICER_SHEET[1]),
+                             (2, NOTICER_SHEET[1] + AWAY, SHEET[0] - 2, SHEET[1] - 2)))
+    if not packed or not spots:
+        raise SystemExit("error: the marks do not fit a sheet of %d x %d" % SHEET)
+    spots.update((name, packed[name]) for name in noticer)
+    pieces = dict(noticer)
+    pieces.update(reader)
+    out = Image.new("RGBA", SHEET, (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
-    for name, (x, y) in spots.items():
+    for name in sorted(spots):
+        x, y = spots[name]
         im = pieces[name]
         d.rectangle((x - 1, y - 1, x + im.width, y + im.height), fill=im.getpixel((0, 0))[:3] + (0,))
         out.paste(im, (x, y))
-    return out, spots
+    return out, spots, pieces
 
 
 def signs_sheet(faulted):
@@ -467,8 +611,8 @@ def signs_sheet(faulted):
 
 
 def view_sheet(rows):
-    """A row a style: the back, a fault of each kind, a read back, a noticed face; at
-    their size and as small as a fan shows them, as the mock-up's sheet."""
+    """A row a style: the back, a fault of each kind, a read back, a noticed face, a read
+    face; at their size and as small as a fan shows them, as the mock-up's sheet."""
     n = len(rows[0])
     out = Image.new("RGB", (n * 210 + n * 80, len(rows) * 300 - 10), (45, 45, 45))
     for r, shown in enumerate(rows):
@@ -496,10 +640,10 @@ CODE_TOP = """// GENERATED by tools/make_marks.py -- edit the script, not this f
 //
 // Where the game window draws a mark (card sharp's design §4.4, §4.5), in
 // pixels of a 200 x 280 card: on a back, the box of each sign's picture in
-// set:ozg_marks, by the style of the back, and the box of the pencilled
-// face; on a face, the box of the speck each sign puts in its margin, by the
-// style of the face. A style with no signs here (another mod's deck) shows
-// the pencil alone and no speck.
+// set:ozg_marks, by the style of the back, and the box of a reader's label;
+// on a face, the box of the speck each sign puts in its margin, by the style
+// of the face, and the box of a reader's pin. A style with no signs here
+// (another mod's deck) shows a reader's label and pin alone, and no speck.
 class OZG_MarkPlaces
 {
     static const string IMAGESET = "ozg_marks";
@@ -514,10 +658,19 @@ class OZG_MarkPlaces
         return BoxOf(style + "_s" + sign.ToString(), x, y, w, h);
     }
 
-    // The box the pencil writes a face in, the same for every face.
-    static bool PencilBox(out int x, out int y, out int w, out int h)
+    // The box of the label a reader sees on a back, the same for every face.
+    static bool LabelBox(out int x, out int y, out int w, out int h)
     {
-        return BoxOf("pencil", x, y, w, h);
+        return BoxOf("label", x, y, w, h);
+    }
+
+    // The box of the pin a reader sees on a face; `trump`: on the trump, whose
+    // top end alone comes out from under the stock.
+    static bool PinBox(bool trump, out int x, out int y, out int w, out int h)
+    {
+        if (trump)
+            return BoxOf("pin_top", x, y, w, h);
+        return BoxOf("pin", x, y, w, h);
     }
 
     static string SignImage(string style, int sign)
@@ -525,9 +678,18 @@ class OZG_MarkPlaces
         return "set:" + IMAGESET + " image:" + style + "_s" + sign.ToString();
     }
 
-    static string PencilImage(string face)
+    // The label of `face` for a card turned `quarter` quarters clockwise (0 to
+    // 3): its words stand upright on the screen.
+    static string LabelImage(int quarter, string face)
     {
-        return "set:" + IMAGESET + " image:p_" + face;
+        string name = "r" + quarter.ToString();
+        name = name + "_" + face;
+        return "set:" + IMAGESET + " image:" + name;
+    }
+
+    static string PinImage()
+    {
+        return "set:" + IMAGESET + " image:pin";
     }
 
     // The box of the speck sign `sign` puts on a face of `style`; false:
@@ -578,7 +740,8 @@ CODE_END = """    }
 
 
 def code(boxes):
-    keys = ["pencil"] + ["%s_s%d" % (st, n) for st in STYLES for n in range(1, SIGNS + 1)]
+    keys = ["label", "pin", "pin_top"]
+    keys += ["%s_s%d" % (st, n) for st in STYLES for n in range(1, SIGNS + 1)]
     keys += ["%s_f%d" % (st, n) for st in STYLES for n in range(1, SIGNS + 1)]
     body = ['        PutBox("%s", %d, %d, %d, %d);' % ((k,) + tuple(boxes[k])) for k in keys]
     return CODE_TOP + "\n".join(body) + "\n" + CODE_END
@@ -592,40 +755,40 @@ def main():
         paa = sys.argv[sys.argv.index("--paa") + 1]
     if "--no-paa" in sys.argv or not os.path.isfile(paa):
         paa = None
-    for font in (HAND, SYMBOL):
-        if not os.path.isfile(font):
-            raise SystemExit("error: the pencil's font is missing: " + font)
     for folder in (ART, BUILD, SETS):
         os.makedirs(folder, exist_ok=True)
 
-    pieces, boxes = {}, {}
-    pencils = {face: pencil(face) for face in FACES}
-    keep = union_box(list(pencils.values()))
-    for face, img in pencils.items():
-        pieces["p_" + face] = img.crop(keep)
-    boxes["pencil"] = (keep[0], keep[1], keep[2] - keep[0], keep[3] - keep[1])
+    noticer, reader, boxes = {}, {}, {}
+    for face in FACES:
+        for quarter in range(4):
+            reader["r%d_%s" % (quarter, face)] = label(face, quarter)
+    pin_pic = pin()
+    reader["pin"] = pin_pic
+    boxes["label"], boxes["pin"], boxes["pin_top"] = LABEL, PIN, PIN_TOP
+    labels_sheet(("Kh", "Td", "As", "6c", "9s", "Qd", "Jc", "2h")).save(os.path.join(ART, "_labels.png"))
 
     speck_pic, speck_cut = speck()
-    pieces["speck"] = speck_pic
+    noticer["speck"] = speck_pic
     rows = []
     for style in STYLES:
         back = Image.open(os.path.join(CARDS, style, "back.png")).convert("RGBA")
         if back.size != (W, H):
             raise SystemExit("error: the %s back is %s, not %d x %d" % (style, back.size, W, H))
-        spots = {kind: places(style, kind, keep) for kind in KINDS}
+        spots = {kind: places(style, kind, KEEP) for kind in KINDS}
         faulted, firsts = [], {}
         for sign in range(1, SIGNS + 1):
             full, kind = fault(style, back, sign, spots)
             name = "%s_s%d" % (style, sign)
-            pieces[name], boxes[name] = cut_out(full)
+            noticer[name], boxes[name] = cut_out(full)
             on = back.copy()
             on.alpha_composite(full)
             faulted.append(on)
             firsts.setdefault(kind, on)
         signs_sheet(faulted).save(os.path.join(ART, "%s_signs.png" % style))
-        read = firsts["cut"].copy()
-        read.alpha_composite(pencils["Kh"])
+        read = laid(firsts["cut"], label("Kh", 0), LABEL)
         ink, faces = inked(style)
+        if ink.crop((PIN[0], PIN[1], PIN[0] + PIN[2], PIN[1] + PIN[3])).getbbox():
+            raise SystemExit("error: %s: a face carries ink where the reader's pin goes" % style)
         specks, spacing = speck_places(style, ink)
         for sign, place in enumerate(specks, start=1):
             boxes["%s_f%d" % (style, sign)] = speck_box(speck_cut, place)
@@ -633,12 +796,13 @@ def main():
         noticed = Image.open(os.path.join(CARDS, style, "c_Kh.png")).convert("RGBA")
         x, y, _, _ = boxes["%s_f1" % style]
         noticed.alpha_composite(speck_pic, (x, y))
-        rows.append([back] + [firsts[k] for k in KINDS] + [read, noticed])
+        known = laid(Image.open(os.path.join(CARDS, style, "c_Kh.png")).convert("RGBA"), pin_pic, PIN)
+        rows.append([back] + [firsts[k] for k in KINDS] + [read, noticed, known])
         print("%s: %d signs, %d places of each kind; %d specks round %d faces, %.1f px apart"
               % (style, SIGNS, PER_KIND, SIGNS, faces, spacing))
     view_sheet(rows).save(os.path.join(ART, "_view.png"))
 
-    sheet_img, spots = atlas(pieces)
+    sheet_img, spots, pieces = atlas(noticer, reader)
     png = os.path.join(BUILD, SET + "_ca.png")
     sheet_img.save(png)
     with io.open(os.path.join(SETS, SET + ".imageset"), "w", encoding="utf-8", newline="\n") as f:

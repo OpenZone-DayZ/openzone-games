@@ -514,11 +514,12 @@ def card():
               [("visible", 0)]),
         image("OZG_CardFace", f(fx, fy, fw, fh), 3),
         # The marks (tools/make_marks.py), placed by the script in pixels
-        # inside the frame, so that they turn with the card: on a back the
-        # sign of a card read or noticed, and a read card's pencilled face; on
-        # a face, in the same sign picture, a noticed card's speck.
+        # inside the frame, so that they turn with the card. The sign: on a
+        # back the fault of a card read or noticed; on a face a noticed card's
+        # speck. The read: what a reader alone is shown -- on a back the label
+        # with the face, on a face the pin.
         image("OZG_CardSign", exact(0, 0, 1, 1), 4, None, "1 1 1 1", [("visible", 0)]),
-        image("OZG_CardPencil", exact(0, 0, 1, 1), 5, None, "1 1 1 1", [("visible", 0)]),
+        image("OZG_CardRead", exact(0, 0, 1, 1), 5, None, "1 1 1 1", [("visible", 0)]),
     ]
     return block("FrameWidgetClass", "OZG_Card",
                  [("ignorepointer", 1), ("clipchildren", 0)] + exact(0, 0, 100, 100) + [("priority", 1)], kids)

@@ -1388,6 +1388,11 @@ class OZG_Durak : OZG_Game
         // up already.
         if (m_S.StockCards.Count() > 1)
             ReadOne(-1, m_S.StockCards[0], uid, into);
+        // Faces: what lies face up for the seat.
+        array<string> faces = new array<string>();
+        FacesSeenBy(seat, faces);
+        for (int k = 0; k < faces.Count(); k++)
+            ReadFace(faces[k], uid, into);
     }
 
     protected void ReadOne(int where, string card, string uid, array<ref OZG_WRead> into)
@@ -1395,7 +1400,42 @@ class OZG_Durak : OZG_Game
         OZG_DealCard rec = DealtCard(card);
         if (!rec || !rec.ReadBy(uid))
             return;
-        into.Insert(OZG_WRead.Make(where, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+        into.Insert(OZG_WRead.MakeBack(where, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+    }
+
+    protected void ReadFace(string card, string uid, array<ref OZG_WRead> into)
+    {
+        OZG_DealCard rec = DealtCard(card);
+        if (!rec || !rec.ReadBy(uid))
+            return;
+        into.Insert(OZG_WRead.MakeFace(card, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+    }
+
+    // The cards that lie face up for a seat: its own hand, every hand laid
+    // open, the table, the trump while it lies under the stock (the window
+    // draws it there only then).
+    protected void FacesSeenBy(int seat, array<string> into)
+    {
+        into.Clear();
+        if (!m_S)
+            return;
+        int i;
+        int mine = IndexOfSeat(seat);
+        for (i = 0; i < m_S.SeatList.Count(); i++)
+        {
+            if (i != mine && !ChoseOpen(i))
+                continue;
+            array<string> held = m_S.SeatList[i].Held;
+            for (int h = 0; h < held.Count(); h++)
+                into.Insert(held[h]);
+        }
+        for (i = 0; i < m_S.AttackCards.Count(); i++)
+        {
+            into.Insert(m_S.AttackCards[i]);
+            into.Insert(m_S.DefenceCards[i]);
+        }
+        if (m_S.StockCards.Count() > 0)
+            into.Insert(m_S.TrumpCard);
     }
 
     protected OZG_DealCard DealtCard(string card)
@@ -1438,25 +1478,11 @@ class OZG_Durak : OZG_Game
         }
         if (m_S.StockCards.Count() > 1)
             NoticeBack(-1, m_S.StockCards[0], uid, into);
-        // Faces: the seat's own hand, every hand laid open, the table, the
-        // trump while it lies under the stock (the window draws it there only
-        // then).
-        int mine = IndexOfSeat(seat);
-        for (i = 0; i < m_S.SeatList.Count(); i++)
-        {
-            if (i != mine && !ChoseOpen(i))
-                continue;
-            array<string> held = m_S.SeatList[i].Held;
-            for (h = 0; h < held.Count(); h++)
-                NoticeFace(held[h], uid, into);
-        }
-        for (i = 0; i < m_S.AttackCards.Count(); i++)
-        {
-            NoticeFace(m_S.AttackCards[i], uid, into);
-            NoticeFace(m_S.DefenceCards[i], uid, into);
-        }
-        if (m_S.StockCards.Count() > 0)
-            NoticeFace(m_S.TrumpCard, uid, into);
+        // Faces: what lies face up for the seat.
+        array<string> faces = new array<string>();
+        FacesSeenBy(seat, faces);
+        for (i = 0; i < faces.Count(); i++)
+            NoticeFace(faces[i], uid, into);
     }
 
     protected void NoticeBack(int where, string card, string uid, array<ref OZG_WNotice> into)
@@ -1470,7 +1496,7 @@ class OZG_Durak : OZG_Game
     protected void NoticeFace(string card, string uid, array<ref OZG_WNotice> into)
     {
         OZG_DealCard rec = DealtCard(card);
-        if (!rec || !rec.NoticedBy(uid))
+        if (!rec || !rec.NoticedBy(uid) || rec.ReadBy(uid))
             return;
         into.Insert(OZG_WNotice.MakeFace(card, rec.Look, rec.Sign));
     }

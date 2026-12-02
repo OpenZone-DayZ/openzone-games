@@ -668,6 +668,11 @@ class OZG_CardGame : OZG_Game
         string top = StockTop();
         if (top != "")
             ReadOne(-1, top, uid, into);
+        // Faces: what lies face up for the seat.
+        array<string> faces = new array<string>();
+        FacesSeenBy(seat, faces);
+        for (int k = 0; k < faces.Count(); k++)
+            ReadFace(faces[k], uid, into);
     }
 
     protected void ReadOne(int where, string card, string uid, array<ref OZG_WRead> into)
@@ -675,7 +680,41 @@ class OZG_CardGame : OZG_Game
         OZG_DealCard rec = RecOf(card);
         if (!rec || !rec.ReadBy(uid))
             return;
-        into.Insert(OZG_WRead.Make(where, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+        into.Insert(OZG_WRead.MakeBack(where, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+    }
+
+    protected void ReadFace(string card, string uid, array<ref OZG_WRead> into)
+    {
+        OZG_DealCard rec = RecOf(card);
+        if (!rec || !rec.ReadBy(uid))
+            return;
+        into.Insert(OZG_WRead.MakeFace(card, rec.Look, OZG_Cards.FaceOf(card), rec.Sign));
+    }
+
+    // The cards that lie face up for a seat: its own hand, every hand lying
+    // open, the table.
+    protected void FacesSeenBy(int seat, array<string> into)
+    {
+        into.Clear();
+        array<string> cards = new array<string>();
+        int h;
+        int mine = IndexOfSeatNo(seat);
+        if (mine >= 0)
+        {
+            FaceDownAt(mine, cards);
+            for (h = 0; h < cards.Count(); h++)
+                into.Insert(cards[h]);
+        }
+        int n = SeatsIn();
+        for (int i = 0; i < n; i++)
+        {
+            FaceUpAt(i, cards);
+            for (h = 0; h < cards.Count(); h++)
+                into.Insert(cards[h]);
+        }
+        TableUp(cards);
+        for (h = 0; h < cards.Count(); h++)
+            into.Insert(cards[h]);
     }
 
     override bool AddNoticer(string card, string uid)
@@ -710,21 +749,8 @@ class OZG_CardGame : OZG_Game
         string top = StockTop();
         if (top != "")
             NoticeBack(-1, top, uid, into);
-        // Faces: the seat's own hand, every hand lying open, the table.
-        int mine = IndexOfSeatNo(seat);
-        if (mine >= 0)
-        {
-            FaceDownAt(mine, cards);
-            for (h = 0; h < cards.Count(); h++)
-                NoticeFace(cards[h], uid, into);
-        }
-        for (i = 0; i < n; i++)
-        {
-            FaceUpAt(i, cards);
-            for (h = 0; h < cards.Count(); h++)
-                NoticeFace(cards[h], uid, into);
-        }
-        TableUp(cards);
+        // Faces: what lies face up for the seat.
+        FacesSeenBy(seat, cards);
         for (h = 0; h < cards.Count(); h++)
             NoticeFace(cards[h], uid, into);
     }
@@ -740,7 +766,7 @@ class OZG_CardGame : OZG_Game
     protected void NoticeFace(string card, string uid, array<ref OZG_WNotice> into)
     {
         OZG_DealCard rec = RecOf(card);
-        if (!rec || !rec.NoticedBy(uid))
+        if (!rec || !rec.NoticedBy(uid) || rec.ReadBy(uid))
             return;
         into.Insert(OZG_WNotice.MakeFace(card, rec.Look, rec.Sign));
     }

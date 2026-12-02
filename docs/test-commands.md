@@ -151,11 +151,26 @@ Without the gesture, the server's half of it:
     oz_games {"op":"craft","what":"study","face":"As"}  the end of "Study closely" on the ace of spades you carry
     oz_games {"op":"markof","in":"me","face":"all"}     every marked card you carry: sign, by you, read and noticed by you
 
-At the table, with the window open, every back you read in another seat's fan and on
-the stock carries its fault and your pencil:
+At the table, with the window open, you are shown what you read at a glance (2026-12-02;
+until then a faint pencil, not to be made out). Every back you read in another seat's fan
+and on top of the stock (of ochko's deck and of preferans's talon too) carries its fault and
+a pale label with the face, upright for you at every seat, smaller in a crowded fan. Every
+face you read -- in your hand, in a hand laid open, on the table, the trump -- carries a gold
+pin under its index (the trump, half under the stock, in its other top corner):
 
     oz_games {"op":"mark","id":"<id>","face":"all"}     every card of a laid-out game marked by you
-    oz_games {"op":"reads","id":"<id>","seat":"0"}      what seat 0's player reads now
+    oz_games {"op":"reads","id":"<id>","seat":"0"}      what seat 0's player reads now: <seat>:<face>/<sign> on a back (-1 the stock's top), f<card>/<sign> on a face
+
+Who knows and who only noticed, side by side: one table where you notice every card and
+read some of them. The labels and the pins lie on those you read alone; the rest show what
+they always showed a noticer, the fault in the back and the speck on the face (next section):
+
+    oz_games {"op":"mark","id":"<id>","face":"all","who":"marker1"}    every card marked by an id that sits nowhere
+    oz_games {"op":"noticer","id":"<id>","face":"all"}                  you notice every one
+    oz_games {"op":"mark","id":"<id>","face":"As"}                      and read this one: again for Ah, Kd, Qc, Ts, 9h, 6d
+    oz_games {"op":"ask","id":"<id>","ask":"deal"}                      a deal takes the marks into the game
+    oz_games {"op":"reads","id":"<id>","seat":"0"}
+    oz_games {"op":"notices","id":"<id>","seat":"0"}                    none of those seven
 
 `Cheating` 0 in `OZ_Games_Settings.json` switches all of it off: nothing is marked,
 studied or drawn.
@@ -167,7 +182,7 @@ A player dealt deal after deal with marked cards he does not read begins to noti
 percent more a deal (`NoticeStep`) up to forty (`NoticeMax`); a success is one card,
 picked at random among the deal's marked cards he neither reads nor notices. Nothing is
 said to him. From then on, at the table, its back shows him its sign in the pattern (no
-pencil: he does not know the face), and its face -- in his hand, on the table, as the
+label: he does not know the face), and its face -- in his hand, on the table, as the
 trump -- a small dark speck just inside the edge, where that sign puts it. What he
 noticed stays on the card; the count of deals starts again with every restart and every
 game laid out anew.

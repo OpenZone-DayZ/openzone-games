@@ -1614,6 +1614,19 @@ class OZG_GameMenu : UIScriptedMenu
         return -1;
     }
 
+    // Does this player read the card `card`, which lies face up in the window?
+    protected bool ReadsFace(string card)
+    {
+        if (!m_V || !m_V.Reads || card == "")
+            return false;
+        for (int i = 0; i < m_V.Reads.Count(); i++)
+        {
+            if (m_V.Reads[i].CardName == card)
+                return true;
+        }
+        return false;
+    }
+
     // The notice on the face of the card `card`, wherever it lies face up
     // for this player; -1: none.
     protected int NoticeOn(string card)
@@ -1649,28 +1662,88 @@ class OZG_GameMenu : UIScriptedMenu
         pic.Show(true);
     }
 
-    // A read on a back of w x h units: the sign where its fault lies and the
-    // face in pencil in the top corner (design §4.4), moved where the card is
-    // seen when another lies over it (`cover`, OZG_Cover; null: nothing does).
-    protected void MarkBack(Widget card, float w, float h, OZG_WRead r, OZG_Cover cover = null)
+    // How many quarters clockwise a card turned by `turn` degrees stands from
+    // upright, to the nearest: 0 to 3.
+    protected int QuarterOf(float turn)
+    {
+        float t = turn;
+        while (t < -45)
+            t = t + 360;
+        while (t >= 315)
+            t = t - 360;
+        if (t < 45)
+            return 0;
+        if (t < 135)
+            return 1;
+        if (t < 225)
+            return 2;
+        return 3;
+    }
+
+    // A read on a back of w x h units turned by `turn`: the sign where its
+    // fault lies, and the face on a label in the back's top left corner, its
+    // words upright for the player however the card is turned (design §4.4) --
+    // smaller where the next card of a fan leaves less of the back in sight
+    // (`cover`, OZG_Cover; null: nothing lies over it).
+    protected void MarkBack(Widget card, float w, float h, float turn, OZG_WRead r, OZG_Cover cover = null)
     {
         SignBack(card, w, h, r.Look, r.Sign);
-        ImageWidget pencil = ImageWidget.Cast(card.FindAnyWidget("OZG_CardPencil"));
-        if (!pencil)
+        ImageWidget label = ImageWidget.Cast(card.FindAnyWidget("OZG_CardRead"));
+        if (!label)
             return;
         int x;
         int y;
         int bw;
         int bh;
-        if (!OZG_MarkPlaces.PencilBox(x, y, bw, bh))
+        if (!OZG_MarkPlaces.LabelBox(x, y, bw, bh))
+            return;
+        if (cover)
+        {
+            float part = cover.FitOf(x, y, bw, bh);
+            bw = Math.Round(bw * part);
+            bh = Math.Round(bh * part);
+        }
+        int quarter = QuarterOf(turn);
+        LayMark(label, OZG_MarkPlaces.LabelImage(quarter, r.Face), w, h, x, y, bw, bh);
+    }
+
+    // The mark of the card `card`, which lies face up for this player, on its
+    // face of w x h units: a card that is read carries the pin, one that is
+    // only noticed its speck (design §4.4, §4.5).
+    protected void MarkFace(Widget pic, float w, float h, string card, OZG_Cover cover = null)
+    {
+        if (ReadsFace(card))
+        {
+            PinFace(pic, w, h, cover);
+            return;
+        }
+        int noticeNo = NoticeOn(card);
+        if (noticeNo >= 0)
+            SpeckFace(pic, w, h, m_V.Notices[noticeNo], cover);
+    }
+
+    // A card this player reads on its face of w x h units: a gold pin under
+    // the index (design §4.4), on the trump in its other top corner. Moved
+    // where the card is seen when another lies over it (`cover`, OZG_Cover).
+    protected void PinFace(Widget card, float w, float h, OZG_Cover cover = null)
+    {
+        ImageWidget pic = ImageWidget.Cast(card.FindAnyWidget("OZG_CardRead"));
+        if (!pic)
+            return;
+        bool trump = cover && cover.CoverKind == OZG_Cover.TOP;
+        int x;
+        int y;
+        int bw;
+        int bh;
+        if (!OZG_MarkPlaces.PinBox(trump, x, y, bw, bh))
             return;
         if (cover)
             cover.PutSeen(x, y, bw, bh);
-        LayMark(pencil, OZG_MarkPlaces.PencilImage(r.Face), w, h, x, y, bw, bh);
+        LayMark(pic, OZG_MarkPlaces.PinImage(), w, h, x, y, bw, bh);
     }
 
     // A sign on a back of w x h units, the fault where it lies in the back's
-    // pattern (design §4.5): beside a reader's pencil, and all that a noticer
+    // pattern (design §4.5): beside a reader's label, and all that a noticer
     // sees there.
     protected void SignBack(Widget card, float w, float h, int look, int sign)
     {
@@ -2101,7 +2174,7 @@ class OZG_GameMenu : UIScriptedMenu
 
     // A fan of backs: `count` cards about (x, y), turned by `turn`, the cards'
     // own looks in `looks` (the lowest first), the hand of the seat `seat`: a
-    // back this player reads there carries its mark (design §4.4), a back he
+    // back this player reads there carries its label (design §4.4), a back he
     // notices its sign (§4.5).
     protected void PaintFan(float x, float y, float turn, float scale, int count, array<int> looks, int seat)
     {
@@ -2145,7 +2218,7 @@ class OZG_GameMenu : UIScriptedMenu
             if (i < count - 1)
                 over = OZG_Cover.MakeFan(r, spread, w, h);
             if (card && readNo >= 0)
-                MarkBack(card, w, h, m_V.Reads[readNo], over);
+                MarkBack(card, w, h, a + turn, m_V.Reads[readNo], over);
             if (card && noticeNo >= 0)
                 SignBack(card, w, h, look, m_V.Notices[noticeNo].Sign);
         }
@@ -2252,18 +2325,17 @@ class OZG_GameMenu : UIScriptedMenu
             {
                 string trump = "c_" + OZG_Cards.FaceOf(m_Pub.TrumpCard);
                 Widget trumpPic = Card(m_TablePics, PictureOf(trump, m_Pub.TrumpLook), tx, ty, pw, ph, 90, 0, true, SLOT_TRUMP, REGION_STOCK);
-                // A trump this player notices shows its speck (design §4.5),
-                // on the top end that comes out from under the stock (turned
-                // a quarter clockwise, its top points right).
-                int trumpNotice = NoticeOn(m_Pub.TrumpCard);
+                // The trump's mark, for who reads or notices it (design
+                // §4.4, §4.5), on the top end that comes out from under the
+                // stock (turned a quarter clockwise, its top points right).
                 OZG_Cover underStock = null;
                 if (m_Pub.StockCount > 1)
                 {
                     float sticks = tx + ph * 0.5 - (m_Look.StockX + pw);
                     underStock = OZG_Cover.MakeTop(sticks / ph);
                 }
-                if (trumpPic && trumpNotice >= 0)
-                    SpeckFace(trumpPic, pw, ph, m_V.Notices[trumpNotice], underStock);
+                if (trumpPic)
+                    MarkFace(trumpPic, pw, ph, m_Pub.TrumpCard, underStock);
             }
             else
             {
@@ -2286,7 +2358,7 @@ class OZG_GameMenu : UIScriptedMenu
             float sx = m_Look.StockX - k * 1.2 + pw * 0.5;
             float sy = m_Look.StockY - k * 1.6 + ph * 0.5;
             Widget layer = Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
-            // The top card: a back this player reads carries its mark (design
+            // The top card: a back this player reads carries its label (design
             // §4.4), a back he notices its sign (§4.5).
             int topRead = -1;
             int topNotice = -1;
@@ -2295,7 +2367,7 @@ class OZG_GameMenu : UIScriptedMenu
             if (k == layers - 1 && topRead < 0)
                 topNotice = NoticeAt(-1, look, stockNoticed);
             if (layer && topRead >= 0)
-                MarkBack(layer, pw, ph, m_V.Reads[topRead]);
+                MarkBack(layer, pw, ph, 0, m_V.Reads[topRead]);
             if (layer && topNotice >= 0)
                 SignBack(layer, pw, ph, look, m_V.Notices[topNotice].Sign);
         }
@@ -2391,14 +2463,13 @@ class OZG_GameMenu : UIScriptedMenu
             string beaten = "";
             if (i < m_Pub.DefenceCards.Count())
                 beaten = m_Pub.DefenceCards[i];
-            // A card of the table this player notices shows its speck (design
-            // §4.5), clear of the card that beat it.
-            int attackNotice = NoticeOn(m_Pub.AttackCards[i]);
+            // The mark of a card of the table, for who reads or notices it
+            // (design §4.4, §4.5), clear of the card that beat it.
             OZG_Cover underBeat = null;
             if (beaten != "")
                 underBeat = OZG_Cover.MakeBout(ox, oy, 12, w, h);
-            if (attackPic && attackNotice >= 0)
-                SpeckFace(attackPic, w, h, m_V.Notices[attackNotice], underBeat);
+            if (attackPic)
+                MarkFace(attackPic, w, h, m_Pub.AttackCards[i], underBeat);
             m_AtkX.Insert(cx);
             m_AtkY.Insert(cy);
             m_AtkW.Insert(w);
@@ -2408,9 +2479,8 @@ class OZG_GameMenu : UIScriptedMenu
                 string beatenFace = "c_" + OZG_Cards.FaceOf(beaten);
                 int beatenLook = LookAt(m_Pub.DefenceLooks, i);
                 Widget beatenPic = Card(m_TablePics, PictureOf(beatenFace, beatenLook), cx + ox, cy + oy, w, h, 12, 0, true, SlotOfBout(i, true));
-                int beatenNotice = NoticeOn(beaten);
-                if (beatenPic && beatenNotice >= 0)
-                    SpeckFace(beatenPic, w, h, m_V.Notices[beatenNotice]);
+                if (beatenPic)
+                    MarkFace(beatenPic, w, h, beaten);
             }
         }
     }
@@ -2500,14 +2570,12 @@ class OZG_GameMenu : UIScriptedMenu
             Widget pic = Card(m_HandPics, PictureOf(cardFace, cardLook), x, y, m_Look.CardW, m_Look.CardH, a, glow, true, SlotOfHand(i));
             if (!pic)
                 continue;
-            // A card of the hand this player notices shows its speck (design
-            // §4.5), on the left side the next card leaves.
-            int handNotice = NoticeOn(card);
+            // The mark of a card of the hand, for who reads or notices it
+            // (design §4.4, §4.5), on the left side the next card leaves.
             OZG_Cover nextOver = null;
             if (i < n - 1)
                 nextOver = OZG_Cover.MakeFan(r, spread, m_Look.CardW, m_Look.CardH);
-            if (handNotice >= 0)
-                SpeckFace(pic, m_Look.CardW, m_Look.CardH, m_V.Notices[handNotice], nextOver);
+            MarkFace(pic, m_Look.CardW, m_Look.CardH, card, nextOver);
             m_HandW.Insert(pic);
             m_HandCodes.Insert(card);
             m_HandX.Insert(x);
@@ -3512,8 +3580,8 @@ class OZG_GameMenu : UIScriptedMenu
                 glow = m_Look.SleightGlow;
             Widget tile = Card(m_DealPics, PictureOfBack(c.Look), x, y, m_Look.FanW, m_Look.FanH, 0, glow, true, SlotOfTile(c.Key));
             // His mark in the back's pattern, and the face he knows written
-            // on a label in its corner, as the mock-up of the deal drew it:
-            // a choice he must read at a glance, not the table's faint pencil.
+            // on a label in its corner, as the mock-up of the deal drew it: a
+            // choice he must read at a glance.
             if (tile)
                 SignBack(tile, m_Look.FanW, m_Look.FanH, c.Look, c.Sign);
             FaceLabel(c.Face, x - m_Look.FanW * 0.5 + 2, y - m_Look.FanH * 0.5 + 3);
@@ -4521,9 +4589,10 @@ class OZG_GameMenu : UIScriptedMenu
     }
 
     // A fan of faces at a seat round the table: a little larger than backs, a
-    // face this player may play lit (the dummy), the signs he notices on the
-    // faces drawn on them (card sharp's design §4.5); `keyed`: each face takes
-    // the key of its place in the fan (SlotOfFan), for the flights.
+    // face this player may play lit (the dummy), the marks read and noticed
+    // on the faces drawn on them (card sharp's design §4.4, §4.5);
+    // `keyed`: each face takes the key of its place in the fan (SlotOfFan),
+    // for the flights.
     protected void PaintFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat, bool keyed)
     {
         int count = faces.Count();
@@ -4564,15 +4633,12 @@ class OZG_GameMenu : UIScriptedMenu
             if (keyed)
                 slot = SlotOfFan(seat, i);
             Widget pic = Card(m_FanPics, PictureOf(face, look), cx, cy, w, h, a + turn, glow, true, slot, RegionOfSeat(seat));
-            int noticed = NoticeOn(card);
-            if (pic && noticed >= 0)
-            {
-                // Every face but the last has the next one over its right side.
-                OZG_Cover over = null;
-                if (i < count - 1)
-                    over = OZG_Cover.MakeFan(r, spread, w, h);
-                SpeckFace(pic, w, h, m_V.Notices[noticed], over);
-            }
+            // Every face but the last has the next one over its right side.
+            OZG_Cover over = null;
+            if (i < count - 1)
+                over = OZG_Cover.MakeFan(r, spread, w, h);
+            if (pic)
+                MarkFace(pic, w, h, card, over);
             m_GenFaceCodes.Insert(card);
             m_GenFaceX.Insert(cx);
             m_GenFaceY.Insert(cy);
@@ -4774,6 +4840,7 @@ class OZG_GameMenu : UIScriptedMenu
         if (layers > 6)
             layers = 6;
         int k;
+        array<int> used = new array<int>();
         for (k = 0; k < layers; k++)
         {
             int look = -1;
@@ -4781,7 +4848,14 @@ class OZG_GameMenu : UIScriptedMenu
                 look = zone.BackLook;
             float sx = m_Look.StockX - k * 1.2 + pw * 0.5;
             float sy = m_Look.StockY - k * 1.6 + ph * 0.5;
-            Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
+            Widget layer = Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
+            // The top card: a back this player reads carries its label (card
+            // sharp's design §4.4).
+            int topRead = -1;
+            if (k == layers - 1)
+                topRead = ReadAt(-1, look, used);
+            if (layer && topRead >= 0)
+                MarkBack(layer, pw, ph, 0, m_V.Reads[topRead]);
         }
         float fx = m_Look.StockX + pw * 0.5;
         if (layers > 0)
@@ -4790,7 +4864,9 @@ class OZG_GameMenu : UIScriptedMenu
         {
             string face = "c_" + OZG_Cards.FaceOf(zone.Faces[k]);
             int faceLook = LookAt(zone.Looks, k);
-            Card(m_TablePics, PictureOf(face, faceLook), fx + k * (pw + 8), m_Look.StockY + ph * 0.5, pw, ph, 0, 0, true, "", REGION_STOCK);
+            Widget up = Card(m_TablePics, PictureOf(face, faceLook), fx + k * (pw + 8), m_Look.StockY + ph * 0.5, pw, ph, 0, 0, true, "", REGION_STOCK);
+            if (up && ReadsFace(zone.Faces[k]))
+                PinFace(up, pw, ph);
         }
         if (layers > 0 || zone.Faces.Count() > 0)
         {
@@ -4824,9 +4900,8 @@ class OZG_GameMenu : UIScriptedMenu
                 string face = "c_" + OZG_Cards.FaceOf(zone.Faces[k]);
                 int look = LookAt(zone.Looks, k);
                 Widget pic = Card(m_TablePics, PictureOf(face, look), cx, cy, w, h, 0, 0, true);
-                int notice = NoticeOn(zone.Faces[k]);
-                if (pic && notice >= 0)
-                    SpeckFace(pic, w, h, m_V.Notices[notice]);
+                if (pic)
+                    MarkFace(pic, w, h, zone.Faces[k]);
                 int by = -1;
                 if (k < zone.By.Count())
                     by = zone.By[k];
@@ -4886,12 +4961,10 @@ class OZG_GameMenu : UIScriptedMenu
             Widget pic = Card(m_HandPics, PictureOf(cardFace, cardLook), x, y, m_Look.CardW, m_Look.CardH, a, glow, true, SlotOfHand(i));
             if (!pic)
                 continue;
-            int handNotice = NoticeOn(card);
             OZG_Cover nextOver = null;
             if (i < n - 1)
                 nextOver = OZG_Cover.MakeFan(r, spread, m_Look.CardW, m_Look.CardH);
-            if (handNotice >= 0)
-                SpeckFace(pic, m_Look.CardW, m_Look.CardH, m_V.Notices[handNotice], nextOver);
+            MarkFace(pic, m_Look.CardW, m_Look.CardH, card, nextOver);
             m_HandW.Insert(pic);
             m_HandCodes.Insert(card);
             m_HandX.Insert(x);

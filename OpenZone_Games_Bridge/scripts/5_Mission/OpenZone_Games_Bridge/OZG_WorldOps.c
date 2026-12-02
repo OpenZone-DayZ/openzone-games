@@ -1481,7 +1481,8 @@ class OZG_WorldOps
     }
 
     // reads id=<place> seat=<n>: what the view of that seat's player carries
-    // as reads: "<seat>:<face>/<sign>", -1 for the top of the stock.
+    // as reads: a back as "<seat>:<face>/<sign>", -1 for the top of the stock;
+    // a face as "f<card>/<sign>".
     static bool OpReads(map<string, string> args, out string detail)
     {
         OZG_Session s = Sess(args, detail);
@@ -1500,8 +1501,11 @@ class OZG_WorldOps
             detail = detail + " none";
         for (int i = 0; i < reads.Count(); i++)
         {
-            string one = " " + reads[i].Seat.ToString() + ":" + reads[i].Face;
-            detail = detail + one + "/" + reads[i].Sign.ToString();
+            OZG_WRead r = reads[i];
+            string one = " " + r.Seat.ToString() + ":" + r.Face;
+            if (r.CardName != "")
+                one = " f" + r.CardName;
+            detail = detail + one + "/" + r.Sign.ToString();
         }
         return true;
     }

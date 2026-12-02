@@ -2,10 +2,10 @@
 //
 // Where the game window draws a mark (card sharp's design §4.4, §4.5), in
 // pixels of a 200 x 280 card: on a back, the box of each sign's picture in
-// set:ozg_marks, by the style of the back, and the box of the pencilled
-// face; on a face, the box of the speck each sign puts in its margin, by the
-// style of the face. A style with no signs here (another mod's deck) shows
-// the pencil alone and no speck.
+// set:ozg_marks, by the style of the back, and the box of a reader's label;
+// on a face, the box of the speck each sign puts in its margin, by the style
+// of the face, and the box of a reader's pin. A style with no signs here
+// (another mod's deck) shows a reader's label and pin alone, and no speck.
 class OZG_MarkPlaces
 {
     static const string IMAGESET = "ozg_marks";
@@ -20,10 +20,19 @@ class OZG_MarkPlaces
         return BoxOf(style + "_s" + sign.ToString(), x, y, w, h);
     }
 
-    // The box the pencil writes a face in, the same for every face.
-    static bool PencilBox(out int x, out int y, out int w, out int h)
+    // The box of the label a reader sees on a back, the same for every face.
+    static bool LabelBox(out int x, out int y, out int w, out int h)
     {
-        return BoxOf("pencil", x, y, w, h);
+        return BoxOf("label", x, y, w, h);
+    }
+
+    // The box of the pin a reader sees on a face; `trump`: on the trump, whose
+    // top end alone comes out from under the stock.
+    static bool PinBox(bool trump, out int x, out int y, out int w, out int h)
+    {
+        if (trump)
+            return BoxOf("pin_top", x, y, w, h);
+        return BoxOf("pin", x, y, w, h);
     }
 
     static string SignImage(string style, int sign)
@@ -31,9 +40,18 @@ class OZG_MarkPlaces
         return "set:" + IMAGESET + " image:" + style + "_s" + sign.ToString();
     }
 
-    static string PencilImage(string face)
+    // The label of `face` for a card turned `quarter` quarters clockwise (0 to
+    // 3): its words stand upright on the screen.
+    static string LabelImage(int quarter, string face)
     {
-        return "set:" + IMAGESET + " image:p_" + face;
+        string name = "r" + quarter.ToString();
+        name = name + "_" + face;
+        return "set:" + IMAGESET + " image:" + name;
+    }
+
+    static string PinImage()
+    {
+        return "set:" + IMAGESET + " image:pin";
     }
 
     // The box of the speck sign `sign` puts on a face of `style`; false:
@@ -76,7 +94,9 @@ class OZG_MarkPlaces
     protected static void FillBoxes()
     {
         s_Boxes = new map<string, ref array<int>>();
-        PutBox("pencil", 15, 24, 68, 34);
+        PutBox("label", 5, 6, 62, 116);
+        PutBox("pin", 8, 103, 28, 28);
+        PutBox("pin_top", 164, 10, 28, 28);
         PutBox("classic_s1", 113, 53, 15, 15);
         PutBox("classic_s2", 29, 222, 23, 26);
         PutBox("classic_s3", 28, 191, 20, 17);

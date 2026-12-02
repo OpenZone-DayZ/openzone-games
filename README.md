@@ -46,9 +46,10 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
 - **Marks**: a card sharp's kit marks a card through the game's crafting, three cards to a
   kit unless the server says otherwise (`MarkUses`); a card held in the hands can be
   studied closely (an action of the card's own, a few seconds), which tells whether it is
-  marked; whoever marked a card, or studied it, sees its face pencilled on its back
-  wherever it lies back up in a game, with the mark drawn into the back's pattern, and
-  nobody else is told anything. The kit is an open tin of handmade things, a model of the
+  marked; whoever marked a card, or studied it, knows it at a glance: wherever it lies back
+  up in a game its back shows that player its face on a small label, beside the mark drawn
+  into the back's pattern, and where it lies face up a gold pin under its index; nobody
+  else is told anything. The kit is an open tin of handmade things, a model of the
   mod's own: Indian ink, glue, an awl, a file, sandpaper, a razor blade, lead pips for
   dice and picks bound with tape.
 - **Noticing**: a player who is dealt, deal after deal, marked cards he does not read
@@ -199,7 +200,7 @@ laid out (they are seen in the window).
 | `ui/` | how the VPP pages are converted from the series' mockup (`ui/css2layout.json`, the converter's reports); the boards themselves live in `docs/specs/2026-11-12-openzone-vpp-mockup` beside the repositories |
 | `OpenZone_Games_Bridge/` | stand tool, server only: the `oz_games` verb, bots, the `!ozg` chat commands, `stage` (a table set out to be looked at), `gfuzz` and the known hands and scores |
 | `TableGamesProbe/`, `TableGamesProbe_Bridge/` | stand tool of the first measurements ([docs/probe.md](docs/probe.md)) |
-| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a reader's pencil, a speck on a face), `make_sounds.py` (the table's sounds, made from numbers), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
+| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a speck on a face, a reader's label and pin), `make_sounds.py` (the table's sounds, made from numbers), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
 | `art/` | sources of the cards, of the tables (`art/table`) and the fonts (Oswald, PT Mono; SIL Open Font License; their list in `art/fonts/fonts.json`); how the sounds are made (`art/sounds/SOURCES.md`) |
 | `models/` | sources of the models and how they are built ([models/README.md](models/README.md)) |
 | `docs/` | plans, records, measurements, an example for a server's economy |

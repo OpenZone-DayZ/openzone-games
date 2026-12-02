@@ -441,10 +441,11 @@ class OZG_Game
         return "{}";
     }
 
-    // The cards the seat `seat`, held by the player `uid`, reads where they
-    // lie back up for that player: in the other seats' hands and on top of
-    // the stock (card sharp's design §4.4). A game without hidden cards says
-    // nothing.
+    // The cards the seat `seat`, held by the player `uid`, reads (card sharp's
+    // design §4.4): where they lie back up for that player, in the other
+    // seats' hands and on top of the stock; and where they lie face up, in the
+    // player's own hand, on the table, the trump. A game without hidden cards
+    // says nothing.
     void ReadsFor(int seat, string uid, array<ref OZG_WRead> into)
     {
         into.Clear();
@@ -459,10 +460,9 @@ class OZG_Game
     }
 
     // The cards the seat `seat`, held by the player `uid`, notices, where
-    // they lie for that player (card sharp's design §4.5): on a back where a
-    // read would lie, a card he notices and does not read (a reader sees
-    // more); on a face -- his own hand, the table, the trump -- every card he
-    // notices. A game without hidden cards says nothing.
+    // they lie for that player (card sharp's design §4.5), back up or face up
+    // as the reads: a card he notices and does not read (a reader is shown
+    // more). A game without hidden cards says nothing.
     void NoticesFor(int seat, string uid, array<ref OZG_WNotice> into)
     {
         into.Clear();

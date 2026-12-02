@@ -2,10 +2,12 @@
 
 `tools/make_marks.py` draws every picture in this folder and in
 `OpenZone_Games/gui/imagesets/ozg_marks_ca.paa`: the faults from numbers, on the
-backs `art/cards/<style>/back.png` that `tools/make_cards.py` draws, and the
-pencil with two fonts of Windows, Segoe Print (the ranks) and Segoe UI Symbol
-(the suits), as the table mock-up of 2026-11-24 wrote it. The fonts are not in
-this repository; the script reads them from `C:\Windows\Fonts`.
+backs `art/cards/<style>/back.png` that `tools/make_cards.py` draws, and what a
+reader is shown: the label with a card's face, its rank in the cards' own font
+(Oswald, `art/fonts/oswald`, SIL Open Font License) and its suit the cards' own,
+both as `tools/make_cards.py` draws them, and the pin, from numbers. `_labels.png`
+shows some labels, each in its four turns. (Until 2026-12-02 a reader's face was
+pencilled on the back with two fonts of Windows.)
 
 The speck a noticed face shows is drawn from numbers too. Its ninety-nine places
 on the faces of a style are found by reading every face

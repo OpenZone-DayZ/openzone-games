@@ -203,35 +203,51 @@ class OZG_WSeat
     }
 }
 
-// A card this client's player reads where it lies back up for that player
-// (design §4.4): in the hand of the seat `Seat`, or on top of the stock
-// (`Seat` -1). The look says which back of that hand it is drawn on; the face
-// is what the player knows; the sign is the fault they see in the back.
+// A card this client's player reads (design §4.4): the player knows its mark,
+// and with it the face. Where it lies back up for that player -- `CardName`
+// empty -- in the hand of the seat `Seat`, or on top of the stock (`Seat` -1):
+// the look says which back of that hand it is drawn on; the face is what the
+// player knows; the sign is the fault they see in the back. Where it lies face
+// up -- `CardName` the card's name, `Seat` -2 -- in the player's own hand, in
+// a hand laid open, on the table, the trump under the stock.
 class OZG_WRead
 {
     int    Seat;
     int    Look;
+    string CardName;
     string Face;
     int    Sign;
 
-    static OZG_WRead Make(int seat, int look, string face, int sign)
+    static OZG_WRead MakeBack(int seat, int look, string face, int sign)
     {
         OZG_WRead r = new OZG_WRead();
         r.Seat = seat;
         r.Look = look;
+        r.CardName = "";
+        r.Face = face;
+        r.Sign = sign;
+        return r;
+    }
+
+    static OZG_WRead MakeFace(string card, int look, string face, int sign)
+    {
+        OZG_WRead r = new OZG_WRead();
+        r.Seat = -2;
+        r.Look = look;
+        r.CardName = card;
         r.Face = face;
         r.Sign = sign;
         return r;
     }
 }
 
-// A card this client's player notices (card sharp's design §4.5): the sign
-// he sees on it, and where. On a back -- `CardName` empty -- in the hand of
-// the seat `Seat`, or on top of the stock (`Seat` -1), on a back of the look
-// `Look`; nothing says which card it is. On a face -- `CardName` the card's
-// name, which the player sees anyway, `Seat` -2 -- that card wherever it
-// lies face up for him: in his own hand, on the table, the trump under the
-// stock; `Look` gives the style of its face.
+// A card this client's player notices and does not read (card sharp's design
+// §4.5): the sign he sees on it, and where. On a back -- `CardName` empty --
+// in the hand of the seat `Seat`, or on top of the stock (`Seat` -1), on a
+// back of the look `Look`; nothing says which card it is. On a face --
+// `CardName` the card's name, which the player sees anyway, `Seat` -2 -- that
+// card wherever it lies face up for him: in his own hand, on the table, the
+// trump under the stock; `Look` gives the style of its face.
 class OZG_WNotice
 {
     int    Seat;
