@@ -18,8 +18,8 @@
   man."
 
 The stand: NHChernobyl, diag 1.30 (`E:\dayzmod\testserver\games-nh`), the client in the
-"Russian" slot (the Ukrainian texts) at 1920 x 1080 and in English at 3840 x 1600. Not pushed,
-not published: the owner is asked.
+"Russian" slot (the Ukrainian texts) at 1920 x 1080 and in English at 3840 x 1600. Published
+the same morning as 0.7 (below).
 
 ## What is built
 
@@ -131,6 +131,21 @@ the journal, the status, the VPP row).
   12"; a piece a sleight took off counts among the pieces taken; at nardy the tray's count
   rises before the disc borne off lands.
 
+## Published
+
+On the owner's word ("commit to git and publish in the Workshop"), on the morning of
+2026-12-02: this work and the release commit `6a34933` pushed (`f8798a6..6a34933`); OpenZone
+Games 0.7 (Workshop 3845773524, 5 files, 24,998,424 bytes, 05:35:17Z) and OpenZone Games for
+VPP Admin Tools 0.5 (3845883015, 5 files, 189,276 bytes, 05:35:30Z), both read back as this
+upload. They were built from a clean checkout of `6a34933`, not from the working tree, which
+holds the body's moves, not yet committed: every one of the games pbo's 491 entries and of the
+glue's 6 matched `6a34933` (git blob hashes), that build booted clean on the stand (16 games, no
+problems, no errors or warnings) and its client half compiled. The games' page text did not
+change; the glue's names the new setting, and its public listing read back equal to
+`packaging/OpenZone_Games_VPP.workshop.bbcode`. The change notes, in English and Ukrainian: the
+pieces in flight, the king turned over, the darker shape, durak's pause and journal; for the
+glue, the new row of TIME.
+
 ## Open
 
 - The design canvas's boards (draughts, the stalker set) still draw the king as a disc on a
@@ -138,4 +153,3 @@ the journal, the status, the VPP row).
 - Corners flies by the same code; not looked at on the stand.
 - The pieces of a board laid out in the world do not fly (the world's board shows the position;
   the boards and dice design's phase 6 is "not now").
-- Not pushed, not published.
