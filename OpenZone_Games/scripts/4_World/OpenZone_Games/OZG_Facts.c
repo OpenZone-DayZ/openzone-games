@@ -16,9 +16,9 @@ class OZG_Facts : OZ_AdminFactsProvider
         card.Id = "games";
         card.Name = "#STR_OZG_VPP_MOD";
 
-        // Pages in the window come with this repository's VPP glue.
+        // The pages in the window compile where VPP is loaded (scripts/5_Mission/VPP).
         card.Pages = 0;
-#ifdef OpenZone_Games_VPP
+#ifdef AVPPAdminTools
         card.Pages = 1;
 #endif
 

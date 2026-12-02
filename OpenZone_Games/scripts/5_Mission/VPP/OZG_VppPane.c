@@ -26,15 +26,16 @@
 // admin saves is what the server keeps. The answer reads the file back
 // (OnCfgApplied), and the server sends what a client holds of it to everyone online.
 //
-// Guards: NO_GUI -- the server compiles Mission without UI; AVPPAdminTools and
-// OpenZone_VPP -- names of CfgMods classes, defined by the engine.
+// Guards: NO_GUI -- the server compiles Mission without UI; AVPPAdminTools -- the name
+// of VPP's CfgMods class, which the engine defines where VPP is loaded: without VPP this
+// file does not compile at all, and the games never require VPP. It lives in the games'
+// own pbo since 2026-12-02 (before, in the glue pbo OpenZone_Games_VPP).
 //
-// Members of this layer start with Ozg (fields m_Ozg): every glue modifies the same
+// Members of this layer start with Ozg (fields m_Ozg): every mod's layer modifies the same
 // class, and a name two of them have does not compile. Widget names are unique in the
 // whole window. Fields are declared bare and set in OnCreate.
 
 #ifdef AVPPAdminTools
-#ifdef OpenZone_VPP
 #ifndef NO_GUI
 
 modded class OZ_VppAdminMenu
@@ -122,7 +123,7 @@ modded class OZ_VppAdminMenu
         {
             Widget gameHost = m_OzgSetPane.FindAnyWidget("OzgGamesRows");
             if (gameHost)
-                m_OzgGameRows = new OZ_VppFlexRows(m_Flex, gameHost, "OpenZone_Games_VPP/gui/layouts/ozg_vpp_game_row.layout", "OZG_VppGameRow", OZG_GAME_W, OZG_GAME_H);
+                m_OzgGameRows = new OZ_VppFlexRows(m_Flex, gameHost, "OpenZone_Games/gui/layouts/ozg_vpp_game_row.layout", "OZG_VppGameRow", OZG_GAME_W, OZG_GAME_H);
             else
                 OZ_Log.Error("games vpp page: the games list has no OzgGamesRows");
         }
@@ -137,7 +138,7 @@ modded class OZ_VppAdminMenu
     // shows the newest.
     private Widget OzgAddPage(string id, string label, string layout, string rootName)
     {
-        string path = "OpenZone_Games_VPP/gui/layouts/" + layout + ".layout";
+        string path = "OpenZone_Games/gui/layouts/" + layout + ".layout";
         Widget pane = OZ_VppFlex.Create(path, M_SUB_WIDGET, rootName);
         if (!pane)
         {
@@ -1455,6 +1456,5 @@ modded class OZ_VppAdminMenu
     }
 }
 
-#endif
 #endif
 #endif

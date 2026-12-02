@@ -636,8 +636,8 @@ The numbers of 2026-11-26 are in `2026-11-26-boards-and-dice-record.md`.
 
 ## The games in the OpenZone window of VPP
 
-With `OpenZone_Games_VPP` loaded (it needs VPP Admin Tools and the core's
-`OpenZone_VPP`; the NHChernobyl stand loads all three):
+With VPP Admin Tools loaded (the module comes with the games themselves and the core's
+window with the core; the NHChernobyl stand loads VPP):
 
 1. Click into the client's window once (keys reach a freshly started client only after
    that), then **End** (VPP's admin mode; it may already be on) and **Home** (VPP's panel;

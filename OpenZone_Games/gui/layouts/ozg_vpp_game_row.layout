@@ -108,7 +108,7 @@ ButtonWidgetClass OZG_VppGameRow {
    priority 4
    userID 68608
    text ""
-   font "OpenZone_VPP/gui/fonts/ozv_sansm28"
+   font "OpenZone_Core/gui/fonts/ozv_sansm28"
    "exact text" 1
    "exact text size" 16
    "text halign" left
@@ -127,7 +127,7 @@ ButtonWidgetClass OZG_VppGameRow {
    priority 5
    userID 65548
    text ""
-   font "OpenZone_VPP/gui/fonts/ozv_sans28"
+   font "OpenZone_Core/gui/fonts/ozv_sans28"
    "exact text" 1
    "exact text size" 13
    "text halign" right

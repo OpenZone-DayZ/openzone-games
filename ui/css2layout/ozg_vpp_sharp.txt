@@ -1,10 +1,10 @@
-sharp: GamesSharp.dc.html -> OpenZone_Games_VPP/gui/layouts/ozg_vpp_sharp.layout
+sharp: GamesSharp.dc.html -> OpenZone_Games/gui/layouts/ozg_vpp_sharp.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
 widgets: 206; 5 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
-  OpenZone_Games_VPP/gui/layouts/ozg_vpp_sharp.layout
-  OpenZone_Games_VPP/gui/layouts/_demo_ozg_vpp_sharp.layout
+  OpenZone_Games/gui/layouts/ozg_vpp_sharp.layout
+  OpenZone_Games/gui/layouts/_demo_ozg_vpp_sharp.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzgShOpen  ButtonWidget (parts: BtnOzgShOpenEdge, BtnOzgShOpenBg)

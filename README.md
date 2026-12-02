@@ -7,8 +7,8 @@ characters sit at it. The games: durak (podkidnoy and perevodnoy), and since 202
 ochko, Texas hold'em, preferans and bridge; since 2026-11-27 chess, draughts, giveaway,
 corners and long and short nardy on a board, and thousand, dice poker, pig, high roll and
 perudo with dice. Class prefix `OZG_`; runs with `OpenZone_Core` alone; with VPP
-Admin Tools its settings are a module of the series' admin window
-(`OpenZone_Games_VPP`).
+Admin Tools its settings are a module of the series' admin window, compiled only where
+VPP is loaded.
 
 > **The stalkers' deck and table and the stalker set of chess and draughts use pictures
 > and models from the S.T.A.L.K.E.R. games.** They are
@@ -195,8 +195,7 @@ laid out (they are seen in the window).
 
 | Path | What |
 |---|---|
-| `OpenZone_Games/` | the mod: scripts, config, layouts, card imagesets, the table's textures and fonts, models, sounds |
-| `OpenZone_Games_VPP/` | glue: the module "Ігри" of the OpenZone window in VPP Admin Tools (settings, card sharping, poses); needs VPP and the core's `OpenZone_VPP` |
+| `OpenZone_Games/` | the mod: scripts, config, layouts, card imagesets, the table's textures and fonts, models, sounds; and the module "Ігри" of the OpenZone window in VPP Admin Tools (`scripts/5_Mission/VPP`, `gui/layouts/ozg_vpp_*`), compiled only where VPP is loaded (`#ifdef AVPPAdminTools`; until 2026-12-02 the glue pbo `OpenZone_Games_VPP`) |
 | `ui/` | how the VPP pages are converted from the series' mockup (`ui/css2layout.json`, the converter's reports); the boards themselves live in `docs/specs/2026-11-12-openzone-vpp-mockup` beside the repositories |
 | `OpenZone_Games_Bridge/` | stand tool, server only: the `oz_games` verb, bots, the `!ozg` chat commands, `stage` (a table set out to be looked at), `gfuzz` and the known hands and scores |
 | `TableGamesProbe/`, `TableGamesProbe_Bridge/` | stand tool of the first measurements ([docs/probe.md](docs/probe.md)) |
@@ -204,7 +203,7 @@ laid out (they are seen in the window).
 | `art/` | sources of the cards, of the tables (`art/table`) and the fonts (Oswald, PT Mono; SIL Open Font License; their list in `art/fonts/fonts.json`); how the sounds are made (`art/sounds/SOURCES.md`) |
 | `models/` | sources of the models and how they are built ([models/README.md](models/README.md)) |
 | `docs/` | plans, records, measurements, an example for a server's economy |
-| `packaging/`, `package.ps1`, `keys/` | what a published `@OpenZone_Games` (and `@OpenZone_Games_VPP`) holds besides its pbo (below) |
+| `packaging/`, `package.ps1`, `keys/` | what a published `@OpenZone_Games` holds besides its pbo (below) |
 
 The three stand tools are never published and no server should load them.
 
@@ -216,23 +215,23 @@ puts the rest into `@OpenZone_Games`: `mod.cpp` and `meta.cpp` from
 `packaging/OpenZone_Games/` (`meta.cpp` holds the Workshop item's id, so an update goes to
 the same item) and the key. `.\package.ps1 -Check` says what is missing or stale.
 
-`@OpenZone_Games_VPP` is put together the same way from `packaging/OpenZone_Games_VPP/`.
+Until 2026-12-02 the module "Ігри" was a second item, `@OpenZone_Games_VPP`, put together the
+same way from `packaging/OpenZone_Games_VPP/`; it now ships inside `@OpenZone_Games`.
 
 | Workshop item | id | tags | Required items |
 |---|---|---|---|
 | OpenZone Games | 3845773524 | Mod, Mechanics, Props | Community Framework, OpenZone Core |
-| OpenZone Games for VPP Admin Tools | 3845883015 | Mod, Mechanics | OpenZone Games, OpenZone Core, OpenZone Core VPP, VPP Admin Tools |
+| OpenZone Games for VPP Admin Tools (until 2026-12-02) | 3845883015 | Mod, Mechanics | OpenZone Games, OpenZone Core, OpenZone Core VPP, VPP Admin Tools |
 
 Their pages are kept here: the text in `packaging/<Mod>.workshop.bbcode` (Steam takes at
 most 8000 bytes, and the Ukrainian half counts two bytes a letter), the main picture
 `packaging/<Mod>.workshop.png` and the strip `packaging/<Mod>.shot<N>.<en|uk>.jpg`, English
-and Ukrainian in pairs. The glue goes up after the games: it is built against the games of
-the same commit.
+and Ukrainian in pairs.
 
 ## Settings
 
 `$profile:OpenZone\OZ_Games_Settings.json`, written with its defaults at the first start
-and editable in the core's admin window -- with `OpenZone_Games_VPP` as the forms of the
+and editable in the core's admin window -- as the forms of the
 module "Ігри" (Налаштування, Шулерство, Пози), and always as the file itself under Файли
 конфігів; a save reaches the players online at once. It holds the poses (a stance or the number of a gesture,
 so an animation mod's gestures can be added), the radii, the spacing of seats and of
@@ -322,7 +321,7 @@ OpenZone), колоду тримають у долоні, одну карту �
 зібрали, з'являється папірець — хто скільки заніс і в кого скільки було наприкінці; його
 підносять до обличчя й читають у власному вікні, а розраховуються гравці самі. Правила цих ігор зіграні скриптом на стенді, тисячі роздач кожна, і всі чотири
 зіграні у вікні, англійською та українською. З VPP Admin Tools налаштування ігор — це модуль «Ігри» в
-адмінському вікні серії (`OpenZone_Games_VPP`): які ігри є, стіл і місця, час, шулерство,
+адмінському вікні серії (компілюється лише там, де є VPP): які ігри є, стіл і місця, час, шулерство,
 пози; збережене одразу доходить до гравців у грі.
 
 З 2026-11-27 є дошки й кості. Дошка «3 в 1» — вмістище своїх фігур і шашок, як колода —
