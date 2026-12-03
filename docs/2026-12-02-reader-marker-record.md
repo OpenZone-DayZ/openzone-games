@@ -60,12 +60,25 @@ more away.
 `docs/test-commands.md`, "Marks and studying a card": the compile on the server and the client; a
 reader's labels at the far, the left and the right seat and on the stock, classic and stalkers',
 1920 x 1080 and 3840 x 1600; the pins in the hand, on the table, on the trump, on a hand laid open;
-a table where one player reads some cards and notices the rest; ochko's deck and preferans's talon;
-a shake and a flight (the label moves and hides with its card).
+a table where one player reads some cards and notices the rest; ochko's deck and preferans's talon,
+for the reader and for the noticer; a shake and a flight (the label moves and hides with its card).
+
+## The same in every game (the owner, the next day)
+
+This record first left as it was a gap found on the way: in the later games the window had never
+drawn a noticer's sign on the top of a pile (ochko's deck, preferans's talon) nor the specks on the
+talon's turned-up cards, though the server sent them, and "leave it as it is for the one who
+noticed" was read as "do not touch". The owner: the marks must be drawn the same in every game.
+"As it is" was the look, not the gap.
+
+Since then one method draws the top card of every pile, durak's stock included
+(`OZG_GameMenu.MarkTop`: the reader's label, else the noticer's sign), and every face, the talon's
+turned-up cards included, goes through `MarkFace`. Every place the window lays a card was gone
+through against durak's: the other seats' fans and hands laid open, the own hand, the table, the
+trump and the piles now draw the marks by the same methods in every card game. The discards' heap
+and a later game's backs in a row carry none, in any game: the server says nothing of them.
 
 ## Seen in passing, left as it is
 
-- In the later games the window has never drawn a noticer's sign on the top of a pile (ochko's deck,
-  preferans's talon) nor the specks on the talon's open cards, though the server sends them.
 - A very crowded fan: past thirty-one cards the label, at its least size, goes a little under the
   next card; from sixteen on its rank is under 10 px high at 1080 rows.

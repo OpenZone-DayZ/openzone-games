@@ -183,9 +183,11 @@ percent more a deal (`NoticeStep`) up to forty (`NoticeMax`); a success is one c
 picked at random among the deal's marked cards he neither reads nor notices. Nothing is
 said to him. From then on, at the table, its back shows him its sign in the pattern (no
 label: he does not know the face), and its face -- in his hand, on the table, as the
-trump -- a small dark speck just inside the edge, where that sign puts it. What he
-noticed stays on the card; the count of deals starts again with every restart and every
-game laid out anew.
+trump -- a small dark speck just inside the edge, where that sign puts it. The same in
+every card game: on the backs of a fan and on the top of a pile (durak's stock, ochko's
+deck, preferans's talon), on every face that lies up (a hand laid open, the talon turned
+up). What he noticed stays on the card; the count of deals starts again with every
+restart and every game laid out anew.
 
 To see it at once, on the stand only (the server's memory; a restart reads the file
 again):

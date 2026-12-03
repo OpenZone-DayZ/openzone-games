@@ -1722,6 +1722,26 @@ class OZG_GameMenu : UIScriptedMenu
             SpeckFace(pic, w, h, m_V.Notices[noticeNo], cover);
     }
 
+    // The mark of the top card of a pile of the look `look` -- durak's stock,
+    // ochko's deck, preferans's talon: one rule for every game. A back this
+    // player reads carries its label, a back he notices its sign (design §4.4,
+    // §4.5). `used` and `noticed` are the pile's own lists for ReadAt and
+    // NoticeAt.
+    protected void MarkTop(Widget layer, float w, float h, int look, array<int> used, array<int> noticed)
+    {
+        if (!layer)
+            return;
+        int readNo = ReadAt(-1, look, used);
+        if (readNo >= 0)
+        {
+            MarkBack(layer, w, h, 0, m_V.Reads[readNo]);
+            return;
+        }
+        int noticeNo = NoticeAt(-1, look, noticed);
+        if (noticeNo >= 0)
+            SignBack(layer, w, h, look, m_V.Notices[noticeNo].Sign);
+    }
+
     // A card this player reads on its face of w x h units: a gold pin under
     // the index (design §4.4), on the trump in its other top corner. Moved
     // where the card is seen when another lies over it (`cover`, OZG_Cover).
@@ -2358,18 +2378,9 @@ class OZG_GameMenu : UIScriptedMenu
             float sx = m_Look.StockX - k * 1.2 + pw * 0.5;
             float sy = m_Look.StockY - k * 1.6 + ph * 0.5;
             Widget layer = Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
-            // The top card: a back this player reads carries its label (design
-            // §4.4), a back he notices its sign (§4.5).
-            int topRead = -1;
-            int topNotice = -1;
+            // The top card's mark, as on every game's pile (MarkTop).
             if (k == layers - 1)
-                topRead = ReadAt(-1, look, stockUsed);
-            if (k == layers - 1 && topRead < 0)
-                topNotice = NoticeAt(-1, look, stockNoticed);
-            if (layer && topRead >= 0)
-                MarkBack(layer, pw, ph, 0, m_V.Reads[topRead]);
-            if (layer && topNotice >= 0)
-                SignBack(layer, pw, ph, look, m_V.Notices[topNotice].Sign);
+                MarkTop(layer, pw, ph, look, stockUsed, stockNoticed);
         }
 
         // The discards: a careless heap, a back for every two cards.
@@ -4841,6 +4852,7 @@ class OZG_GameMenu : UIScriptedMenu
             layers = 6;
         int k;
         array<int> used = new array<int>();
+        array<int> noticed = new array<int>();
         for (k = 0; k < layers; k++)
         {
             int look = -1;
@@ -4849,24 +4861,21 @@ class OZG_GameMenu : UIScriptedMenu
             float sx = m_Look.StockX - k * 1.2 + pw * 0.5;
             float sy = m_Look.StockY - k * 1.6 + ph * 0.5;
             Widget layer = Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
-            // The top card: a back this player reads carries its label (card
-            // sharp's design §4.4).
-            int topRead = -1;
+            // The top card's mark, as on durak's stock (MarkTop).
             if (k == layers - 1)
-                topRead = ReadAt(-1, look, used);
-            if (layer && topRead >= 0)
-                MarkBack(layer, pw, ph, 0, m_V.Reads[topRead]);
+                MarkTop(layer, pw, ph, look, used, noticed);
         }
         float fx = m_Look.StockX + pw * 0.5;
         if (layers > 0)
             fx = fx + pw + 10;
+        // The cards turned up beside it carry their marks as every face does.
         for (k = 0; k < zone.Faces.Count(); k++)
         {
             string face = "c_" + OZG_Cards.FaceOf(zone.Faces[k]);
             int faceLook = LookAt(zone.Looks, k);
             Widget up = Card(m_TablePics, PictureOf(face, faceLook), fx + k * (pw + 8), m_Look.StockY + ph * 0.5, pw, ph, 0, 0, true, "", REGION_STOCK);
-            if (up && ReadsFace(zone.Faces[k]))
-                PinFace(up, pw, ph);
+            if (up)
+                MarkFace(up, pw, ph, zone.Faces[k]);
         }
         if (layers > 0 || zone.Faces.Count() > 0)
         {
