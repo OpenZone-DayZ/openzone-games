@@ -1,10 +1,12 @@
 // The ring of seats around a place.
 //
-// One function for both sides: the server runs it when a place is made (and
-// when a place comes back from storage with no session file), a client runs it
-// while aiming, at most four times a second. Measured on the stand
-// (2026-11-23): 0.13 ms in the open, 0.37 ms beside one table, up to 9 ms
-// among houses.
+// One ring for both sides: the server works it out at once (Compute) when a
+// place is made and when a place comes back from storage with no session file;
+// a client works it out in steps (OZG_Work), a little of a frame at a time,
+// while the hologram stands still. What it costs is the models around, not
+// their number: 0.2 to 0.7 ms in the open, 17 to 90 ms inside the heaviest
+// buildings of two terrains, where a road surface read takes 80 us or a body's
+// box 630 (docs/measurements/2026-12-02/placing-cost.md).
 //
 // THE FLOOR IS READ AROUND THE MAT, NOT UNDER IT. Measured: 18 of 82 furniture
 // tops are walkable, the main tables among them, so the walkable level under
@@ -274,29 +276,9 @@ class OZG_Ring
         if (dy >= LEVEL_SLACK || dy <= -LEVEL_SLACK)
             return false;
 
-        vector center = Vector(px, fy + BOX_LIFT + ext[1] * 0.5, pz);
-        vector orient = Vector(ang, 0, 0);
-
-        s_Excluded.Clear();
-        if (ignore)
-            s_Excluded.Insert(ignore);
-        s_Hit.Clear();
-        GetGame().IsBoxColliding(center, orient, ext, s_Excluded, s_Hit);
-
-        int n = s_Hit.Count();
-        for (int i = 0; i < n; i++)
-        {
-            if (Blocks(s_Hit.Get(i), ignore))
-                return false;
-        }
-
-        float dx = Math.Sin(ang * Math.DEG2RAD);
-        float dz = Math.Cos(ang * Math.DEG2RAD);
-        float half = ext[0] * 0.5 - 0.05;
-        if (!Rests(px, pz, fy, dx, dz, half, ignore))
-            return false;
-
-        // The mat is seen from eye height.
+        // The mat is seen from eye height. Asked before the box: a ray is the
+        // cheap one, and it alone turned down 39 to 74 percent of what the box
+        // would have (2026-12-02).
         vector from = Vector(px, fy + eye, pz);
         vector cpos;
         vector cdir;
@@ -319,128 +301,208 @@ class OZG_Ring
             }
         }
 
+        vector center = Vector(px, fy + BOX_LIFT + ext[1] * 0.5, pz);
+        vector orient = Vector(ang, 0, 0);
+
+        s_Excluded.Clear();
+        if (ignore)
+            s_Excluded.Insert(ignore);
+        s_Hit.Clear();
+        GetGame().IsBoxColliding(center, orient, ext, s_Excluded, s_Hit);
+
+        int n = s_Hit.Count();
+        for (int i = 0; i < n; i++)
+        {
+            if (Blocks(s_Hit.Get(i), ignore))
+                return false;
+        }
+
+        float dx = Math.Sin(ang * Math.DEG2RAD);
+        float dz = Math.Cos(ang * Math.DEG2RAD);
+        float half = ext[0] * 0.5 - 0.05;
+        if (!Rests(px, pz, fy, dx, dz, half, ignore))
+            return false;
+
         return true;
     }
+
+    // ------------------------------------------------------------ a ring in the making
+
+    protected vector m_P;
+    protected int    m_Mode;
+    protected vector m_Placer;
+    protected Object m_Ignore;
+    protected ref OZG_RingResult m_Res;
+    protected bool   m_Done;
+    protected int    m_K0;       // the placer's direction
+    protected int    m_K;        // the direction being worked on
+    // The floor around the mat, until it is read.
+    protected bool   m_Read;
+    protected ref array<float> m_FirstDrops;
+    protected ref array<float> m_AllDrops;
+    protected ref array<bool>  m_Edged;
+    protected int    m_DropDirs;
+    // The candidates.
+    protected float  m_R;        // the radius of the next one
+    protected float  m_RMin;
+    protected float  m_RMax;
+    protected float  m_Eye;
+    protected vector m_Ext;
 
     // p is the middle of the mat, placer where the player who lays it out
     // stands (the seats are counted from his side, and where he stands is one
     // of the two signs of a raised top), ignore the thing that stands for the
     // mat itself.
-    static OZG_RingResult Compute(vector p, int mode, vector placer, Object ignore)
+    void OZG_Ring(vector p, int mode, vector placer, Object ignore)
     {
-        OZG_RingResult res = new OZG_RingResult();
-        OZG_Settings cfg = OZG_Cfg.Get();
+        m_P = p;
+        m_Mode = mode;
+        m_Placer = placer;
+        m_Ignore = ignore;
+        m_Res = new OZG_RingResult();
+        m_FirstDrops = new array<float>();
+        m_AllDrops = new array<float>();
+        m_Edged = new array<bool>();
 
         float bearing = Math.Atan2(placer[0] - p[0], placer[2] - p[2]) * Math.RAD2DEG;
         if (bearing < 0)
             bearing = bearing + 360.0;
         int k0 = Math.Round(bearing * DIRS / 360.0);
-        k0 = k0 % DIRS;
+        m_K0 = k0 % DIRS;
+    }
 
-        // 1. The floor around the mat.
-        array<float> firstDrops = new array<float>();
-        array<float> allDrops = new array<float>();
-        array<bool> edged = new array<bool>();
-        int dropDirs = 0;
-        float ang;
-        float dx;
-        float dz;
+    // The whole ring at once.
+    static OZG_RingResult Compute(vector p, int mode, vector placer, Object ignore)
+    {
+        OZG_Ring ring = new OZG_Ring(p, mode, placer, ignore);
+        ring.OZG_Work(int.MAX);
+        return ring.OZG_Result();
+    }
+
+    OZG_RingResult OZG_Result()
+    {
+        return m_Res;
+    }
+
+    // Steps until the ring is done or `ticks` are spent (10000 a millisecond),
+    // one at least. True when it is done.
+    bool OZG_Work(int ticks)
+    {
+        int t0 = TickCount(0);
+        while (!m_Done)
+        {
+            if (!m_Read)
+                OZG_ReadFloor();
+            else
+                OZG_TryNext();
+            if (TickCount(t0) >= ticks)
+                break;
+        }
+        return m_Done;
+    }
+
+    // 1. The floor around the mat, one direction of it.
+    protected void OZG_ReadFloor()
+    {
+        float ang = m_K * 360.0 / DIRS;
+        float dx = Math.Sin(ang * Math.DEG2RAD);
+        float dz = Math.Cos(ang * Math.DEG2RAD);
+        bool dropped = false;
+        bool edge = false;
+        float before = m_P[1];
         float r;
         float lvl;
-        float before;
         float drop;
-        bool dropped;
-        bool edge;
-        int k;
-        int s;
-        for (k = 0; k < DIRS; k++)
+        for (int s = 1; s <= READ_STEPS; s++)
         {
-            ang = k * 360.0 / DIRS;
-            dx = Math.Sin(ang * Math.DEG2RAD);
-            dz = Math.Cos(ang * Math.DEG2RAD);
-            dropped = false;
-            edge = false;
-            before = p[1];
-            for (s = 1; s <= READ_STEPS; s++)
+            r = s * READ_STEP;
+            lvl = LevelUnder(m_P[0] + dx * r, m_P[1] + READ_ABOVE, m_P[2] + dz * r, m_Ignore);
+            drop = m_P[1] - lvl;
+            if (drop >= DROP_MIN && drop <= DROP_MAX)
             {
-                r = s * READ_STEP;
-                lvl = LevelUnder(p[0] + dx * r, p[1] + READ_ABOVE, p[2] + dz * r, ignore);
-                drop = p[1] - lvl;
-                if (drop >= DROP_MIN && drop <= DROP_MAX)
+                m_AllDrops.Insert(lvl);
+                if (!dropped)
                 {
-                    allDrops.Insert(lvl);
-                    if (!dropped)
-                    {
-                        dropped = true;
-                        firstDrops.Insert(lvl);
-                    }
-                    if (before - lvl >= EDGE_MIN)
-                        edge = true;
+                    dropped = true;
+                    m_FirstDrops.Insert(lvl);
                 }
-                before = lvl;
+                if (before - lvl >= EDGE_MIN)
+                    edge = true;
             }
-            if (dropped)
-                dropDirs++;
-            edged.Insert(edge);
+            before = lvl;
         }
+        if (dropped)
+            m_DropDirs++;
+        m_Edged.Insert(edge);
 
+        m_K++;
+        if (m_K < DIRS)
+            return;
+        m_Read = true;
+        m_K = 0;
+        OZG_Decide();
+        m_R = m_RMin;
+    }
+
+    protected void OZG_Decide()
+    {
         // A raised top: the floor is lower most of the way round, or the
         // placer himself stands lower, over an edge on his side. The second
         // sign is what a long thing gives, a wall's top or a bench, whose
         // floor is lower on one side or two.
-        float under = p[1] - placer[1];
+        float under = m_P[1] - m_Placer[1];
         bool below = under >= DROP_MIN && under <= DROP_MAX;
         bool edgeNear = false;
-        if (edged[k0])
+        if (m_Edged[m_K0])
             edgeNear = true;
-        if (edged[(k0 + 1) % DIRS])
+        if (m_Edged[(m_K0 + 1) % DIRS])
             edgeNear = true;
-        if (edged[(k0 + DIRS - 1) % DIRS])
+        if (m_Edged[(m_K0 + DIRS - 1) % DIRS])
             edgeNear = true;
-        bool raised = dropDirs >= RAISED_DIRS;
+        bool raised = m_DropDirs >= RAISED_DIRS;
         if (below && edgeNear)
             raised = true;
-        res.Raised = raised;
+        m_Res.Raised = raised;
 
         // 2. Where the seats are, and the floor they are on.
-        float floorY = p[1];
+        float floorY = m_P[1];
         float found;
         int lay = OZG_Const.MODE_FLOOR;
         bool lower = false;
-        if (mode == OZG_Const.MODE_STANDING || mode == OZG_Const.MODE_SITTING)
+        if (m_Mode == OZG_Const.MODE_STANDING || m_Mode == OZG_Const.MODE_SITTING)
         {
-            lay = mode;
-            if (Commonest(allDrops, found))
+            lay = m_Mode;
+            if (Commonest(m_AllDrops, found))
             {
                 floorY = found;
                 lower = true;
             }
             else if (below)
             {
-                floorY = placer[1];
+                floorY = m_Placer[1];
                 lower = true;
             }
         }
-        else if (mode == OZG_Const.MODE_AUTO)
+        else if (m_Mode == OZG_Const.MODE_AUTO)
         {
-            res.Guessed = true;
+            m_Res.Guessed = true;
             if (raised)
             {
-                if (Commonest(firstDrops, found))
+                if (Commonest(m_FirstDrops, found))
                 {
                     floorY = found;
                     lower = true;
                 }
                 else if (below)
                 {
-                    floorY = placer[1];
+                    floorY = m_Placer[1];
                     lower = true;
                 }
             }
             if (lower)
             {
                 lay = OZG_Const.MODE_SITTING;
-                if (p[1] - floorY >= STAND_FROM)
+                if (m_P[1] - floorY >= STAND_FROM)
                     lay = OZG_Const.MODE_STANDING;
             }
         }
@@ -448,98 +510,84 @@ class OZG_Ring
         int kind = OZG_Const.KIND_SITTING;
         if (lay == OZG_Const.MODE_STANDING)
             kind = OZG_Const.KIND_STANDING;
-        res.Kind = kind;
-        res.LayMode = lay;
-        res.FloorY = floorY;
+        m_Res.Kind = kind;
+        m_Res.LayMode = lay;
+        m_Res.FloorY = floorY;
 
         // Asked for seats below the mat, and nothing lower anywhere around.
         if (lay != OZG_Const.MODE_FLOOR && !lower)
-            return res;
+            m_Done = true;
 
-        // 3. A candidate in each direction, taken in turn from the placer's
-        // side; 4. kept when far enough from every kept one.
         // A seat on the level of the mat no nearer than 0.95 m: at the
         // design's 0.7 m the ring holds five seats 0.7 m apart and no more
         // (measured 2026-11-24), and durak is a game for up to six. At 0.95 m
         // every second direction is far enough from the last, which gives
         // eight.
-        float rMin = 0.95;
-        float rMax = 1.5;
-        float eye = 0.9;
-        vector ext = "0.7 1.0 0.7";
+        m_RMin = 0.95;
+        m_RMax = 1.5;
+        m_Eye = 0.9;
+        m_Ext = "0.7 1.0 0.7";
         if (lay == OZG_Const.MODE_STANDING)
         {
-            rMin = 0.5;
-            rMax = 1.6;
-            eye = 1.55;
-            ext = "0.5 1.7 0.5";
+            m_RMin = 0.5;
+            m_RMax = 1.6;
+            m_Eye = 1.55;
+            m_Ext = "0.5 1.7 0.5";
         }
         else if (lay == OZG_Const.MODE_SITTING)
         {
             // A sitting body beside the raised thing, as near as its box
             // lets it.
-            rMin = 0.6;
-            rMax = 1.6;
+            m_RMin = 0.6;
+            m_RMax = 1.6;
         }
+    }
 
-        vector to = Vector(p[0], p[1] + 0.1, p[2]);
-
-        float px;
-        float pz;
-        float fy;
-        bool ok;
-        bool clear;
-        int heading;
-        int kept;
-        vector at;
-        vector back;
-        OZG_SeatSpot spot;
-        for (k = 0; k < DIRS; k++)
+    // 3. A candidate in each direction, taken in turn from the placer's side,
+    // one radius of it; 4. kept when far enough from every kept one.
+    protected void OZG_TryNext()
+    {
+        OZG_Settings cfg = OZG_Cfg.Get();
+        if (m_K >= DIRS || m_Res.Seats.Count() >= cfg.MaxSeats)
         {
-            if (res.Seats.Count() >= cfg.MaxSeats)
-                break;
-
-            heading = (k0 + k) % DIRS;
-            ang = heading * 360.0 / DIRS;
-            dx = Math.Sin(ang * Math.DEG2RAD);
-            dz = Math.Cos(ang * Math.DEG2RAD);
-
-            ok = false;
-            r = rMin;
-            while (!ok && r <= rMax + 0.001)
-            {
-                px = p[0] + dx * r;
-                pz = p[2] + dz * r;
-                if (SpotOk(px, pz, floorY, ang, ext, eye, to, ignore, fy))
-                    ok = true;
-                else
-                    r = r + STEP;
-            }
-            if (!ok)
-                continue;
-
-            at = Vector(px, fy, pz);
-            clear = true;
-            for (kept = 0; kept < res.Seats.Count(); kept++)
-            {
-                if (vector.Distance(at, res.Seats[kept].Xyz) < cfg.SeatSpacing)
-                {
-                    clear = false;
-                    break;
-                }
-            }
-            if (!clear)
-                continue;
-
-            spot = new OZG_SeatSpot();
-            spot.Xyz = at;
-            back = Vector(p[0] - px, 0, p[2] - pz);
-            spot.Yaw = back.VectorToAngles()[0];
-            spot.Kind = kind;
-            spot.Heading = heading;
-            res.Seats.Insert(spot);
+            m_Done = true;
+            return;
         }
 
-        return res;
+        int heading = (m_K0 + m_K) % DIRS;
+        float ang = heading * 360.0 / DIRS;
+        float px = m_P[0] + Math.Sin(ang * Math.DEG2RAD) * m_R;
+        float pz = m_P[2] + Math.Cos(ang * Math.DEG2RAD) * m_R;
+        vector to = Vector(m_P[0], m_P[1] + 0.1, m_P[2]);
+        float fy;
+        if (SpotOk(px, pz, m_Res.FloorY, ang, m_Ext, m_Eye, to, m_Ignore, fy))
+        {
+            OZG_Keep(Vector(px, fy, pz), heading, cfg.SeatSpacing);
+        }
+        else
+        {
+            m_R = m_R + STEP;
+            if (m_R <= m_RMax + 0.001)
+                return;
+        }
+        m_K++;
+        m_R = m_RMin;
+    }
+
+    protected void OZG_Keep(vector at, int heading, float spacing)
+    {
+        for (int kept = 0; kept < m_Res.Seats.Count(); kept++)
+        {
+            if (vector.Distance(at, m_Res.Seats[kept].Xyz) < spacing)
+                return;
+        }
+
+        OZG_SeatSpot spot = new OZG_SeatSpot();
+        spot.Xyz = at;
+        vector back = Vector(m_P[0] - at[0], 0, m_P[2] - at[2]);
+        spot.Yaw = back.VectorToAngles()[0];
+        spot.Kind = m_Res.Kind;
+        spot.Heading = heading;
+        m_Res.Seats.Insert(spot);
     }
 }

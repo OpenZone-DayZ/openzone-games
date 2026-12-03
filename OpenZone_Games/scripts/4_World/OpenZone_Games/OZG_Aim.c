@@ -103,8 +103,8 @@ class OZG_Aim
     static int    s_Stamp;      // when the hologram last judged, ms; 0 never
     static bool   s_Refused;
     static string s_Why;        // a string table key
-    static int    s_Seats;
-    static int    s_Layout;     // OZG_Const.MODE_STANDING, _SITTING or _FLOOR
+    static int    s_Seats;      // -1 while they are not counted
+    static int    s_Layout;     // of the last count: MODE_STANDING, _SITTING or _FLOOR
     static bool   s_Guessed;
 
     // Server.

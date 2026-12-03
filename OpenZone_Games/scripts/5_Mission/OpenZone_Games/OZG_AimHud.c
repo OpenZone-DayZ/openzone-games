@@ -81,6 +81,14 @@ class OZG_AimHud
         if (OZG_Aim.s_Refused && OZG_Aim.s_Why != OZG_Const.LAY_NO_ROOM)
             return "#" + OZG_Aim.s_Why;
 
+        string line = Widget.TranslateString("#STR_OZG_AIM_SEATS");
+        // Counted once the hologram stands still (OZG_Hologram).
+        if (OZG_Aim.s_Seats < 0)
+        {
+            line.Replace("%1", "…");
+            return line;
+        }
+
         string kind = "#STR_OZG_AIM_FLOOR";
         if (OZG_Aim.s_Layout == OZG_Const.MODE_STANDING)
             kind = "#STR_OZG_AIM_STANDING";
@@ -91,7 +99,6 @@ class OZG_AimHud
             how = "#STR_OZG_AIM_GUESSED";
 
         string seats = OZG_Aim.s_Seats.ToString();
-        string line = Widget.TranslateString("#STR_OZG_AIM_SEATS");
         line.Replace("%1", seats);
         line = line + " — " + Widget.TranslateString(kind);
         line = line + ", " + Widget.TranslateString(how);

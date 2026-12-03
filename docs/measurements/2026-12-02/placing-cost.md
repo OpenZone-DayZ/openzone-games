@@ -2,8 +2,8 @@
 
 Players complain that the picture stutters while they move the hologram of a board, a deck
 or a can of dice, and that the frame rate is lower even while it stands still. The owner
-asked whether the rays are to blame. Measured the same evening on two terrains; nothing in
-the mod was changed.
+asked whether the rays are to blame. Measured the same evening on two terrains; the fix
+that followed, and what it gave, is the last section.
 
 ## How
 
@@ -89,13 +89,48 @@ A ring at every 0.8 to 1 m of a square around a point (mean, 95th percentile, wo
 Many simple things are not what hurts: 335 and then 566 crates and tables within 25 m of an
 open spot took a ring from 0.24 to 0.86 and 1.9 ms.
 
-## What follows (not built)
+## What was built (2026-12-03)
 
-- Seats worked out only after the hologram has stood still for about 0.3 s, a slice of the
-  ring a frame (about 1 ms), not a whole ring in one frame; the floor read by `RaycastRV`
-  with the road surface as the second word; the body's box asked last, and rarely.
-- The game's checks for our own projection several times a second, not every frame, and the
-  reason of a refusal not worked out a second time.
+The owner said to fix it. `OZG_Ring.c`, `OZG_Hologram.c`, `OZG_Aim.c`, `OZG_AimHud.c`:
 
-The bounds are above: without the ring no jerks at all, and without the per-frame judgement
-the rate at rest is the rate without a hologram.
+- **The ring is worked in steps.** `OZG_Ring` is an object: a step is one direction of the
+  floor read or one radius of a candidate. The server still works a ring out at once
+  (`Compute`). A client counts the seats only once the hologram has stood within 3 cm for
+  0.3 s, then two milliseconds of a frame at a time, and keeps them while it stays there;
+  until then the panel says "Seats: ..." ("Місць: ..."). The sight ray is asked before the
+  body's box: it is the cheap one, and alone it turned down 39 to 74 percent of what the box
+  would have.
+- **The game's checks of our hologram** are asked eight times a second while it moves and
+  twice a second while it stands, not every frame. A dear one notes its refusal as it
+  answers, so the reason is not worked out a second time.
+
+Not built from the list of the day before: the floor read by `RaycastRV` first. It would
+move seats, and a slice keeps the road surface to 2 ms of a frame anyway.
+
+**The same seats.** The new ring against a copy of the published one, seat by seat to 1 mm,
+at every spot of the area scans above: Yanov station 408 spots, Skadovsk 423, the Cordon
+house 408, Rostok's wall 572, the depot 426. Of 2237, none differ. A ring's mean cost, old
+to new: Yanov 19.2 to 17.5 ms, Skadovsk 9.4 to 6.9, the house 3.7 to 3.6, the wall 1.7 to
+1.7, the depot 28.6 to 10.4.
+
+**After**, the same probe, spots and aim (fps without a hologram / hologram still / moving):
+
+| Place | before | after | worst frame after | seats shown after a stop |
+|---|---|---|---|---|
+| NH, Yanov station, floor | 261 / 191 / 177; 23 ms frames 4.1 a second | 307 / 288 / 278 | 8.1 ms | 0.4 to 0.5 s |
+| NH, Yanov station, window bench | 232 / 173 / 136; 53 ms frames 3.7 a second | 229 / 217 / 218 | 7.8 ms | 0.46 s |
+| DayZone, depot | 217 / 132 / 90; 82 to 92 ms frames 4.1 a second | 235 / 224 / 218 | 9.0 ms | 0.6 s |
+
+- The bench is the first variant of the fix (the game's checks eight times a second at rest
+  too, slices of 1 ms); its run with the final one was spoiled by a hand on the mouse.
+- On the floor the hologram was moved by hand ten times during the still phase (the owner at
+  the client): the seats came 0.4 to 0.5 s after every stop, and no frame passed 8.1 ms.
+- The rate without a hologram moved between evenings (the floor: 261 before, 272 and 307
+  after); compare within a row. At rest the hologram now costs 4 to 6 percent of the rate,
+  the game's own checks twice a second.
+- At the depot the count is 43 slices, 92.6 ms of work, the frames of it 9.0 ms at most.
+
+**A lay-out before the count.** The server counts its own ring when the deploy completes,
+as before. A spot with room for fewer than two, laid out in the half second before the
+client has counted, is refused by the server with "No room for two players" and the deck
+stays in the hands (seen twice at the depot).

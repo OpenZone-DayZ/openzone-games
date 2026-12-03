@@ -74,7 +74,9 @@ a trump, and now and then takes instead of spending a dear trump.
 2. Find a table, or `!ozg table`. Any immovable flat thing will do, the ground too.
 3. With the deck in hands take "Choose placement" (the item's own action). The mat's
    hologram follows your aim. The panel at the bottom says how many seats the spot has
-   and of what kind ("Seats: 8 — standing, guessed"), or why the spot is refused.
+   and of what kind ("Seats: 8 — standing, guessed"), or why the spot is refused. The
+   seats are counted once the hologram stands still, about half a second after it
+   stops; while it moves the panel says "Seats: ..." (since 2026-12-03).
    **J** steps through the seat modes: guessed, standing, sitting, on the floor.
    "Standing" and "sitting" put the seats on the floor below the thing the mat lies on,
    "on the floor" on the level of the mat itself. The key is in Settings, Controls, under
