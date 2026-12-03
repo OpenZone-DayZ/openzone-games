@@ -125,6 +125,19 @@ Not checked on the stand: the window in Ukrainian (no string changed; the owner 
 it), bridge's fans of thirteen, 3840 x 1600, a hand laid open, the talon turned up, a shake and a
 flight.
 
+## Published
+
+On the owner's word ("we push to the Workshop and to git, your changes and those of the other
+agent, who worked on the hologram"), on the morning of 2026-12-03: these marks, the placing of
+`adf90cf` with its measurements, the release commit `8be9288` and this record pushed (from
+`b901d1c`); OpenZone Games 0.9 (Workshop 3845773524, 5 files, 25,200,704 bytes, 03:40:45Z), read
+back as this upload. Built from a clean checkout, not from the working tree, which holds another
+session's body moves, not yet committed: the build checked on the stand above, every one of its
+pbo's 495 entries the same as in `8be9288` (git blob hashes; the release commit changes only the
+version and this record). The page text did not change. The change note, in English and
+Ukrainian: a reader's label and pin, a noticer's smudge the same in every card game, laying out
+without jerks.
+
 ## Seen in passing, left as it is
 
 - A very crowded fan: past thirty-one cards the label, at its least size, goes a little under the
