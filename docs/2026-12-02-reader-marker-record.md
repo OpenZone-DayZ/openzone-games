@@ -4,10 +4,12 @@
 (but does not know) and the one who knows for certain see it alike. The one who knows has to be
 given a more convenient marker, because the one there is is hard to make out; for the one who
 just 'noticed' leave it as it is, it is a small test of attention." The design is
-`E:\openzone\docs\specs\2026-11-24-openzone-games-cardsharp-design.md` (§0.14, §4.4).
+`E:\openzone\docs\specs\2026-11-24-openzone-games-cardsharp-design.md` (§0.14 to §0.16, §4.4,
+§4.5).
 
-**Not checked on the stand.** The owner asked for the stand to be left alone that day. Nothing
-here has been compiled by the game or looked at in it; what was checked without it is below.
+The owner asked for the stand to be left alone that day, so this was first checked without the
+game (below); on the stand it was checked the next day, together with the smudge of the last
+sections ("On the stand").
 
 ## What a reader saw, and why it looked the same
 
@@ -34,9 +36,10 @@ card at 1920 x 1080 and faint by design. On a face a reader was shown nothing at
 - **A card both noticed and read** shows the reader's marker and not the speck.
 - Stand: `reads` names faces as `f<card>/<sign>`.
 
-## What did not change
+## What did not change (that day)
 
-What a noticer is shown: the same 199 pictures at the same places. The sheet keeps the signs and
+What a noticer is shown: the same 199 pictures at the same places (until the next day, "A
+noticer's smudge"). The sheet keeps the signs and
 the speck where they lay on it (the pencils' places stay empty), so they come out of the texture's
 compression as they did; the label and the pin lie in the rest of the sheet, sixteen pixels and
 more away.
@@ -54,14 +57,6 @@ more away.
 - The labels and pins laid by the same numbers over shots of 2026-11-30 (durak, classic and
   stalkers'; bridge).
 - The linter's rules over every script of the mod and of its bridge: nothing.
-
-## To check on the stand
-
-`docs/test-commands.md`, "Marks and studying a card": the compile on the server and the client; a
-reader's labels at the far, the left and the right seat and on the stock, classic and stalkers',
-1920 x 1080 and 3840 x 1600; the pins in the hand, on the table, on the trump, on a hand laid open;
-a table where one player reads some cards and notices the rest; ochko's deck and preferans's talon,
-for the reader and for the noticer; a shake and a flight (the label moves and hides with its card).
 
 ## The same in every game (the owner, the next day)
 
@@ -108,6 +103,27 @@ the speck and the label are: whole up to ten cards; at thirteen (bridge) its rig
 little under the next card, as the old pencil's did. A reader is shown the label alone, which
 lies over that corner; on the dealer's tiles the label hides the smudge whole. The kit window
 rings the mark it shows, the smudge now, through the same `SignBox` and `SignImage`.
+
+## On the stand (2026-12-03)
+
+Built from a clean worktree of `b8aaa2f`, so that the uncommitted work of another session in the
+tree stayed out: the build that went out. The linter over the mod and its bridge, the compile on
+the server and on the client, the stand's verdict (sixteen games, no problems). In English at
+1920 x 1080, one table at a time (`docs/test-commands.md`, "Marks and studying a card"), where an
+id that sits nowhere marked every card, the player noticed every one and read six:
+
+- durak, the classic deck and the stalkers': the labels upright at the far, the left and the
+  right seat, the smudge on every other back and on the stock's top, the pins in the own hand;
+- ochko's deck: the smudge on its top, which the window had never drawn before;
+- preferans: the smudge on the talon's top, the labels in the two other seats' fans of ten
+  cards, the pins in the own hand.
+
+The smudge on the classic deck is seen when looked for, about as plain as the old pencil was. The
+owner, shown the table: "in short, it suits me, we push."
+
+Not checked on the stand: the window in Ukrainian (no string changed; the owner saw no sense in
+it), bridge's fans of thirteen, 3840 x 1600, a hand laid open, the talon turned up, a shake and a
+flight.
 
 ## Seen in passing, left as it is
 
