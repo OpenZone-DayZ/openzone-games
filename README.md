@@ -47,15 +47,14 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   kit unless the server says otherwise (`MarkUses`); a card held in the hands can be
   studied closely (an action of the card's own, a few seconds), which tells whether it is
   marked; whoever marked a card, or studied it, knows it at a glance: wherever it lies back
-  up in a game its back shows that player its face on a small label, beside the mark drawn
-  into the back's pattern, and where it lies face up a gold pin under its index; nobody
-  else is told anything. The kit is an open tin of handmade things, a model of the
+  up in a game its back shows that player its face on a small label, and where it lies face
+  up a gold pin under its index; nobody else is told anything. The kit is an open tin of handmade things, a model of the
   mod's own: Indian ink, glue, an awl, a file, sandpaper, a razor blade, lead pips for
   dice and picks bound with tape.
 - **Noticing**: a player who is dealt, deal after deal, marked cards he does not read
   begins after a few deals to notice them, one card at a time and by chance, and is told
-  nothing: from then on that card's back shows him its mark in the pattern, and its face a
-  small dark speck near the edge. What he noticed stays on the card; the count of deals
+  nothing: from then on that card's back shows him a pencil smudge in its corner, the same
+  place on every card and a shape of its own, and its face a small dark speck near the edge. What he noticed stays on the card; the count of deals
   starts again with every restart and every game laid out anew.
 - **Sleights**: a seated player may cheat, three times a deal: slip a card from his
   pockets into his hand, swap one for a card of his hand, throw one or two cards of his

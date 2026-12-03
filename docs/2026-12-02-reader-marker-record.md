@@ -78,6 +78,37 @@ through against durak's: the other seats' fans and hands laid open, the own hand
 trump and the piles now draw the marks by the same methods in every card game. The discards' heap
 and a later game's backs in a row carry none, in any game: the server says nothing of them.
 
+## A noticer's smudge (the owner, 2026-12-03)
+
+Shown the rendered table, the owner: "'noticed' is hardly to be seen on the classic deck, nor on
+the stalkers' one. I want the old 'knows - was' to become the new 'noticed', but without the
+rank and the suit: just smudges in the same place on every card, about equally bright." Then:
+"do not put a tick".
+
+The faults drawn into the back's pattern (five kinds by the mock-up of 2026-11-24) give way to a
+pencil smudge in the back's top left corner, where the reader's pencil wrote the face until the
+day before (`OZG_MarkPlaces`: one box a sign, the same corner on every back). A sign still picks
+the smudge's shape, so two noticed cards tell apart: two marks side by side of ten kinds
+(scribble, cross, loop, wave, zigzag, hook, two dashes, spiral, arc, squiggle; no tick), each
+turned and moved by the sign's own lot, and every smudge drawn with the same amount of lead.
+
+How plain a mark is was counted as the luminance it changes on the back, summed over its pixels:
+
+| on the back | classic | stalkers' |
+|---|---|---|
+| the faults of 2026-11-24, median (weakest) | 6 (3) | 17 (2) |
+| the reader's old pencil | 37 | 57 |
+| the smudge in the old pencil's lead | 35 | 57 |
+
+On the classic deck's dark red the old pencil's lead stays dim, so the pencil is pressed harder
+there (`OZG_MarkPlaces.HardOn`: darker ink, more lead), held by eye against the stalkers' at the
+owner's 3840 x 1600; a pale pencil changed the classic back as much by the count and was lost in
+its cream lattice. The smudge is moved where a fan leaves it in sight (`OZG_Cover.PutSeen`), as
+the speck and the label are: whole up to ten cards; at thirteen (bridge) its right part goes a
+little under the next card, as the old pencil's did. A reader is shown the label alone, which
+lies over that corner; on the dealer's tiles the label hides the smudge whole. The kit window
+rings the mark it shows, the smudge now, through the same `SignBox` and `SignImage`.
+
 ## Seen in passing, left as it is
 
 - A very crowded fan: past thirty-one cards the label, at its least size, goes a little under the

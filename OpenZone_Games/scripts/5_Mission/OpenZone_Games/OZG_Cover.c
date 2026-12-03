@@ -1,10 +1,10 @@
 // What lies over a card where the window lays it, and a mark's box moved to
 // the part of the card that is seen in play (the owner's word, 2026-11-25: a
-// reader's mark and a noticer's speck are never under another card). Boxes
-// are in pixels of a 200 x 280 card (OZG_MarkPlaces); the sign in a back's
-// pattern is not moved. A reader's label on a back keeps its corner, which
-// every fan leaves in sight, and is drawn smaller where the fan is crowded
-// (FitOf, 2026-12-02).
+// reader's mark and a noticer's speck are never under another card; a
+// noticer's smudge neither, since 2026-12-03). Boxes are in pixels of a 200 x
+// 280 card (OZG_MarkPlaces). A reader's label on a back keeps its corner,
+// which every fan leaves in sight, and is drawn smaller where the fan is
+// crowded (FitOf, 2026-12-02).
 //
 // The window's fans all spread the same way in a card's own frame: the next
 // card lies to its right, turned on by the fan's step about a pivot below the

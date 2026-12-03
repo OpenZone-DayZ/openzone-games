@@ -9,2452 +9,2452 @@ ImageSetClass {
   }
  }
  Images {
-  ImageSetDefClass classic_s1 {
-   Name "classic_s1"
-   Pos 166 383
-   Size 15 15
+  ImageSetDefClass hn1 {
+   Name "hn1"
+   Pos 710 869
+   Size 44 17
    Flags 0
   }
-  ImageSetDefClass classic_s10 {
-   Name "classic_s10"
-   Pos 415 402
-   Size 7 12
+  ImageSetDefClass hn10 {
+   Name "hn10"
+   Pos 319 796
+   Size 48 21
    Flags 0
   }
-  ImageSetDefClass classic_s11 {
-   Name "classic_s11"
-   Pos 183 383
-   Size 15 15
+  ImageSetDefClass hn11 {
+   Name "hn11"
+   Pos 135 716
+   Size 46 23
    Flags 0
   }
-  ImageSetDefClass classic_s12 {
-   Name "classic_s12"
-   Pos 462 254
-   Size 23 26
+  ImageSetDefClass hn12 {
+   Name "hn12"
+   Pos 4 744
+   Size 46 22
    Flags 0
   }
-  ImageSetDefClass classic_s13 {
-   Name "classic_s13"
-   Pos 396 342
-   Size 20 17
+  ImageSetDefClass hn13 {
+   Name "hn13"
+   Pos 54 744
+   Size 46 22
    Flags 0
   }
-  ImageSetDefClass classic_s14 {
-   Name "classic_s14"
-   Pos 398 318
-   Size 16 20
+  ImageSetDefClass hn14 {
+   Name "hn14"
+   Pos 104 744
+   Size 44 22
    Flags 0
   }
-  ImageSetDefClass classic_s15 {
-   Name "classic_s15"
-   Pos 424 402
-   Size 7 12
+  ImageSetDefClass hn15 {
+   Name "hn15"
+   Pos 961 796
+   Size 47 20
    Flags 0
   }
-  ImageSetDefClass classic_s16 {
-   Name "classic_s16"
-   Pos 200 383
-   Size 15 15
+  ImageSetDefClass hn16 {
+   Name "hn16"
+   Pos 715 652
+   Size 44 27
    Flags 0
   }
-  ImageSetDefClass classic_s17 {
-   Name "classic_s17"
-   Pos 487 254
-   Size 23 26
+  ImageSetDefClass hn17 {
+   Name "hn17"
+   Pos 213 685
+   Size 47 26
    Flags 0
   }
-  ImageSetDefClass classic_s18 {
-   Name "classic_s18"
-   Pos 418 342
-   Size 20 17
+  ImageSetDefClass hn18 {
+   Name "hn18"
+   Pos 152 744
+   Size 45 22
    Flags 0
   }
-  ImageSetDefClass classic_s19 {
-   Name "classic_s19"
-   Pos 212 254
-   Size 23 30
+  ImageSetDefClass hn19 {
+   Name "hn19"
+   Pos 264 685
+   Size 51 26
    Flags 0
   }
-  ImageSetDefClass classic_s2 {
-   Name "classic_s2"
-   Pos 2 290
-   Size 23 26
+  ImageSetDefClass hn2 {
+   Name "hn2"
+   Pos 201 744
+   Size 44 22
    Flags 0
   }
-  ImageSetDefClass classic_s20 {
-   Name "classic_s20"
-   Pos 433 402
-   Size 7 12
+  ImageSetDefClass hn20 {
+   Name "hn20"
+   Pos 249 744
+   Size 47 22
    Flags 0
   }
-  ImageSetDefClass classic_s21 {
-   Name "classic_s21"
-   Pos 217 383
-   Size 15 15
+  ImageSetDefClass hn21 {
+   Name "hn21"
+   Pos 110 891
+   Size 43 16
    Flags 0
   }
-  ImageSetDefClass classic_s22 {
-   Name "classic_s22"
-   Pos 27 290
-   Size 23 26
+  ImageSetDefClass hn22 {
+   Name "hn22"
+   Pos 823 685
+   Size 43 24
    Flags 0
   }
-  ImageSetDefClass classic_s23 {
-   Name "classic_s23"
-   Pos 440 342
-   Size 20 17
+  ImageSetDefClass hn23 {
+   Name "hn23"
+   Pos 4 869
+   Size 44 18
    Flags 0
   }
-  ImageSetDefClass classic_s24 {
-   Name "classic_s24"
-   Pos 416 318
-   Size 16 20
+  ImageSetDefClass hn24 {
+   Name "hn24"
+   Pos 853 822
+   Size 45 19
    Flags 0
   }
-  ImageSetDefClass classic_s25 {
-   Name "classic_s25"
-   Pos 442 402
-   Size 7 12
+  ImageSetDefClass hn25 {
+   Name "hn25"
+   Pos 902 822
+   Size 43 19
    Flags 0
   }
-  ImageSetDefClass classic_s26 {
-   Name "classic_s26"
-   Pos 234 383
-   Size 15 15
+  ImageSetDefClass hn26 {
+   Name "hn26"
+   Pos 205 652
+   Size 44 28
    Flags 0
   }
-  ImageSetDefClass classic_s27 {
-   Name "classic_s27"
-   Pos 52 290
-   Size 23 26
+  ImageSetDefClass hn27 {
+   Name "hn27"
+   Pos 949 822
+   Size 47 19
    Flags 0
   }
-  ImageSetDefClass classic_s28 {
-   Name "classic_s28"
-   Pos 462 342
-   Size 20 17
+  ImageSetDefClass hn28 {
+   Name "hn28"
+   Pos 758 869
+   Size 40 17
    Flags 0
   }
-  ImageSetDefClass classic_s29 {
-   Name "classic_s29"
-   Pos 237 254
-   Size 23 30
+  ImageSetDefClass hn29 {
+   Name "hn29"
+   Pos 300 744
+   Size 50 22
    Flags 0
   }
-  ImageSetDefClass classic_s3 {
-   Name "classic_s3"
-   Pos 484 342
-   Size 20 17
+  ImageSetDefClass hn3 {
+   Name "hn3"
+   Pos 157 891
+   Size 43 16
    Flags 0
   }
-  ImageSetDefClass classic_s30 {
-   Name "classic_s30"
-   Pos 451 402
-   Size 7 12
+  ImageSetDefClass hn30 {
+   Name "hn30"
+   Pos 4 822
+   Size 46 20
    Flags 0
   }
-  ImageSetDefClass classic_s31 {
-   Name "classic_s31"
-   Pos 251 383
-   Size 15 15
+  ImageSetDefClass hn31 {
+   Name "hn31"
+   Pos 52 869
+   Size 45 18
    Flags 0
   }
-  ImageSetDefClass classic_s32 {
-   Name "classic_s32"
-   Pos 77 290
-   Size 23 26
+  ImageSetDefClass hn32 {
+   Name "hn32"
+   Pos 354 744
+   Size 47 22
    Flags 0
   }
-  ImageSetDefClass classic_s33 {
-   Name "classic_s33"
-   Pos 2 364
-   Size 20 17
+  ImageSetDefClass hn33 {
+   Name "hn33"
+   Pos 4 846
+   Size 46 19
    Flags 0
   }
-  ImageSetDefClass classic_s34 {
-   Name "classic_s34"
-   Pos 434 318
-   Size 16 20
+  ImageSetDefClass hn34 {
+   Name "hn34"
+   Pos 54 822
+   Size 44 20
    Flags 0
   }
-  ImageSetDefClass classic_s35 {
-   Name "classic_s35"
-   Pos 460 402
-   Size 7 12
+  ImageSetDefClass hn35 {
+   Name "hn35"
+   Pos 102 822
+   Size 44 20
    Flags 0
   }
-  ImageSetDefClass classic_s36 {
-   Name "classic_s36"
-   Pos 268 383
-   Size 15 15
+  ImageSetDefClass hn36 {
+   Name "hn36"
+   Pos 319 685
+   Size 44 26
    Flags 0
   }
-  ImageSetDefClass classic_s37 {
-   Name "classic_s37"
-   Pos 102 290
-   Size 23 26
+  ImageSetDefClass hn37 {
+   Name "hn37"
+   Pos 367 685
+   Size 47 26
    Flags 0
   }
-  ImageSetDefClass classic_s38 {
-   Name "classic_s38"
-   Pos 24 364
-   Size 20 17
+  ImageSetDefClass hn38 {
+   Name "hn38"
+   Pos 54 846
+   Size 41 19
    Flags 0
   }
-  ImageSetDefClass classic_s39 {
-   Name "classic_s39"
-   Pos 262 254
-   Size 23 30
+  ImageSetDefClass hn39 {
+   Name "hn39"
+   Pos 185 716
+   Size 50 23
    Flags 0
   }
-  ImageSetDefClass classic_s4 {
-   Name "classic_s4"
-   Pos 452 318
-   Size 16 20
+  ImageSetDefClass hn4 {
+   Name "hn4"
+   Pos 99 846
+   Size 44 19
    Flags 0
   }
-  ImageSetDefClass classic_s40 {
-   Name "classic_s40"
-   Pos 469 402
-   Size 7 12
+  ImageSetDefClass hn40 {
+   Name "hn40"
+   Pos 405 744
+   Size 51 22
    Flags 0
   }
-  ImageSetDefClass classic_s41 {
-   Name "classic_s41"
-   Pos 285 383
-   Size 15 15
+  ImageSetDefClass hn41 {
+   Name "hn41"
+   Pos 101 869
+   Size 44 18
    Flags 0
   }
-  ImageSetDefClass classic_s42 {
-   Name "classic_s42"
-   Pos 127 290
-   Size 23 26
+  ImageSetDefClass hn42 {
+   Name "hn42"
+   Pos 460 744
+   Size 44 22
    Flags 0
   }
-  ImageSetDefClass classic_s43 {
-   Name "classic_s43"
-   Pos 46 364
-   Size 20 17
+  ImageSetDefClass hn43 {
+   Name "hn43"
+   Pos 147 846
+   Size 43 19
    Flags 0
   }
-  ImageSetDefClass classic_s44 {
-   Name "classic_s44"
-   Pos 470 318
-   Size 16 20
+  ImageSetDefClass hn44 {
+   Name "hn44"
+   Pos 194 846
+   Size 44 19
    Flags 0
   }
-  ImageSetDefClass classic_s45 {
-   Name "classic_s45"
-   Pos 478 402
-   Size 7 12
+  ImageSetDefClass hn45 {
+   Name "hn45"
+   Pos 150 822
+   Size 45 20
    Flags 0
   }
-  ImageSetDefClass classic_s46 {
-   Name "classic_s46"
-   Pos 302 383
-   Size 15 15
+  ImageSetDefClass hn46 {
+   Name "hn46"
+   Pos 526 580
+   Size 44 29
    Flags 0
   }
-  ImageSetDefClass classic_s47 {
-   Name "classic_s47"
-   Pos 152 290
-   Size 23 26
+  ImageSetDefClass hn47 {
+   Name "hn47"
+   Pos 371 796
+   Size 49 21
    Flags 0
   }
-  ImageSetDefClass classic_s48 {
-   Name "classic_s48"
-   Pos 68 364
-   Size 20 17
+  ImageSetDefClass hn48 {
+   Name "hn48"
+   Pos 242 846
+   Size 44 19
    Flags 0
   }
-  ImageSetDefClass classic_s49 {
-   Name "classic_s49"
-   Pos 287 254
-   Size 23 30
+  ImageSetDefClass hn49 {
+   Name "hn49"
+   Pos 424 796
+   Size 50 21
    Flags 0
   }
-  ImageSetDefClass classic_s5 {
-   Name "classic_s5"
-   Pos 487 402
-   Size 7 12
+  ImageSetDefClass hn5 {
+   Name "hn5"
+   Pos 149 869
+   Size 44 18
    Flags 0
   }
-  ImageSetDefClass classic_s50 {
-   Name "classic_s50"
-   Pos 496 402
-   Size 7 12
+  ImageSetDefClass hn50 {
+   Name "hn50"
+   Pos 508 744
+   Size 49 22
    Flags 0
   }
-  ImageSetDefClass classic_s51 {
-   Name "classic_s51"
-   Pos 319 383
-   Size 15 15
+  ImageSetDefClass hn51 {
+   Name "hn51"
+   Pos 574 580
+   Size 44 29
    Flags 0
   }
-  ImageSetDefClass classic_s52 {
-   Name "classic_s52"
-   Pos 177 290
-   Size 23 26
+  ImageSetDefClass hn52 {
+   Name "hn52"
+   Pos 622 580
+   Size 47 29
    Flags 0
   }
-  ImageSetDefClass classic_s53 {
-   Name "classic_s53"
-   Pos 90 364
-   Size 20 17
+  ImageSetDefClass hn53 {
+   Name "hn53"
+   Pos 253 652
+   Size 46 28
    Flags 0
   }
-  ImageSetDefClass classic_s54 {
-   Name "classic_s54"
-   Pos 488 318
-   Size 16 20
+  ImageSetDefClass hn54 {
+   Name "hn54"
+   Pos 673 580
+   Size 43 29
    Flags 0
   }
-  ImageSetDefClass classic_s55 {
-   Name "classic_s55"
-   Pos 2 419
-   Size 7 12
+  ImageSetDefClass hn55 {
+   Name "hn55"
+   Pos 418 685
+   Size 48 26
    Flags 0
   }
-  ImageSetDefClass classic_s56 {
-   Name "classic_s56"
-   Pos 336 383
-   Size 15 15
+  ImageSetDefClass hn56 {
+   Name "hn56"
+   Pos 324 580
+   Size 42 30
    Flags 0
   }
-  ImageSetDefClass classic_s57 {
-   Name "classic_s57"
-   Pos 202 290
-   Size 23 26
+  ImageSetDefClass hn57 {
+   Name "hn57"
+   Pos 763 652
+   Size 51 27
    Flags 0
   }
-  ImageSetDefClass classic_s58 {
-   Name "classic_s58"
-   Pos 112 364
-   Size 20 17
+  ImageSetDefClass hn58 {
+   Name "hn58"
+   Pos 303 652
+   Size 44 28
    Flags 0
   }
-  ImageSetDefClass classic_s59 {
-   Name "classic_s59"
-   Pos 312 254
-   Size 23 30
+  ImageSetDefClass hn59 {
+   Name "hn59"
+   Pos 351 652
+   Size 53 28
    Flags 0
   }
-  ImageSetDefClass classic_s6 {
-   Name "classic_s6"
-   Pos 353 383
-   Size 15 15
+  ImageSetDefClass hn6 {
+   Name "hn6"
+   Pos 470 685
+   Size 44 26
    Flags 0
   }
-  ImageSetDefClass classic_s60 {
-   Name "classic_s60"
-   Pos 11 419
-   Size 7 12
+  ImageSetDefClass hn60 {
+   Name "hn60"
+   Pos 720 580
+   Size 50 29
    Flags 0
   }
-  ImageSetDefClass classic_s61 {
-   Name "classic_s61"
-   Pos 370 383
-   Size 15 15
+  ImageSetDefClass hn61 {
+   Name "hn61"
+   Pos 561 744
+   Size 45 22
    Flags 0
   }
-  ImageSetDefClass classic_s62 {
-   Name "classic_s62"
-   Pos 227 290
-   Size 23 26
+  ImageSetDefClass hn62 {
+   Name "hn62"
+   Pos 818 652
+   Size 50 27
    Flags 0
   }
-  ImageSetDefClass classic_s63 {
-   Name "classic_s63"
-   Pos 134 364
-   Size 20 17
+  ImageSetDefClass hn63 {
+   Name "hn63"
+   Pos 478 796
+   Size 48 21
    Flags 0
   }
-  ImageSetDefClass classic_s64 {
-   Name "classic_s64"
-   Pos 2 342
-   Size 16 20
+  ImageSetDefClass hn64 {
+   Name "hn64"
+   Pos 199 822
+   Size 46 20
    Flags 0
   }
-  ImageSetDefClass classic_s65 {
-   Name "classic_s65"
-   Pos 20 419
-   Size 7 12
+  ImageSetDefClass hn65 {
+   Name "hn65"
+   Pos 290 846
+   Size 52 19
    Flags 0
   }
-  ImageSetDefClass classic_s66 {
-   Name "classic_s66"
-   Pos 387 383
-   Size 15 15
+  ImageSetDefClass hn66 {
+   Name "hn66"
+   Pos 774 580
+   Size 48 29
    Flags 0
   }
-  ImageSetDefClass classic_s67 {
-   Name "classic_s67"
-   Pos 252 290
-   Size 23 26
+  ImageSetDefClass hn67 {
+   Name "hn67"
+   Pos 530 796
+   Size 51 21
    Flags 0
   }
-  ImageSetDefClass classic_s68 {
-   Name "classic_s68"
-   Pos 156 364
-   Size 20 17
+  ImageSetDefClass hn68 {
+   Name "hn68"
+   Pos 610 744
+   Size 46 22
    Flags 0
   }
-  ImageSetDefClass classic_s69 {
-   Name "classic_s69"
-   Pos 337 254
-   Size 23 30
+  ImageSetDefClass hn69 {
+   Name "hn69"
+   Pos 660 744
+   Size 50 22
    Flags 0
   }
-  ImageSetDefClass classic_s7 {
-   Name "classic_s7"
-   Pos 277 290
-   Size 23 26
+  ImageSetDefClass hn7 {
+   Name "hn7"
+   Pos 714 744
+   Size 49 22
    Flags 0
   }
-  ImageSetDefClass classic_s70 {
-   Name "classic_s70"
-   Pos 29 419
-   Size 7 12
+  ImageSetDefClass hn70 {
+   Name "hn70"
+   Pos 197 869
+   Size 56 18
    Flags 0
   }
-  ImageSetDefClass classic_s71 {
-   Name "classic_s71"
-   Pos 404 383
-   Size 15 15
+  ImageSetDefClass hn71 {
+   Name "hn71"
+   Pos 346 846
+   Size 41 19
    Flags 0
   }
-  ImageSetDefClass classic_s72 {
-   Name "classic_s72"
-   Pos 302 290
-   Size 23 26
+  ImageSetDefClass hn72 {
+   Name "hn72"
+   Pos 870 685
+   Size 44 24
    Flags 0
   }
-  ImageSetDefClass classic_s73 {
-   Name "classic_s73"
-   Pos 178 364
-   Size 20 17
+  ImageSetDefClass hn73 {
+   Name "hn73"
+   Pos 249 822
+   Size 43 20
    Flags 0
   }
-  ImageSetDefClass classic_s74 {
-   Name "classic_s74"
-   Pos 20 342
-   Size 16 20
+  ImageSetDefClass hn74 {
+   Name "hn74"
+   Pos 391 846
+   Size 45 19
    Flags 0
   }
-  ImageSetDefClass classic_s75 {
-   Name "classic_s75"
-   Pos 38 419
-   Size 7 12
+  ImageSetDefClass hn75 {
+   Name "hn75"
+   Pos 296 822
+   Size 46 20
    Flags 0
   }
-  ImageSetDefClass classic_s76 {
-   Name "classic_s76"
-   Pos 421 383
-   Size 15 15
+  ImageSetDefClass hn76 {
+   Name "hn76"
+   Pos 872 652
+   Size 46 27
    Flags 0
   }
-  ImageSetDefClass classic_s77 {
-   Name "classic_s77"
-   Pos 327 290
-   Size 23 26
+  ImageSetDefClass hn77 {
+   Name "hn77"
+   Pos 767 744
+   Size 51 22
    Flags 0
   }
-  ImageSetDefClass classic_s78 {
-   Name "classic_s78"
-   Pos 200 364
-   Size 20 17
+  ImageSetDefClass hn78 {
+   Name "hn78"
+   Pos 257 869
+   Size 43 18
    Flags 0
   }
-  ImageSetDefClass classic_s79 {
-   Name "classic_s79"
-   Pos 362 254
-   Size 23 30
+  ImageSetDefClass hn79 {
+   Name "hn79"
+   Pos 822 744
+   Size 47 22
    Flags 0
   }
-  ImageSetDefClass classic_s8 {
-   Name "classic_s8"
-   Pos 222 364
-   Size 20 17
+  ImageSetDefClass hn8 {
+   Name "hn8"
+   Pos 204 891
+   Size 42 16
    Flags 0
   }
-  ImageSetDefClass classic_s80 {
-   Name "classic_s80"
-   Pos 47 419
-   Size 7 12
+  ImageSetDefClass hn80 {
+   Name "hn80"
+   Pos 346 822
+   Size 53 20
    Flags 0
   }
-  ImageSetDefClass classic_s81 {
-   Name "classic_s81"
-   Pos 438 383
-   Size 15 15
+  ImageSetDefClass hn81 {
+   Name "hn81"
+   Pos 239 716
+   Size 44 23
    Flags 0
   }
-  ImageSetDefClass classic_s82 {
-   Name "classic_s82"
-   Pos 352 290
-   Size 23 26
+  ImageSetDefClass hn82 {
+   Name "hn82"
+   Pos 287 716
+   Size 50 23
    Flags 0
   }
-  ImageSetDefClass classic_s83 {
-   Name "classic_s83"
-   Pos 244 364
-   Size 20 17
+  ImageSetDefClass hn83 {
+   Name "hn83"
+   Pos 341 716
+   Size 47 23
    Flags 0
   }
-  ImageSetDefClass classic_s84 {
-   Name "classic_s84"
-   Pos 38 342
-   Size 16 20
+  ImageSetDefClass hn84 {
+   Name "hn84"
+   Pos 873 744
+   Size 46 22
    Flags 0
   }
-  ImageSetDefClass classic_s85 {
-   Name "classic_s85"
-   Pos 56 419
-   Size 7 12
+  ImageSetDefClass hn85 {
+   Name "hn85"
+   Pos 392 716
+   Size 50 23
    Flags 0
   }
-  ImageSetDefClass classic_s86 {
-   Name "classic_s86"
-   Pos 455 383
-   Size 15 15
+  ImageSetDefClass hn86 {
+   Name "hn86"
+   Pos 826 580
+   Size 44 29
    Flags 0
   }
-  ImageSetDefClass classic_s87 {
-   Name "classic_s87"
-   Pos 377 290
-   Size 23 26
+  ImageSetDefClass hn87 {
+   Name "hn87"
+   Pos 446 716
+   Size 51 23
    Flags 0
   }
-  ImageSetDefClass classic_s88 {
-   Name "classic_s88"
-   Pos 266 364
-   Size 20 17
+  ImageSetDefClass hn88 {
+   Name "hn88"
+   Pos 923 744
+   Size 44 22
    Flags 0
   }
-  ImageSetDefClass classic_s89 {
-   Name "classic_s89"
-   Pos 387 254
-   Size 23 30
+  ImageSetDefClass hn89 {
+   Name "hn89"
+   Pos 4 770
+   Size 51 22
    Flags 0
   }
-  ImageSetDefClass classic_s9 {
-   Name "classic_s9"
-   Pos 412 254
-   Size 23 30
+  ImageSetDefClass hn9 {
+   Name "hn9"
+   Pos 59 770
+   Size 47 22
    Flags 0
   }
-  ImageSetDefClass classic_s90 {
-   Name "classic_s90"
-   Pos 65 419
-   Size 7 12
+  ImageSetDefClass hn90 {
+   Name "hn90"
+   Pos 370 580
+   Size 51 30
    Flags 0
   }
-  ImageSetDefClass classic_s91 {
-   Name "classic_s91"
-   Pos 472 383
-   Size 15 15
+  ImageSetDefClass hn91 {
+   Name "hn91"
+   Pos 802 869
+   Size 52 17
    Flags 0
   }
-  ImageSetDefClass classic_s92 {
-   Name "classic_s92"
-   Pos 402 290
-   Size 23 26
+  ImageSetDefClass hn92 {
+   Name "hn92"
+   Pos 918 685
+   Size 51 24
    Flags 0
   }
-  ImageSetDefClass classic_s93 {
-   Name "classic_s93"
-   Pos 288 364
-   Size 20 17
+  ImageSetDefClass hn93 {
+   Name "hn93"
+   Pos 922 652
+   Size 46 27
    Flags 0
   }
-  ImageSetDefClass classic_s94 {
-   Name "classic_s94"
-   Pos 56 342
-   Size 16 20
+  ImageSetDefClass hn94 {
+   Name "hn94"
+   Pos 585 796
+   Size 51 21
    Flags 0
   }
-  ImageSetDefClass classic_s95 {
-   Name "classic_s95"
-   Pos 74 419
-   Size 7 12
+  ImageSetDefClass hn95 {
+   Name "hn95"
+   Pos 858 869
+   Size 46 17
    Flags 0
   }
-  ImageSetDefClass classic_s96 {
-   Name "classic_s96"
-   Pos 489 383
-   Size 15 15
+  ImageSetDefClass hn96 {
+   Name "hn96"
+   Pos 408 652
+   Size 48 28
    Flags 0
   }
-  ImageSetDefClass classic_s97 {
-   Name "classic_s97"
-   Pos 427 290
-   Size 23 26
+  ImageSetDefClass hn97 {
+   Name "hn97"
+   Pos 501 716
+   Size 56 23
    Flags 0
   }
-  ImageSetDefClass classic_s98 {
-   Name "classic_s98"
-   Pos 310 364
-   Size 20 17
+  ImageSetDefClass hn98 {
+   Name "hn98"
+   Pos 304 869
+   Size 49 18
    Flags 0
   }
-  ImageSetDefClass classic_s99 {
-   Name "classic_s99"
-   Pos 437 254
-   Size 23 30
+  ImageSetDefClass hn99 {
+   Name "hn99"
+   Pos 110 770
+   Size 56 22
+   Flags 0
+  }
+  ImageSetDefClass n1 {
+   Name "n1"
+   Pos 908 869
+   Size 44 17
+   Flags 0
+  }
+  ImageSetDefClass n10 {
+   Name "n10"
+   Pos 640 796
+   Size 48 21
+   Flags 0
+  }
+  ImageSetDefClass n11 {
+   Name "n11"
+   Pos 561 716
+   Size 46 23
+   Flags 0
+  }
+  ImageSetDefClass n12 {
+   Name "n12"
+   Pos 170 770
+   Size 46 22
+   Flags 0
+  }
+  ImageSetDefClass n13 {
+   Name "n13"
+   Pos 220 770
+   Size 46 22
+   Flags 0
+  }
+  ImageSetDefClass n14 {
+   Name "n14"
+   Pos 270 770
+   Size 44 22
+   Flags 0
+  }
+  ImageSetDefClass n15 {
+   Name "n15"
+   Pos 403 822
+   Size 47 20
+   Flags 0
+  }
+  ImageSetDefClass n16 {
+   Name "n16"
+   Pos 972 652
+   Size 44 27
+   Flags 0
+  }
+  ImageSetDefClass n17 {
+   Name "n17"
+   Pos 518 685
+   Size 47 26
+   Flags 0
+  }
+  ImageSetDefClass n18 {
+   Name "n18"
+   Pos 318 770
+   Size 45 22
+   Flags 0
+  }
+  ImageSetDefClass n19 {
+   Name "n19"
+   Pos 569 685
+   Size 51 26
+   Flags 0
+  }
+  ImageSetDefClass n2 {
+   Name "n2"
+   Pos 367 770
+   Size 44 22
+   Flags 0
+  }
+  ImageSetDefClass n20 {
+   Name "n20"
+   Pos 415 770
+   Size 47 22
+   Flags 0
+  }
+  ImageSetDefClass n21 {
+   Name "n21"
+   Pos 250 891
+   Size 43 16
+   Flags 0
+  }
+  ImageSetDefClass n22 {
+   Name "n22"
+   Pos 973 685
+   Size 43 24
+   Flags 0
+  }
+  ImageSetDefClass n23 {
+   Name "n23"
+   Pos 357 869
+   Size 44 18
+   Flags 0
+  }
+  ImageSetDefClass n24 {
+   Name "n24"
+   Pos 440 846
+   Size 45 19
+   Flags 0
+  }
+  ImageSetDefClass n25 {
+   Name "n25"
+   Pos 489 846
+   Size 43 19
+   Flags 0
+  }
+  ImageSetDefClass n26 {
+   Name "n26"
+   Pos 460 652
+   Size 44 28
+   Flags 0
+  }
+  ImageSetDefClass n27 {
+   Name "n27"
+   Pos 536 846
+   Size 47 19
+   Flags 0
+  }
+  ImageSetDefClass n28 {
+   Name "n28"
+   Pos 956 869
+   Size 40 17
+   Flags 0
+  }
+  ImageSetDefClass n29 {
+   Name "n29"
+   Pos 466 770
+   Size 50 22
+   Flags 0
+  }
+  ImageSetDefClass n3 {
+   Name "n3"
+   Pos 297 891
+   Size 43 16
+   Flags 0
+  }
+  ImageSetDefClass n30 {
+   Name "n30"
+   Pos 454 822
+   Size 46 20
+   Flags 0
+  }
+  ImageSetDefClass n31 {
+   Name "n31"
+   Pos 405 869
+   Size 45 18
+   Flags 0
+  }
+  ImageSetDefClass n32 {
+   Name "n32"
+   Pos 520 770
+   Size 47 22
+   Flags 0
+  }
+  ImageSetDefClass n33 {
+   Name "n33"
+   Pos 587 846
+   Size 46 19
+   Flags 0
+  }
+  ImageSetDefClass n34 {
+   Name "n34"
+   Pos 504 822
+   Size 44 20
+   Flags 0
+  }
+  ImageSetDefClass n35 {
+   Name "n35"
+   Pos 552 822
+   Size 44 20
+   Flags 0
+  }
+  ImageSetDefClass n36 {
+   Name "n36"
+   Pos 624 685
+   Size 44 26
+   Flags 0
+  }
+  ImageSetDefClass n37 {
+   Name "n37"
+   Pos 672 685
+   Size 47 26
+   Flags 0
+  }
+  ImageSetDefClass n38 {
+   Name "n38"
+   Pos 637 846
+   Size 41 19
+   Flags 0
+  }
+  ImageSetDefClass n39 {
+   Name "n39"
+   Pos 611 716
+   Size 50 23
+   Flags 0
+  }
+  ImageSetDefClass n4 {
+   Name "n4"
+   Pos 682 846
+   Size 44 19
+   Flags 0
+  }
+  ImageSetDefClass n40 {
+   Name "n40"
+   Pos 571 770
+   Size 51 22
+   Flags 0
+  }
+  ImageSetDefClass n41 {
+   Name "n41"
+   Pos 454 869
+   Size 44 18
+   Flags 0
+  }
+  ImageSetDefClass n42 {
+   Name "n42"
+   Pos 626 770
+   Size 44 22
+   Flags 0
+  }
+  ImageSetDefClass n43 {
+   Name "n43"
+   Pos 730 846
+   Size 43 19
+   Flags 0
+  }
+  ImageSetDefClass n44 {
+   Name "n44"
+   Pos 777 846
+   Size 44 19
+   Flags 0
+  }
+  ImageSetDefClass n45 {
+   Name "n45"
+   Pos 600 822
+   Size 45 20
+   Flags 0
+  }
+  ImageSetDefClass n46 {
+   Name "n46"
+   Pos 874 580
+   Size 44 29
+   Flags 0
+  }
+  ImageSetDefClass n47 {
+   Name "n47"
+   Pos 692 796
+   Size 49 21
+   Flags 0
+  }
+  ImageSetDefClass n48 {
+   Name "n48"
+   Pos 825 846
+   Size 44 19
+   Flags 0
+  }
+  ImageSetDefClass n49 {
+   Name "n49"
+   Pos 745 796
+   Size 50 21
+   Flags 0
+  }
+  ImageSetDefClass n5 {
+   Name "n5"
+   Pos 502 869
+   Size 44 18
+   Flags 0
+  }
+  ImageSetDefClass n50 {
+   Name "n50"
+   Pos 674 770
+   Size 49 22
+   Flags 0
+  }
+  ImageSetDefClass n51 {
+   Name "n51"
+   Pos 922 580
+   Size 44 29
+   Flags 0
+  }
+  ImageSetDefClass n52 {
+   Name "n52"
+   Pos 970 580
+   Size 47 29
+   Flags 0
+  }
+  ImageSetDefClass n53 {
+   Name "n53"
+   Pos 508 652
+   Size 46 28
+   Flags 0
+  }
+  ImageSetDefClass n54 {
+   Name "n54"
+   Pos 4 652
+   Size 43 29
+   Flags 0
+  }
+  ImageSetDefClass n55 {
+   Name "n55"
+   Pos 723 685
+   Size 48 26
+   Flags 0
+  }
+  ImageSetDefClass n56 {
+   Name "n56"
+   Pos 425 580
+   Size 42 30
+   Flags 0
+  }
+  ImageSetDefClass n57 {
+   Name "n57"
+   Pos 4 685
+   Size 51 27
+   Flags 0
+  }
+  ImageSetDefClass n58 {
+   Name "n58"
+   Pos 558 652
+   Size 44 28
+   Flags 0
+  }
+  ImageSetDefClass n59 {
+   Name "n59"
+   Pos 606 652
+   Size 53 28
+   Flags 0
+  }
+  ImageSetDefClass n6 {
+   Name "n6"
+   Pos 775 685
+   Size 44 26
+   Flags 0
+  }
+  ImageSetDefClass n60 {
+   Name "n60"
+   Pos 51 652
+   Size 50 29
+   Flags 0
+  }
+  ImageSetDefClass n61 {
+   Name "n61"
+   Pos 727 770
+   Size 45 22
+   Flags 0
+  }
+  ImageSetDefClass n62 {
+   Name "n62"
+   Pos 59 685
+   Size 50 27
+   Flags 0
+  }
+  ImageSetDefClass n63 {
+   Name "n63"
+   Pos 799 796
+   Size 48 21
+   Flags 0
+  }
+  ImageSetDefClass n64 {
+   Name "n64"
+   Pos 649 822
+   Size 46 20
+   Flags 0
+  }
+  ImageSetDefClass n65 {
+   Name "n65"
+   Pos 873 846
+   Size 52 19
+   Flags 0
+  }
+  ImageSetDefClass n66 {
+   Name "n66"
+   Pos 105 652
+   Size 48 29
+   Flags 0
+  }
+  ImageSetDefClass n67 {
+   Name "n67"
+   Pos 851 796
+   Size 51 21
+   Flags 0
+  }
+  ImageSetDefClass n68 {
+   Name "n68"
+   Pos 776 770
+   Size 46 22
+   Flags 0
+  }
+  ImageSetDefClass n69 {
+   Name "n69"
+   Pos 826 770
+   Size 50 22
+   Flags 0
+  }
+  ImageSetDefClass n7 {
+   Name "n7"
+   Pos 880 770
+   Size 49 22
+   Flags 0
+  }
+  ImageSetDefClass n70 {
+   Name "n70"
+   Pos 550 869
+   Size 56 18
+   Flags 0
+  }
+  ImageSetDefClass n71 {
+   Name "n71"
+   Pos 929 846
+   Size 41 19
+   Flags 0
+  }
+  ImageSetDefClass n72 {
+   Name "n72"
+   Pos 4 716
+   Size 44 24
+   Flags 0
+  }
+  ImageSetDefClass n73 {
+   Name "n73"
+   Pos 699 822
+   Size 43 20
+   Flags 0
+  }
+  ImageSetDefClass n74 {
+   Name "n74"
+   Pos 974 846
+   Size 45 19
+   Flags 0
+  }
+  ImageSetDefClass n75 {
+   Name "n75"
+   Pos 746 822
+   Size 46 20
+   Flags 0
+  }
+  ImageSetDefClass n76 {
+   Name "n76"
+   Pos 113 685
+   Size 46 27
+   Flags 0
+  }
+  ImageSetDefClass n77 {
+   Name "n77"
+   Pos 933 770
+   Size 51 22
+   Flags 0
+  }
+  ImageSetDefClass n78 {
+   Name "n78"
+   Pos 610 869
+   Size 43 18
+   Flags 0
+  }
+  ImageSetDefClass n79 {
+   Name "n79"
+   Pos 4 796
+   Size 47 22
+   Flags 0
+  }
+  ImageSetDefClass n8 {
+   Name "n8"
+   Pos 344 891
+   Size 42 16
+   Flags 0
+  }
+  ImageSetDefClass n80 {
+   Name "n80"
+   Pos 796 822
+   Size 53 20
+   Flags 0
+  }
+  ImageSetDefClass n81 {
+   Name "n81"
+   Pos 665 716
+   Size 44 23
+   Flags 0
+  }
+  ImageSetDefClass n82 {
+   Name "n82"
+   Pos 713 716
+   Size 50 23
+   Flags 0
+  }
+  ImageSetDefClass n83 {
+   Name "n83"
+   Pos 767 716
+   Size 47 23
+   Flags 0
+  }
+  ImageSetDefClass n84 {
+   Name "n84"
+   Pos 55 796
+   Size 46 22
+   Flags 0
+  }
+  ImageSetDefClass n85 {
+   Name "n85"
+   Pos 818 716
+   Size 50 23
+   Flags 0
+  }
+  ImageSetDefClass n86 {
+   Name "n86"
+   Pos 157 652
+   Size 44 29
+   Flags 0
+  }
+  ImageSetDefClass n87 {
+   Name "n87"
+   Pos 872 716
+   Size 51 23
+   Flags 0
+  }
+  ImageSetDefClass n88 {
+   Name "n88"
+   Pos 105 796
+   Size 44 22
+   Flags 0
+  }
+  ImageSetDefClass n89 {
+   Name "n89"
+   Pos 153 796
+   Size 51 22
+   Flags 0
+  }
+  ImageSetDefClass n9 {
+   Name "n9"
+   Pos 208 796
+   Size 47 22
+   Flags 0
+  }
+  ImageSetDefClass n90 {
+   Name "n90"
+   Pos 471 580
+   Size 51 30
+   Flags 0
+  }
+  ImageSetDefClass n91 {
+   Name "n91"
+   Pos 4 891
+   Size 52 17
+   Flags 0
+  }
+  ImageSetDefClass n92 {
+   Name "n92"
+   Pos 52 716
+   Size 51 24
+   Flags 0
+  }
+  ImageSetDefClass n93 {
+   Name "n93"
+   Pos 163 685
+   Size 46 27
+   Flags 0
+  }
+  ImageSetDefClass n94 {
+   Name "n94"
+   Pos 906 796
+   Size 51 21
+   Flags 0
+  }
+  ImageSetDefClass n95 {
+   Name "n95"
+   Pos 60 891
+   Size 46 17
+   Flags 0
+  }
+  ImageSetDefClass n96 {
+   Name "n96"
+   Pos 663 652
+   Size 48 28
+   Flags 0
+  }
+  ImageSetDefClass n97 {
+   Name "n97"
+   Pos 927 716
+   Size 56 23
+   Flags 0
+  }
+  ImageSetDefClass n98 {
+   Name "n98"
+   Pos 657 869
+   Size 49 18
+   Flags 0
+  }
+  ImageSetDefClass n99 {
+   Name "n99"
+   Pos 259 796
+   Size 56 22
    Flags 0
   }
   ImageSetDefClass pin {
    Name "pin"
-   Pos 962 816
+   Pos 107 716
    Size 24 24
    Flags 0
   }
   ImageSetDefClass r0_2c {
    Name "r0_2c"
-   Pos 528 2
+   Pos 4 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_2d {
    Name "r0_2d"
-   Pos 568 2
+   Pos 44 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_2h {
    Name "r0_2h"
-   Pos 608 2
+   Pos 84 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_2s {
    Name "r0_2s"
-   Pos 648 2
+   Pos 124 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_3c {
    Name "r0_3c"
-   Pos 688 2
+   Pos 164 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_3d {
    Name "r0_3d"
-   Pos 728 2
+   Pos 204 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_3h {
    Name "r0_3h"
-   Pos 768 2
+   Pos 244 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_3s {
    Name "r0_3s"
-   Pos 808 2
+   Pos 284 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_4c {
    Name "r0_4c"
-   Pos 848 2
+   Pos 324 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_4d {
    Name "r0_4d"
-   Pos 888 2
+   Pos 364 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_4h {
    Name "r0_4h"
-   Pos 928 2
+   Pos 404 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_4s {
    Name "r0_4s"
-   Pos 968 2
+   Pos 444 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_5c {
    Name "r0_5c"
-   Pos 528 74
+   Pos 484 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_5d {
    Name "r0_5d"
-   Pos 568 74
+   Pos 524 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_5h {
    Name "r0_5h"
-   Pos 608 74
+   Pos 564 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_5s {
    Name "r0_5s"
-   Pos 648 74
+   Pos 604 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_6c {
    Name "r0_6c"
-   Pos 688 74
+   Pos 644 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_6d {
    Name "r0_6d"
-   Pos 728 74
+   Pos 684 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_6h {
    Name "r0_6h"
-   Pos 768 74
+   Pos 724 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_6s {
    Name "r0_6s"
-   Pos 808 74
+   Pos 764 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_7c {
    Name "r0_7c"
-   Pos 848 74
+   Pos 804 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_7d {
    Name "r0_7d"
-   Pos 888 74
+   Pos 844 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_7h {
    Name "r0_7h"
-   Pos 928 74
+   Pos 884 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_7s {
    Name "r0_7s"
-   Pos 968 74
+   Pos 924 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_8c {
    Name "r0_8c"
-   Pos 528 146
+   Pos 964 4
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_8d {
    Name "r0_8d"
-   Pos 568 146
+   Pos 4 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_8h {
    Name "r0_8h"
-   Pos 608 146
+   Pos 44 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_8s {
    Name "r0_8s"
-   Pos 648 146
+   Pos 84 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_9c {
    Name "r0_9c"
-   Pos 688 146
+   Pos 124 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_9d {
    Name "r0_9d"
-   Pos 728 146
+   Pos 164 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_9h {
    Name "r0_9h"
-   Pos 768 146
+   Pos 204 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_9s {
    Name "r0_9s"
-   Pos 808 146
+   Pos 244 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Ac {
    Name "r0_Ac"
-   Pos 848 146
+   Pos 284 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Ad {
    Name "r0_Ad"
-   Pos 888 146
+   Pos 324 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Ah {
    Name "r0_Ah"
-   Pos 928 146
+   Pos 364 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_As {
    Name "r0_As"
-   Pos 968 146
+   Pos 404 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Jc {
    Name "r0_Jc"
-   Pos 528 218
+   Pos 444 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Jd {
    Name "r0_Jd"
-   Pos 568 218
+   Pos 484 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Jh {
    Name "r0_Jh"
-   Pos 608 218
+   Pos 524 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Js {
    Name "r0_Js"
-   Pos 648 218
+   Pos 564 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Kc {
    Name "r0_Kc"
-   Pos 688 218
+   Pos 604 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Kd {
    Name "r0_Kd"
-   Pos 728 218
+   Pos 644 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Kh {
    Name "r0_Kh"
-   Pos 768 218
+   Pos 684 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Ks {
    Name "r0_Ks"
-   Pos 808 218
+   Pos 724 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Qc {
    Name "r0_Qc"
-   Pos 848 218
+   Pos 764 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Qd {
    Name "r0_Qd"
-   Pos 888 218
+   Pos 804 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Qh {
    Name "r0_Qh"
-   Pos 928 218
+   Pos 844 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Qs {
    Name "r0_Qs"
-   Pos 968 218
+   Pos 884 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Tc {
    Name "r0_Tc"
-   Pos 528 290
+   Pos 924 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Td {
    Name "r0_Td"
-   Pos 568 290
+   Pos 964 76
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Th {
    Name "r0_Th"
-   Pos 608 290
+   Pos 4 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r0_Ts {
    Name "r0_Ts"
-   Pos 648 290
+   Pos 44 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_2c {
    Name "r1_2c"
-   Pos 688 290
+   Pos 84 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_2d {
    Name "r1_2d"
-   Pos 728 290
+   Pos 124 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_2h {
    Name "r1_2h"
-   Pos 768 290
+   Pos 164 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_2s {
    Name "r1_2s"
-   Pos 808 290
+   Pos 204 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_3c {
    Name "r1_3c"
-   Pos 848 290
+   Pos 244 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_3d {
    Name "r1_3d"
-   Pos 888 290
+   Pos 284 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_3h {
    Name "r1_3h"
-   Pos 928 290
+   Pos 324 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_3s {
    Name "r1_3s"
-   Pos 968 290
+   Pos 364 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_4c {
    Name "r1_4c"
-   Pos 528 362
+   Pos 404 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_4d {
    Name "r1_4d"
-   Pos 568 362
+   Pos 444 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_4h {
    Name "r1_4h"
-   Pos 608 362
+   Pos 484 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_4s {
    Name "r1_4s"
-   Pos 648 362
+   Pos 524 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_5c {
    Name "r1_5c"
-   Pos 688 362
+   Pos 564 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_5d {
    Name "r1_5d"
-   Pos 728 362
+   Pos 604 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_5h {
    Name "r1_5h"
-   Pos 768 362
+   Pos 644 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_5s {
    Name "r1_5s"
-   Pos 808 362
+   Pos 684 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_6c {
    Name "r1_6c"
-   Pos 848 362
+   Pos 724 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_6d {
    Name "r1_6d"
-   Pos 888 362
+   Pos 764 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_6h {
    Name "r1_6h"
-   Pos 928 362
+   Pos 804 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_6s {
    Name "r1_6s"
-   Pos 968 362
+   Pos 844 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_7c {
    Name "r1_7c"
-   Pos 528 434
+   Pos 884 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_7d {
    Name "r1_7d"
-   Pos 568 434
+   Pos 924 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_7h {
    Name "r1_7h"
-   Pos 608 434
+   Pos 964 148
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_7s {
    Name "r1_7s"
-   Pos 648 434
+   Pos 4 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_8c {
    Name "r1_8c"
-   Pos 688 434
+   Pos 44 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_8d {
    Name "r1_8d"
-   Pos 728 434
+   Pos 84 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_8h {
    Name "r1_8h"
-   Pos 768 434
+   Pos 124 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_8s {
    Name "r1_8s"
-   Pos 808 434
+   Pos 164 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_9c {
    Name "r1_9c"
-   Pos 848 434
+   Pos 204 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_9d {
    Name "r1_9d"
-   Pos 888 434
+   Pos 244 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_9h {
    Name "r1_9h"
-   Pos 928 434
+   Pos 284 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_9s {
    Name "r1_9s"
-   Pos 968 434
+   Pos 324 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Ac {
    Name "r1_Ac"
-   Pos 2 528
+   Pos 364 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Ad {
    Name "r1_Ad"
-   Pos 42 528
+   Pos 404 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Ah {
    Name "r1_Ah"
-   Pos 82 528
+   Pos 444 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_As {
    Name "r1_As"
-   Pos 122 528
+   Pos 484 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Jc {
    Name "r1_Jc"
-   Pos 162 528
+   Pos 524 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Jd {
    Name "r1_Jd"
-   Pos 202 528
+   Pos 564 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Jh {
    Name "r1_Jh"
-   Pos 242 528
+   Pos 604 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Js {
    Name "r1_Js"
-   Pos 282 528
+   Pos 644 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Kc {
    Name "r1_Kc"
-   Pos 322 528
+   Pos 684 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Kd {
    Name "r1_Kd"
-   Pos 362 528
+   Pos 724 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Kh {
    Name "r1_Kh"
-   Pos 402 528
+   Pos 764 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Ks {
    Name "r1_Ks"
-   Pos 442 528
+   Pos 804 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Qc {
    Name "r1_Qc"
-   Pos 482 528
+   Pos 844 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Qd {
    Name "r1_Qd"
-   Pos 522 528
+   Pos 884 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Qh {
    Name "r1_Qh"
-   Pos 562 528
+   Pos 924 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Qs {
    Name "r1_Qs"
-   Pos 602 528
+   Pos 964 220
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Tc {
    Name "r1_Tc"
-   Pos 642 528
+   Pos 4 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Td {
    Name "r1_Td"
-   Pos 682 528
+   Pos 44 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Th {
    Name "r1_Th"
-   Pos 722 528
+   Pos 84 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r1_Ts {
    Name "r1_Ts"
-   Pos 762 528
+   Pos 124 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_2c {
    Name "r2_2c"
-   Pos 802 528
+   Pos 164 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_2d {
    Name "r2_2d"
-   Pos 842 528
+   Pos 204 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_2h {
    Name "r2_2h"
-   Pos 882 528
+   Pos 244 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_2s {
    Name "r2_2s"
-   Pos 922 528
+   Pos 284 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_3c {
    Name "r2_3c"
-   Pos 962 528
+   Pos 324 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_3d {
    Name "r2_3d"
-   Pos 2 600
+   Pos 364 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_3h {
    Name "r2_3h"
-   Pos 42 600
+   Pos 404 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_3s {
    Name "r2_3s"
-   Pos 82 600
+   Pos 444 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_4c {
    Name "r2_4c"
-   Pos 122 600
+   Pos 484 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_4d {
    Name "r2_4d"
-   Pos 162 600
+   Pos 524 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_4h {
    Name "r2_4h"
-   Pos 202 600
+   Pos 564 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_4s {
    Name "r2_4s"
-   Pos 242 600
+   Pos 604 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_5c {
    Name "r2_5c"
-   Pos 282 600
+   Pos 644 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_5d {
    Name "r2_5d"
-   Pos 322 600
+   Pos 684 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_5h {
    Name "r2_5h"
-   Pos 362 600
+   Pos 724 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_5s {
    Name "r2_5s"
-   Pos 402 600
+   Pos 764 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_6c {
    Name "r2_6c"
-   Pos 442 600
+   Pos 804 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_6d {
    Name "r2_6d"
-   Pos 482 600
+   Pos 844 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_6h {
    Name "r2_6h"
-   Pos 522 600
+   Pos 884 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_6s {
    Name "r2_6s"
-   Pos 562 600
+   Pos 924 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_7c {
    Name "r2_7c"
-   Pos 602 600
+   Pos 964 292
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_7d {
    Name "r2_7d"
-   Pos 642 600
+   Pos 4 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_7h {
    Name "r2_7h"
-   Pos 682 600
+   Pos 44 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_7s {
    Name "r2_7s"
-   Pos 722 600
+   Pos 84 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_8c {
    Name "r2_8c"
-   Pos 762 600
+   Pos 124 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_8d {
    Name "r2_8d"
-   Pos 802 600
+   Pos 164 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_8h {
    Name "r2_8h"
-   Pos 842 600
+   Pos 204 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_8s {
    Name "r2_8s"
-   Pos 882 600
+   Pos 244 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_9c {
    Name "r2_9c"
-   Pos 922 600
+   Pos 284 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_9d {
    Name "r2_9d"
-   Pos 962 600
+   Pos 324 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_9h {
    Name "r2_9h"
-   Pos 2 672
+   Pos 364 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_9s {
    Name "r2_9s"
-   Pos 42 672
+   Pos 404 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Ac {
    Name "r2_Ac"
-   Pos 82 672
+   Pos 444 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Ad {
    Name "r2_Ad"
-   Pos 122 672
+   Pos 484 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Ah {
    Name "r2_Ah"
-   Pos 162 672
+   Pos 524 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_As {
    Name "r2_As"
-   Pos 202 672
+   Pos 564 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Jc {
    Name "r2_Jc"
-   Pos 242 672
+   Pos 604 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Jd {
    Name "r2_Jd"
-   Pos 282 672
+   Pos 644 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Jh {
    Name "r2_Jh"
-   Pos 322 672
+   Pos 684 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Js {
    Name "r2_Js"
-   Pos 362 672
+   Pos 724 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Kc {
    Name "r2_Kc"
-   Pos 402 672
+   Pos 764 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Kd {
    Name "r2_Kd"
-   Pos 442 672
+   Pos 804 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Kh {
    Name "r2_Kh"
-   Pos 482 672
+   Pos 844 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Ks {
    Name "r2_Ks"
-   Pos 522 672
+   Pos 884 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Qc {
    Name "r2_Qc"
-   Pos 562 672
+   Pos 924 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Qd {
    Name "r2_Qd"
-   Pos 602 672
+   Pos 964 364
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Qh {
    Name "r2_Qh"
-   Pos 642 672
+   Pos 4 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Qs {
    Name "r2_Qs"
-   Pos 682 672
+   Pos 44 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Tc {
    Name "r2_Tc"
-   Pos 722 672
+   Pos 84 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Td {
    Name "r2_Td"
-   Pos 762 672
+   Pos 124 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Th {
    Name "r2_Th"
-   Pos 802 672
+   Pos 164 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r2_Ts {
    Name "r2_Ts"
-   Pos 842 672
+   Pos 204 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_2c {
    Name "r3_2c"
-   Pos 882 672
+   Pos 244 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_2d {
    Name "r3_2d"
-   Pos 922 672
+   Pos 284 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_2h {
    Name "r3_2h"
-   Pos 962 672
+   Pos 324 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_2s {
    Name "r3_2s"
-   Pos 2 744
+   Pos 364 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_3c {
    Name "r3_3c"
-   Pos 42 744
+   Pos 404 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_3d {
    Name "r3_3d"
-   Pos 82 744
+   Pos 444 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_3h {
    Name "r3_3h"
-   Pos 122 744
+   Pos 484 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_3s {
    Name "r3_3s"
-   Pos 162 744
+   Pos 524 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_4c {
    Name "r3_4c"
-   Pos 202 744
+   Pos 564 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_4d {
    Name "r3_4d"
-   Pos 242 744
+   Pos 604 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_4h {
    Name "r3_4h"
-   Pos 282 744
+   Pos 644 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_4s {
    Name "r3_4s"
-   Pos 322 744
+   Pos 684 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_5c {
    Name "r3_5c"
-   Pos 362 744
+   Pos 724 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_5d {
    Name "r3_5d"
-   Pos 402 744
+   Pos 764 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_5h {
    Name "r3_5h"
-   Pos 442 744
+   Pos 804 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_5s {
    Name "r3_5s"
-   Pos 482 744
+   Pos 844 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_6c {
    Name "r3_6c"
-   Pos 522 744
+   Pos 884 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_6d {
    Name "r3_6d"
-   Pos 562 744
+   Pos 924 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_6h {
    Name "r3_6h"
-   Pos 602 744
+   Pos 964 436
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_6s {
    Name "r3_6s"
-   Pos 642 744
+   Pos 4 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_7c {
    Name "r3_7c"
-   Pos 682 744
+   Pos 44 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_7d {
    Name "r3_7d"
-   Pos 722 744
+   Pos 84 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_7h {
    Name "r3_7h"
-   Pos 762 744
+   Pos 124 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_7s {
    Name "r3_7s"
-   Pos 802 744
+   Pos 164 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_8c {
    Name "r3_8c"
-   Pos 842 744
+   Pos 204 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_8d {
    Name "r3_8d"
-   Pos 882 744
+   Pos 244 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_8h {
    Name "r3_8h"
-   Pos 922 744
+   Pos 284 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_8s {
    Name "r3_8s"
-   Pos 962 744
+   Pos 324 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_9c {
    Name "r3_9c"
-   Pos 2 816
+   Pos 364 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_9d {
    Name "r3_9d"
-   Pos 42 816
+   Pos 404 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_9h {
    Name "r3_9h"
-   Pos 82 816
+   Pos 444 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_9s {
    Name "r3_9s"
-   Pos 122 816
+   Pos 484 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Ac {
    Name "r3_Ac"
-   Pos 162 816
+   Pos 524 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Ad {
    Name "r3_Ad"
-   Pos 202 816
+   Pos 564 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Ah {
    Name "r3_Ah"
-   Pos 242 816
+   Pos 604 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_As {
    Name "r3_As"
-   Pos 282 816
+   Pos 644 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Jc {
    Name "r3_Jc"
-   Pos 322 816
+   Pos 684 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Jd {
    Name "r3_Jd"
-   Pos 362 816
+   Pos 724 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Jh {
    Name "r3_Jh"
-   Pos 402 816
+   Pos 764 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Js {
    Name "r3_Js"
-   Pos 442 816
+   Pos 804 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Kc {
    Name "r3_Kc"
-   Pos 482 816
+   Pos 844 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Kd {
    Name "r3_Kd"
-   Pos 522 816
+   Pos 884 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Kh {
    Name "r3_Kh"
-   Pos 562 816
+   Pos 924 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Ks {
    Name "r3_Ks"
-   Pos 602 816
+   Pos 964 508
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Qc {
    Name "r3_Qc"
-   Pos 642 816
+   Pos 4 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Qd {
    Name "r3_Qd"
-   Pos 682 816
+   Pos 44 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Qh {
    Name "r3_Qh"
-   Pos 722 816
+   Pos 84 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Qs {
    Name "r3_Qs"
-   Pos 762 816
+   Pos 124 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Tc {
    Name "r3_Tc"
-   Pos 802 816
+   Pos 164 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Td {
    Name "r3_Td"
-   Pos 842 816
+   Pos 204 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Th {
    Name "r3_Th"
-   Pos 882 816
+   Pos 244 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass r3_Ts {
    Name "r3_Ts"
-   Pos 922 816
+   Pos 284 580
    Size 36 68
    Flags 0
   }
   ImageSetDefClass speck {
    Name "speck"
-   Pos 83 419
+   Pos 390 891
    Size 12 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s1 {
-   Name "stalker_s1"
-   Pos 2 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s10 {
-   Name "stalker_s10"
-   Pos 97 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s11 {
-   Name "stalker_s11"
-   Pos 19 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s12 {
-   Name "stalker_s12"
-   Pos 24 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s13 {
-   Name "stalker_s13"
-   Pos 131 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s14 {
-   Name "stalker_s14"
-   Pos 342 402
-   Size 13 13
-   Flags 0
-  }
-  ImageSetDefClass stalker_s15 {
-   Name "stalker_s15"
-   Pos 106 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s16 {
-   Name "stalker_s16"
-   Pos 36 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s17 {
-   Name "stalker_s17"
-   Pos 46 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s18 {
-   Name "stalker_s18"
-   Pos 332 364
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s19 {
-   Name "stalker_s19"
-   Pos 71 383
-   Size 17 16
-   Flags 0
-  }
-  ImageSetDefClass stalker_s2 {
-   Name "stalker_s2"
-   Pos 68 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s20 {
-   Name "stalker_s20"
-   Pos 115 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s21 {
-   Name "stalker_s21"
-   Pos 53 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s22 {
-   Name "stalker_s22"
-   Pos 90 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s23 {
-   Name "stalker_s23"
-   Pos 355 364
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s24 {
-   Name "stalker_s24"
-   Pos 357 402
-   Size 12 13
-   Flags 0
-  }
-  ImageSetDefClass stalker_s25 {
-   Name "stalker_s25"
-   Pos 124 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s26 {
-   Name "stalker_s26"
-   Pos 70 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s27 {
-   Name "stalker_s27"
-   Pos 112 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s28 {
-   Name "stalker_s28"
-   Pos 154 342
-   Size 20 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s29 {
-   Name "stalker_s29"
-   Pos 176 342
-   Size 17 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s3 {
-   Name "stalker_s3"
-   Pos 195 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s30 {
-   Name "stalker_s30"
-   Pos 133 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s31 {
-   Name "stalker_s31"
-   Pos 325 402
-   Size 15 14
-   Flags 0
-  }
-  ImageSetDefClass stalker_s32 {
-   Name "stalker_s32"
-   Pos 134 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s33 {
-   Name "stalker_s33"
-   Pos 378 364
-   Size 20 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s34 {
-   Name "stalker_s34"
-   Pos 371 402
-   Size 13 13
-   Flags 0
-  }
-  ImageSetDefClass stalker_s35 {
-   Name "stalker_s35"
-   Pos 142 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s36 {
-   Name "stalker_s36"
-   Pos 87 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s37 {
-   Name "stalker_s37"
-   Pos 156 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s38 {
-   Name "stalker_s38"
-   Pos 400 364
-   Size 20 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s39 {
-   Name "stalker_s39"
-   Pos 90 383
-   Size 17 16
-   Flags 0
-  }
-  ImageSetDefClass stalker_s4 {
-   Name "stalker_s4"
-   Pos 283 419
-   Size 12 11
-   Flags 0
-  }
-  ImageSetDefClass stalker_s40 {
-   Name "stalker_s40"
-   Pos 151 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s41 {
-   Name "stalker_s41"
-   Pos 104 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s42 {
-   Name "stalker_s42"
-   Pos 178 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s43 {
-   Name "stalker_s43"
-   Pos 422 364
-   Size 20 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s44 {
-   Name "stalker_s44"
-   Pos 160 419
-   Size 13 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s45 {
-   Name "stalker_s45"
-   Pos 175 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s46 {
-   Name "stalker_s46"
-   Pos 121 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s47 {
-   Name "stalker_s47"
-   Pos 200 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s48 {
-   Name "stalker_s48"
-   Pos 444 364
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s49 {
-   Name "stalker_s49"
-   Pos 109 383
-   Size 17 16
-   Flags 0
-  }
-  ImageSetDefClass stalker_s5 {
-   Name "stalker_s5"
-   Pos 184 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s50 {
-   Name "stalker_s50"
-   Pos 193 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s51 {
-   Name "stalker_s51"
-   Pos 138 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s52 {
-   Name "stalker_s52"
-   Pos 222 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s53 {
-   Name "stalker_s53"
-   Pos 218 342
-   Size 20 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s54 {
-   Name "stalker_s54"
-   Pos 297 419
-   Size 12 11
-   Flags 0
-  }
-  ImageSetDefClass stalker_s55 {
-   Name "stalker_s55"
-   Pos 202 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s56 {
-   Name "stalker_s56"
-   Pos 155 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s57 {
-   Name "stalker_s57"
-   Pos 244 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s58 {
-   Name "stalker_s58"
-   Pos 467 364
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s59 {
-   Name "stalker_s59"
-   Pos 128 383
-   Size 17 16
-   Flags 0
-  }
-  ImageSetDefClass stalker_s6 {
-   Name "stalker_s6"
-   Pos 172 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s60 {
-   Name "stalker_s60"
-   Pos 211 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s61 {
-   Name "stalker_s61"
-   Pos 189 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s62 {
-   Name "stalker_s62"
-   Pos 266 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s63 {
-   Name "stalker_s63"
-   Pos 240 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s64 {
-   Name "stalker_s64"
-   Pos 311 419
-   Size 12 11
-   Flags 0
-  }
-  ImageSetDefClass stalker_s65 {
-   Name "stalker_s65"
-   Pos 220 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s66 {
-   Name "stalker_s66"
-   Pos 206 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s67 {
-   Name "stalker_s67"
-   Pos 288 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s68 {
-   Name "stalker_s68"
-   Pos 263 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s69 {
-   Name "stalker_s69"
-   Pos 74 342
-   Size 17 20
-   Flags 0
-  }
-  ImageSetDefClass stalker_s7 {
-   Name "stalker_s7"
-   Pos 310 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s70 {
-   Name "stalker_s70"
-   Pos 229 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s71 {
-   Name "stalker_s71"
-   Pos 223 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s72 {
-   Name "stalker_s72"
-   Pos 452 290
-   Size 20 22
-   Flags 0
-  }
-  ImageSetDefClass stalker_s73 {
-   Name "stalker_s73"
-   Pos 2 383
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s74 {
-   Name "stalker_s74"
-   Pos 325 419
-   Size 12 11
-   Flags 0
-  }
-  ImageSetDefClass stalker_s75 {
-   Name "stalker_s75"
-   Pos 238 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s76 {
-   Name "stalker_s76"
-   Pos 240 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s77 {
-   Name "stalker_s77"
-   Pos 474 290
-   Size 20 22
-   Flags 0
-  }
-  ImageSetDefClass stalker_s78 {
-   Name "stalker_s78"
-   Pos 286 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s79 {
-   Name "stalker_s79"
-   Pos 309 342
-   Size 17 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s8 {
-   Name "stalker_s8"
-   Pos 25 383
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s80 {
-   Name "stalker_s80"
-   Pos 247 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s81 {
-   Name "stalker_s81"
-   Pos 257 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s82 {
-   Name "stalker_s82"
-   Pos 332 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s83 {
-   Name "stalker_s83"
-   Pos 328 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s84 {
-   Name "stalker_s84"
-   Pos 386 402
-   Size 12 13
-   Flags 0
-  }
-  ImageSetDefClass stalker_s85 {
-   Name "stalker_s85"
-   Pos 256 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s86 {
-   Name "stalker_s86"
-   Pos 274 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s87 {
-   Name "stalker_s87"
-   Pos 354 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s88 {
-   Name "stalker_s88"
-   Pos 351 342
-   Size 21 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s89 {
-   Name "stalker_s89"
-   Pos 93 342
-   Size 17 20
-   Flags 0
-  }
-  ImageSetDefClass stalker_s9 {
-   Name "stalker_s9"
-   Pos 112 342
-   Size 17 20
-   Flags 0
-  }
-  ImageSetDefClass stalker_s90 {
-   Name "stalker_s90"
-   Pos 265 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s91 {
-   Name "stalker_s91"
-   Pos 291 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s92 {
-   Name "stalker_s92"
-   Pos 2 318
-   Size 20 22
-   Flags 0
-  }
-  ImageSetDefClass stalker_s93 {
-   Name "stalker_s93"
-   Pos 48 383
-   Size 21 17
-   Flags 0
-  }
-  ImageSetDefClass stalker_s94 {
-   Name "stalker_s94"
-   Pos 400 402
-   Size 13 13
-   Flags 0
-  }
-  ImageSetDefClass stalker_s95 {
-   Name "stalker_s95"
-   Pos 274 419
-   Size 7 12
-   Flags 0
-  }
-  ImageSetDefClass stalker_s96 {
-   Name "stalker_s96"
-   Pos 308 402
-   Size 15 15
-   Flags 0
-  }
-  ImageSetDefClass stalker_s97 {
-   Name "stalker_s97"
-   Pos 376 318
-   Size 20 21
-   Flags 0
-  }
-  ImageSetDefClass stalker_s98 {
-   Name "stalker_s98"
-   Pos 374 342
-   Size 20 18
-   Flags 0
-  }
-  ImageSetDefClass stalker_s99 {
-   Name "stalker_s99"
-   Pos 147 383
-   Size 17 16
    Flags 0
   }
  }

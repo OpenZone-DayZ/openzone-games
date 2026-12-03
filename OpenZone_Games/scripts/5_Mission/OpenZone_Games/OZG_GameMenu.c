@@ -1680,14 +1680,14 @@ class OZG_GameMenu : UIScriptedMenu
         return 3;
     }
 
-    // A read on a back of w x h units turned by `turn`: the sign where its
-    // fault lies, and the face on a label in the back's top left corner, its
+    // A read on a back of w x h units turned by `turn`: the face on a label in
+    // the back's top left corner, over the corner a noticer's smudge takes, its
     // words upright for the player however the card is turned (design §4.4) --
     // smaller where the next card of a fan leaves less of the back in sight
-    // (`cover`, OZG_Cover; null: nothing lies over it).
+    // (`cover`, OZG_Cover; null: nothing lies over it). The label alone: the
+    // smudge under it would only peek out where the label is drawn smaller.
     protected void MarkBack(Widget card, float w, float h, float turn, OZG_WRead r, OZG_Cover cover = null)
     {
-        SignBack(card, w, h, r.Look, r.Sign);
         ImageWidget label = ImageWidget.Cast(card.FindAnyWidget("OZG_CardRead"));
         if (!label)
             return;
@@ -1762,10 +1762,11 @@ class OZG_GameMenu : UIScriptedMenu
         LayMark(pic, OZG_MarkPlaces.PinImage(), w, h, x, y, bw, bh);
     }
 
-    // A sign on a back of w x h units, the fault where it lies in the back's
-    // pattern (design §4.5): beside a reader's label, and all that a noticer
-    // sees there.
-    protected void SignBack(Widget card, float w, float h, int look, int sign)
+    // A sign on a back of w x h units: its pencil smudge in the back's top left
+    // corner, the same place on every card (design §4.5; the owner, 2026-12-03),
+    // all that a noticer sees there. Moved where the card is seen when another
+    // lies over it (`cover`, OZG_Cover; null: nothing does).
+    protected void SignBack(Widget card, float w, float h, int look, int sign, OZG_Cover cover = null)
     {
         ImageWidget pic = ImageWidget.Cast(card.FindAnyWidget("OZG_CardSign"));
         if (!pic)
@@ -1775,13 +1776,16 @@ class OZG_GameMenu : UIScriptedMenu
         int y;
         int bw;
         int bh;
-        if (OZG_MarkPlaces.SignBox(style, sign, x, y, bw, bh))
-            LayMark(pic, OZG_MarkPlaces.SignImage(style, sign), w, h, x, y, bw, bh);
+        if (!OZG_MarkPlaces.SignBox(style, sign, x, y, bw, bh))
+            return;
+        if (cover)
+            cover.PutSeen(x, y, bw, bh);
+        LayMark(pic, OZG_MarkPlaces.SignImage(style, sign), w, h, x, y, bw, bh);
     }
 
     // A noticed card on its face of w x h units: a small dark speck in the
     // margin, where its sign puts it (design §4.5), in the frame's sign
-    // picture -- a face shows no fault of the back. Moved where the card is
+    // picture -- a face shows no smudge of the back. Moved where the card is
     // seen when another lies over it (`cover`, OZG_Cover).
     protected void SpeckFace(Widget card, float w, float h, OZG_WNotice n, OZG_Cover cover = null)
     {
@@ -2240,7 +2244,7 @@ class OZG_GameMenu : UIScriptedMenu
             if (card && readNo >= 0)
                 MarkBack(card, w, h, a + turn, m_V.Reads[readNo], over);
             if (card && noticeNo >= 0)
-                SignBack(card, w, h, look, m_V.Notices[noticeNo].Sign);
+                SignBack(card, w, h, look, m_V.Notices[noticeNo].Sign, over);
         }
     }
 
@@ -3590,9 +3594,9 @@ class OZG_GameMenu : UIScriptedMenu
             if (drawing)
                 glow = m_Look.SleightGlow;
             Widget tile = Card(m_DealPics, PictureOfBack(c.Look), x, y, m_Look.FanW, m_Look.FanH, 0, glow, true, SlotOfTile(c.Key));
-            // His mark in the back's pattern, and the face he knows written
-            // on a label in its corner, as the mock-up of the deal drew it: a
-            // choice he must read at a glance.
+            // His mark, and the face he knows written on a label in its corner
+            // over it, as the mock-up of the deal drew it: a choice he must read
+            // at a glance.
             if (tile)
                 SignBack(tile, m_Look.FanW, m_Look.FanH, c.Look, c.Sign);
             FaceLabel(c.Face, x - m_Look.FanW * 0.5 + 2, y - m_Look.FanH * 0.5 + 3);

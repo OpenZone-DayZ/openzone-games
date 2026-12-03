@@ -1,49 +1,39 @@
-# Draws the marks of the game window (card sharp's design §4.4, §4.5). A sign
-# is a fault drawn INTO a back's own pattern, to show to whoever looks closely
-# and not at a glance: that is all a noticer is given. The kinds, their sizes
-# and inks are those of the table mock-up the owner kept on 2026-11-24 (its
-# make_marks.py, outside the repository; the shapes here GROW larger all round,
-# so that they cover what the mock-up's covered); the shade and the nail nick
-# are the design's two more kinds.
+# Draws the marks of the game window (card sharp's design §4.4, §4.5).
 #
-#   dot    a speck of dark ink inside one cell of the lattice
-#   block  block-out: a crossing of the lattice, the next one down its line
-#          and the line between them painted over in the ground's colour
-#   cut    cut-out: a pale fleck scraped out of the ground, as with a razor
-#   shade  a cell, or two cells along a line of the lattice, a little darker
-#   nick   a nail nick: a small dent in the card's left or right edge
-#
-# A sign is a number 1..99: (sign - 1) % 5 picks the kind and (sign - 1) // 5
-# its place among twenty of that kind, so ninety-nine signs are ninety-nine
-# faults. The places are drawn by lot from the back's lattice, away from its
-# emblem and from the corner KEEP, with fixed seeds: the same every run.
-#
-# Every fault is a picture of one ink on a clear ground, laid over the back
-# where it was drawn, as the mock-up laid it.
-#
-# A READER knows the card, and is shown it at a glance (the owner, 2026-12-02;
-# until then the face was pencilled into the back's corner, small and faint,
-# and could not be made out): on a back, the face on a pale LABEL with a gold
-# edge, as the dealer's frame labels the cards it offers, in the corner a fan
-# leaves in sight; on a face, a gold PIN under the index. The label is drawn
-# four times over, for a card upright, lying on either side and turned right
-# round, so that its words stand upright for the player at every seat.
+# A NOTICER is shown a SMUDGE: a pencil mark in the top left corner of the back,
+# where the reader's pencil wrote the face until 2026-12-02 -- the same place on
+# every card, as much lead on every one, and nothing of the face (the owner,
+# 2026-12-03: the faults the mock-up of 2026-11-24 drew into the back's pattern
+# were hard to see on either deck, and some much harder than others). A sign is a
+# number 1..99 and picks the smudge's shape, so two marked cards tell apart: two
+# pencil marks side by side, of ten kinds, each turned and moved by the sign's
+# own lot, and drawn heavier or lighter until its lead is its pencil's. The
+# pencil is the old one's dark lead on every back; on a dark back (SMUDGE_HARD:
+# the classic one) it is pressed harder, so that both decks show it as plainly.
 #
 # On a FACE a sign is a small dark speck in the margin (design §4.5): one
 # picture for every sign, put where the sign says on a line MARGIN in from the
 # card's edge. The ninety-nine places are spread evenly over the stretches of
 # that line where no face of the style carries ink (every face read against
 # the paper round it) and dealt to the signs by lot, with a fixed seed: two
-# signs a player notices sit apart on the faces as on the backs.
+# signs a player notices sit apart on the faces.
+#
+# A READER knows the card, and is shown it at a glance (the owner, 2026-12-02;
+# until then the face was pencilled into the back's corner, small and faint,
+# and could not be made out): on a back, the face on a pale LABEL with a gold
+# edge, as the dealer's frame labels the cards it offers, over the corner the
+# smudge would take; on a face, a gold PIN under the index. The label is drawn
+# four times over, for a card upright, lying on either side and turned right
+# round, so that its words stand upright for the player at every seat.
 #
 # Usage: python -I tools/make_marks.py [--paa <ImageToPAA.exe>] [--no-paa]
 #
 # Reads art/cards/<style>/back.png and the faces art/cards/<style>/c_*.png
 # (tools/make_cards.py, whose font and suits the label is written with). Writes
-# art/marks/<style>_signs.png (the ninety-nine on that back, to look at),
+# art/marks/_smudges.png (the ninety-nine smudges on the corner of each back),
 # art/marks/<style>_specks.png (the ninety-nine specks on one face, and where
-# the faces of the style carry ink), art/marks/_view.png (each kind, a read
-# back, a noticed face and a read face, as the mock-up's sheet),
+# the faces of the style carry ink), art/marks/_view.png (a back, a noticed and
+# a read back, a noticed and a read face, as the mock-up's sheet),
 # art/marks/_labels.png (some labels, each in its four turns, larger),
 # build/marks/ozg_marks_ca.png,
 # OpenZone_Games/gui/imagesets/ozg_marks.imageset and, given ImageToPAA,
@@ -78,40 +68,33 @@ W, H = 200, 280                     # a card, px (tools/make_cards.py)
 CX, CY = W / 2, H / 2
 S = 4                               # drawn S times larger, then reduced
 STYLES = ("classic", "stalker")
-KINDS = ("dot", "block", "cut", "shade", "nick")
-PER_KIND = 20
 SIGNS = 99
 RANKS = "23456789TJQKA"
 SUITS = "shdc"
 FACES = [r + u for u in SUITS for r in RANKS]
 
-# The lattices of the backs (tools/make_cards.py, back_classic and
-# back_stalker): the step between parallel lines and their slope. A crossing
-# lies at (CX + i * step / 2, CY + j * step / 2 * slope) with i + j even, the
-# middle of a cell where i + j is odd.
-LATTICE = {"classic": (14.0, math.tan(math.radians(55))), "stalker": (9.0, math.tan(math.radians(52)))}
-# The box the lattice is clipped to, and the emblem in its middle that no
-# fault touches: its middle and a radius with room round it.
-FIELD = {"classic": (16, 16, 184, 264), "stalker": (14, 14, 186, 266)}
-EMBLEM = {"classic": (94.5, 145.5, 50.0), "stalker": (100.0, 140.0, 50.0)}
-# The inks: the mock-up's dot and scrape; a shade a little darker than the
-# ground; a nick in a darker edge colour.
-DOT = (18, 8, 8, 235)
-PALE = {"classic": (236, 226, 204, 230), "stalker": (224, 208, 172, 220)}
-SHADE = (0, 0, 0, 64)
-NICK = {"classic": (70, 62, 50, 235), "stalker": (54, 44, 28, 235)}
-# The corner of a back the reader's pencil took until 2026-12-02: the signs'
-# places were drawn by lot clear of it. The corner stays shut to them, so that
-# every sign stays where it is on cards already marked and noticed.
-KEEP = (15, 24, 83, 58)
-ROOM = 6                            # kept clear round the emblem and that corner
-GAP = {"dot": 22, "block": 22, "cut": 22, "shade": 22, "nick": 12}
+# The smudge: its corner, where the old pencil wrote (card pixels); the width
+# of a stroke; the ten kinds of mark; its picture, of the card's pixels. The
+# pencil's two pressures, an ink and the lead every smudge of it carries (the
+# alpha summed over its pixels): light, the middle of what the old pencil's
+# faces carried (90 to 202, 134 the median, read off its sheet of 2026-11-25);
+# hard, what shows as plainly on the dark red of the classic back, held by eye
+# against the light one on the stalkers' back at the owner's 3840 x 1600 (a
+# pale pencil changed the classic back as much by the numbers and was lost in
+# its cream lattice). The styles marked hard.
+SMUDGE = (15, 24, 68, 34)
+SMUDGE_WIDTH = 2.4
+# No tick among them (the owner, 2026-12-03: "do not put a tick").
+SMUDGE_MARKS = ("scribble", "cross", "loop", "wave", "zigzag", "hook", "dashes", "spiral", "arc", "squiggle")
+SMUDGE_PX = 0.75
+PENCILS = {"light": ((22, 12, 12, 150), 134.0), "hard": ((10, 4, 4, 230), 220.0)}
+SMUDGE_HARD = ("classic",)
 # The mock-up drew at a card's size, pixel by pixel, and Pillow counts a shape's last
 # pixels in whole; drawn larger and reduced, a shape covers as much when it is this
 # much larger all round, in card pixels (held against the mock-up's sheet, 2026-11-25).
 GROW = 0.5
-# The speck on a face (design §4.5): a dark ink, as the back's dot; its radius
-# (GROW comes on top, as on the backs); how far in from a card's edge its
+# The speck on a face (design §4.5): a dark ink, as the mock-up's dot; its radius
+# (GROW comes on top); how far in from a card's edge its
 # middle lies, on a line that runs round the corners; the least distance
 # between two specks' middles. CORNER is a card's corner radius, as
 # tools/make_cards.py draws it.
@@ -151,17 +134,6 @@ PIN = (8, 103, 28, 28)
 PIN_TOP = (164, 10, 28, 28)
 PIN_PX = 24
 PIN_RINGS = ((12.6, "dark"), (11.2, "gold"), (6.8, "dark"), (5.7, "paper"), (3.9, "dark"))
-# The sheet. Its first quarter holds the noticer's pictures, packed as they were while the
-# reader's pencil lay among them (a picture of PENCIL_SLOT a face, until 2026-12-02): those
-# places stay empty, so that every sign lies where it lay and comes out of the texture's
-# compression as it did. The reader's pictures lie in the rest of the sheet, AWAY from the
-# first quarter and LABEL_GAP from one another, for a smaller copy of the texture (a mip
-# level) not to run one into another.
-SHEET = (1024, 1024)
-NOTICER_SHEET = (512, 512)
-PENCIL_SLOT = (68, 34)
-AWAY = 16
-LABEL_GAP = 4
 # What is ink on a face: a pixel this much darker than the paper round it (a
 # median of MEDIAN px), or this much more coloured, in a patch OPEN px across
 # at the least -- the dirt and the creases of a worn face are thinner, and
@@ -171,11 +143,6 @@ INK_COLOUR = 45
 MEDIAN = 21
 OPEN = 3
 CLEAR = 11
-
-
-def at(style, i, j):
-    step, slope = LATTICE[style]
-    return CX + i * step / 2, CY + j * step / 2 * slope
 
 
 def s(*v):
@@ -195,12 +162,6 @@ def reduce(big, ink):
     out = Image.new("RGBA", (W, H), ink[:3] + (0,))
     out.putalpha(big.getchannel("A").resize((W, H), LANCZOS))
     return out
-
-
-def ground(back, x, y):
-    """The ground's colour round a cell's middle, where no line runs (the mock-up's)."""
-    px = [back.getpixel((int(x + dx), int(y + dy)))[:3] for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
-    return tuple(sum(c[k] for c in px) // len(px) for k in range(3))
 
 
 # ---------------------------------------------------------------- the reader's label and pin
@@ -297,113 +258,155 @@ def labels_sheet(faces):
     return out
 
 
-# ---------------------------------------------------------------- places
+# ---------------------------------------------------------------- the smudges
 
-def free(style, x, y, keep):
-    x0, y0, x1, y1 = FIELD[style]
-    if not (x0 + 8 <= x <= x1 - 8 and y0 + 8 <= y <= y1 - 8):
-        return False
-    ex, ey, er = EMBLEM[style]
-    if math.hypot(x - ex, y - ey) < er:
-        return False
-    k0, k1, k2, k3 = keep
-    return not (k0 - ROOM <= x <= k2 + ROOM and k1 - ROOM <= y <= k3 + ROOM)
+def marks_of(kind, rng):
+    """A pencil mark of a kind in a unit square (x and y from 0 to 1): its strokes, each a
+    list of points."""
+    if kind == "scribble":
+        # a pencil tried on the card: a run of small loops, as a hand writes "llll"
+        return [[(0.1 + 0.8 * u - 0.16 * math.sin(4 * math.pi * u), 0.5 - 0.42 * math.cos(4 * math.pi * u))
+                 for u in (k / 40 for k in range(41))]]
+    if kind == "cross":
+        return [[(0.0, 0.0), (1.0, 1.0)], [(0.0, 1.0), (1.0, 0.0)]]
+    if kind == "loop":
+        return [[(0.5 + 0.5 * math.cos(a), 0.5 + 0.45 * math.sin(a))
+                 for a in (2 * math.pi * 1.15 * k / 40 for k in range(41))]]
+    if kind == "wave":
+        return [[(k / 24, 0.5 + 0.4 * math.sin(3 * math.pi * k / 24)) for k in range(25)]]
+    if kind == "zigzag":
+        return [[(0.0, 0.15), (0.25, 0.85), (0.5, 0.15), (0.75, 0.85), (1.0, 0.15)]]
+    if kind == "hook":
+        return [[(0.25, 0.0), (0.25, 0.6)] + [(0.5 - 0.25 * math.cos(math.pi * k / 12),
+                                              0.6 + 0.35 * math.sin(math.pi * k / 12)) for k in range(1, 13)]]
+    if kind == "dashes":
+        return [[(0.0, 0.3), (1.0, 0.1)], [(0.0, 0.9), (1.0, 0.7)]]
+    if kind == "spiral":
+        return [[(0.5 + (0.12 + 0.38 * k / 40) * math.cos(3 * math.pi * k / 40),
+                  0.5 + (0.12 + 0.38 * k / 40) * math.sin(3 * math.pi * k / 40)) for k in range(41)]]
+    if kind == "arc":
+        return [[(0.5 - 0.5 * math.cos(math.pi * k / 16), 0.15 + 0.7 * math.sin(math.pi * k / 16)) for k in range(17)]]
+    # a squiggle: a smooth line through five points of the sign's own lot
+    knots = [(k / 4, rng.uniform(0.1, 0.9)) for k in range(5)]
+    line = []
+    for k in range(4):
+        p0, p1, p2, p3 = knots[max(0, k - 1)], knots[k], knots[k + 1], knots[min(4, k + 2)]
+        for j in range(8):
+            u = j / 8
+            line.append(tuple(0.5 * (2 * p1[i] + (p2[i] - p0[i]) * u + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * u * u
+                                     + (3 * p1[i] - p0[i] - 3 * p2[i] + p3[i]) * u * u * u) for i in (0, 1)))
+    line.append(knots[4])
+    return [line]
 
 
-def candidates(style, kind, keep):
-    """Every place a fault of this kind can take: (place, the point it is judged by)."""
+def length_of(strokes):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for st in strokes for a, b in zip(st, st[1:]))
+
+
+def smudge_strokes(sign):
+    """The strokes of a sign's smudge in card pixels: two marks side by side in the corner,
+    each turned and moved by the sign's lot and as long as half the lead asks."""
+    rng = random.Random("smudge:%d" % sign)
+    first, second = divmod(sign - 1, len(SMUDGE_MARKS))
+    x0, y0, w, h = SMUDGE
     out = []
-    if kind == "nick":
-        for side in (-1, 1):
-            for y in range(60, 231, 2):
-                out.append(((side, y), (CX + side * CX, float(y))))
-        return out
-    for j in range(-40, 41):
-        for i in range(-40, 41):
-            crossing = (i + j) % 2 == 0
-            if kind == "block":
-                if not crossing:
-                    continue
-                points = [at(style, i, j), at(style, i + 1, j + 1)]
-            else:
-                if crossing:
-                    continue
-                points = [at(style, i, j)]
-                if kind == "shade":
-                    points.append(at(style, i + 1, j + 1))
-            if all(free(style, x, y, keep) for x, y in points):
-                out.append(((i, j), points[0]))
+    for half, kind in enumerate((SMUDGE_MARKS[first], SMUDGE_MARKS[second])):
+        unit = marks_of(kind, rng)
+        turn = math.radians(rng.uniform(-25, 25))
+        c, s_ = math.cos(turn), math.sin(turn)
+        unit = [[((x - 0.5) * c - (y - 0.5) * s_, (x - 0.5) * s_ + (y - 0.5) * c) for x, y in st] for st in unit]
+        # as long as half the light pencil's lead asks at the nominal width, no larger than
+        # its half of the corner
+        ink, lead = PENCILS["light"]
+        size = lead / (2 * SMUDGE_WIDTH * ink[3] / 255.0) / length_of(unit)
+        xs = [x for st in unit for x, _ in st]
+        ys = [y for st in unit for _, y in st]
+        room = min((w / 2 - SMUDGE_WIDTH * 2) / (max(xs) - min(xs)), (h - SMUDGE_WIDTH * 2) / (max(ys) - min(ys)))
+        size = min(size, room)
+        cx = x0 + w * (0.25 + 0.5 * half) + rng.uniform(-2.5, 2.5)
+        cy = y0 + h * 0.5 + rng.uniform(-2.5, 2.5)
+        out += [[(cx + x * size, cy + y * size) for x, y in st] for st in unit]
     return out
 
 
-def places(style, kind, keep):
-    """Twenty places of a kind on a back, drawn by lot, GAP apart, clear of the box `keep`."""
-    rng = random.Random("%s:%s" % (style, kind))
-    pool = candidates(style, kind, keep)
-    rng.shuffle(pool)
-    chosen = []
-    for place, (x, y) in pool:
-        if all(math.hypot(x - cx, y - cy) >= GAP[kind] for _, (cx, cy) in chosen):
-            chosen.append((place, (x, y)))
-            if len(chosen) == PER_KIND:
-                return [p for p, _ in chosen]
-    raise SystemExit("error: %s: only %d places for a %s" % (style, len(chosen), kind))
+_GRAIN = []
 
 
-# ---------------------------------------------------------------- the faults
+def grain():
+    """The lead's grain over a sheet a card large, S times: the same every run (a fixed lot),
+    so that the script makes the same pictures again."""
+    if not _GRAIN:
+        noise = Image.frombytes("L", (W * S, H * S), random.Random("smudge:grain").randbytes(W * S * H * S))
+        _GRAIN.append(noise.filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: min(255, 150 + v // 2)))
+    return _GRAIN[0]
 
-def cell(style, i, j, shrink=0.66):
-    """A cell of the lattice drawn smaller about its middle, clear of the lines round it."""
-    x, y = at(style, i, j)
-    step, slope = LATTICE[style]
-    hx, hy = step / 2 * shrink, step / 2 * slope * shrink
-    return s(x, y - hy, x + hx, y, x, y + hy, x - hx, y)
 
-
-def fault(style, back, sign, spots):
-    """The fault of a sign on a clear sheet a card large, and its kind."""
-    kind = KINDS[(sign - 1) % len(KINDS)]
-    slot = (sign - 1) // len(KINDS)
-    place = spots[kind][slot]
-    step, slope = LATTICE[style]
-    if kind == "dot":
-        ink = DOT
-    elif kind == "block":
-        ink = ground(back, *at(style, place[0] + 1, place[1])) + (255,)
-    elif kind == "cut":
-        ink = PALE[style]
-    elif kind == "shade":
-        ink = SHADE
-    else:
-        ink = NICK[style]
-    big = sheet(ink)
+def draw_smudge(strokes, width, ink):
+    """The strokes in a pencil's ink on a clear sheet a card large: round ends and joints,
+    the lead a little grainy."""
+    big = Image.new("L", (W * S, H * S), 0)
     d = ImageDraw.Draw(big)
-    g = GROW
-    if kind == "dot":
-        x, y = at(style, *place)
-        d.ellipse(s(x - 3.4 - g, y - 3.0 - g, x + 3.2 + g, y + 3.4 + g), fill=ink)
-    elif kind == "block":
-        x, y = at(style, *place)
-        dx, dy = step / 2, step / 2 * slope
-        for k in (0, 1):                                # the crossing and the next one down the line
-            cx, cy = x + k * dx, y + k * dy
-            d.ellipse(s(cx - 3.6 - g, cy - 3.6 - g, cx + 3.6 + g, cy + 3.6 + g), fill=ink)
-        d.line(s(x, y, x + dx, y + dy), fill=ink, width=round((5 + 2 * g) * S))
-    elif kind == "cut":
-        x, y = at(style, *place)
-        d.line(s(x - 5, y + 3, x + 5, y - 3), fill=ink, width=round((3 + 2 * g) * S))
-        d.ellipse(s(x + 5 - g, y - g, x + 7 + g, y + 2 + g), fill=ink)
-        d.ellipse(s(x - 4 - g, y - 5 - g, x - 2 + g, y - 3 + g), fill=ink)
-    elif kind == "shade":
-        i, j = place
-        d.polygon(cell(style, i, j), fill=ink)
-        if slot % 2 == 1:                               # and the next cell along its strip
-            d.polygon(cell(style, i + 1, j + 1), fill=ink)
-    else:
-        side, y = place
-        edge = 0.0 if side < 0 else float(W)
-        d.polygon(s(edge, y - 2.6, edge - side * 3.4, y, edge, y + 2.6), fill=ink)
-    return reduce(big, ink), kind
+    r = width * S / 2
+    for st in strokes:
+        d.line([(x * S, y * S) for x, y in st], fill=255, width=max(1, round(width * S)), joint="curve")
+        for x, y in (st[0], st[-1]):
+            d.ellipse((x * S - r, y * S - r, x * S + r, y * S + r), fill=255)
+    big = ImageChops.multiply(big, grain())
+    out = Image.new("RGBA", (W, H), ink[:3] + (0,))
+    alpha = big.resize((W, H), LANCZOS).point(lambda v: v * ink[3] // 255)
+    out.putalpha(alpha)
+    return out
+
+
+def lead_of(img):
+    return sum(img.getchannel("A").getdata()) / 255.0
+
+
+def smudge(sign, pencil):
+    """A sign's smudge in a pencil (PENCILS) on a clear sheet a card large, its lead brought
+    to the pencil's by the width of its strokes."""
+    ink, want = PENCILS[pencil]
+    strokes = smudge_strokes(sign)
+    width = SMUDGE_WIDTH
+    img = draw_smudge(strokes, width, ink)
+    for _ in range(3):
+        lead = lead_of(img)
+        if abs(lead - want) <= want * 0.03:
+            break
+        width = max(1.4, min(3.6, width * want / lead))
+        img = draw_smudge(strokes, width, ink)
+    return img
+
+
+def cut_pair(images):
+    """Pictures cut to the box all of them cover, a pixel round it, and that box."""
+    boxes = [im.getchannel("A").getbbox() for im in images]
+    if not all(boxes):
+        raise SystemExit("error: a smudge drew nothing")
+    x0, y0 = max(0, min(b[0] for b in boxes) - 1), max(0, min(b[1] for b in boxes) - 1)
+    x1, y1 = min(W, max(b[2] for b in boxes) + 1), min(H, max(b[3] for b in boxes) + 1)
+    return [im.crop((x0, y0, x1, y1)) for im in images], (x0, y0, x1 - x0, y1 - y0)
+
+
+def pencil_of(style):
+    return "hard" if style in SMUDGE_HARD else "light"
+
+
+def smudges_sheet(styles, pictures):
+    """The ninety-nine on the top left corner of each back, in its pencil, at a card's
+    size: ten a row, a block a style."""
+    cw, ch, cols, gap = 100, 70, 10, 6
+    rows = (SIGNS + cols - 1) // cols
+    block = cols * (cw + gap) + gap
+    out = Image.new("RGB", (len(styles) * (block + 20), rows * (ch + gap) + gap), (45, 45, 45))
+    for b, style in enumerate(styles):
+        back = Image.open(os.path.join(CARDS, style, "back.png")).convert("RGBA")
+        for k, pic in enumerate(pictures[pencil_of(style)]):
+            on = back.copy()
+            on.alpha_composite(pic)
+            corner = on.crop((0, 0, cw, ch))
+            out.paste(corner, (b * (block + 20) + gap + (k % cols) * (cw + gap), gap + (k // cols) * (ch + gap)), corner)
+    return out
 
 
 def cut_out(img):
@@ -543,76 +546,45 @@ def specks_sheet(style, ink, places, pic, box):
 
 # ---------------------------------------------------------------- the sheets
 
-def pack(pieces, size):
-    """Shelves, the tallest pieces first, 2 px apart; None when they do not fit."""
+def shelves(pieces, size, gap=4):
+    """Pieces laid in shelves over a sheet, the tallest first, `gap` apart; None when they
+    do not fit."""
     order = sorted(pieces, key=lambda n: (-pieces[n].height, n))
-    x, y, row, spots = 2, 2, 0, {}
+    x, y, row, spots = gap, gap, 0, {}
     for name in order:
         w, h = pieces[name].size
-        if x + w + 2 > size[0]:
-            x, y, row = 2, y + row + 2, 0
-        if y + h + 2 > size[1]:
+        if x + w + gap > size[0]:
+            x, y, row = gap, y + row + gap, 0
+        if y + h + gap > size[1]:
             return None
         spots[name] = (x, y)
-        x, row = x + w + 2, max(row, h)
+        x, row = x + w + gap, max(row, h)
     return spots
 
 
-def shelves(pieces, regions):
-    """Pieces laid in shelves over regions (x0, y0, x1, y1), the tallest first, LABEL_GAP
-    apart, one region after another; None when they do not fit."""
-    order = sorted(pieces, key=lambda n: (-pieces[n].height, n))
-    spots, k = {}, 0
-    for x0, y0, x1, y1 in regions:
-        x, y, row = x0, y0, 0
-        while k < len(order):
-            w, h = pieces[order[k]].size
-            if x + w > x1:
-                x, y, row = x0, y + row + LABEL_GAP, 0
-            if y + h > y1:
-                break
-            spots[order[k]] = (x, y)
-            x, row, k = x + w + LABEL_GAP, max(row, h), k + 1
-    return spots if k == len(order) else None
-
-
-def atlas(noticer, reader):
-    """The sheet: the noticer's pictures in its first quarter, the reader's in the rest, each
-    with a pixel of its own colour round it, clear."""
-    slots = dict(noticer)
-    slots.update(("p_" + face, Image.new("RGBA", PENCIL_SLOT)) for face in FACES)
-    packed = pack(slots, NOTICER_SHEET)
-    spots = shelves(reader, ((NOTICER_SHEET[0] + AWAY, 2, SHEET[0] - 2, NOTICER_SHEET[1]),
-                             (2, NOTICER_SHEET[1] + AWAY, SHEET[0] - 2, SHEET[1] - 2)))
-    if not packed or not spots:
-        raise SystemExit("error: the marks do not fit a sheet of %d x %d" % SHEET)
-    spots.update((name, packed[name]) for name in noticer)
-    pieces = dict(noticer)
-    pieces.update(reader)
-    out = Image.new("RGBA", SHEET, (0, 0, 0, 0))
+def atlas(pieces):
+    """The pieces on the smallest sheet of these that takes them, `gap` apart so that a
+    smaller copy of the texture (a mip level) does not run one into another, each with a
+    pixel of its own colour round it, clear."""
+    for size in ((1024, 1024), (2048, 1024)):
+        spots = shelves(pieces, size)
+        if spots:
+            break
+    else:
+        raise SystemExit("error: the marks do not fit a sheet of 2048 x 1024")
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     for name in sorted(spots):
         x, y = spots[name]
         im = pieces[name]
         d.rectangle((x - 1, y - 1, x + im.width, y + im.height), fill=im.getpixel((0, 0))[:3] + (0,))
         out.paste(im, (x, y))
-    return out, spots, pieces
-
-
-def signs_sheet(faulted):
-    """The ninety-nine at half size, ten a row, sign 1 at the top left."""
-    cols, w, h, gap = 10, W // 2, H // 2, 6
-    rows = (len(faulted) + cols - 1) // cols
-    out = Image.new("RGB", (cols * (w + gap) + gap, rows * (h + gap) + gap), (45, 45, 45))
-    for k, im in enumerate(faulted):
-        small = im.resize((w, h), LANCZOS)
-        out.paste(small, (gap + (k % cols) * (w + gap), gap + (k // cols) * (h + gap)), small)
-    return out
+    return out, spots
 
 
 def view_sheet(rows):
-    """A row a style: the back, a fault of each kind, a read back, a noticed face, a read
-    face; at their size and as small as a fan shows them, as the mock-up's sheet."""
+    """A row a style: the back, a noticed back, a read back, a noticed face, a read face; at
+    their size and as small as a fan shows them, as the mock-up's sheet."""
     n = len(rows[0])
     out = Image.new("RGB", (n * 210 + n * 80, len(rows) * 300 - 10), (45, 45, 45))
     for r, shown in enumerate(rows):
@@ -639,11 +611,13 @@ def imageset(size, spots, pieces):
 CODE_TOP = """// GENERATED by tools/make_marks.py -- edit the script, not this file.
 //
 // Where the game window draws a mark (card sharp's design §4.4, §4.5), in
-// pixels of a 200 x 280 card: on a back, the box of each sign's picture in
-// set:ozg_marks, by the style of the back, and the box of a reader's label;
-// on a face, the box of the speck each sign puts in its margin, by the style
-// of the face, and the box of a reader's pin. A style with no signs here
-// (another mod's deck) shows a reader's label and pin alone, and no speck.
+// pixels of a 200 x 280 card: on a back, the box of each sign's smudge in
+// set:ozg_marks, in the top left corner of every back -- the pencil pressed
+// harder on a dark back (HardOn) -- and the box of a reader's
+// label over that corner; on a face, the box of the speck each sign puts in its
+// margin, by the style of the face, and the box of a reader's pin. A style with
+// no specks here (another mod's deck) shows smudges, labels and pins, and no
+// speck.
 class OZG_MarkPlaces
 {
     static const string IMAGESET = "ozg_marks";
@@ -652,10 +626,11 @@ class OZG_MarkPlaces
 
     protected static ref map<string, ref array<int>> s_Boxes;
 
-    // The box of sign `sign` on a back of `style`; false: none is drawn.
+    // The box of the smudge of sign `sign` on a back of any style: the light
+    // pencil's and the hard one's lie in one box; false: none is drawn.
     static bool SignBox(string style, int sign, out int x, out int y, out int w, out int h)
     {
-        return BoxOf(style + "_s" + sign.ToString(), x, y, w, h);
+        return BoxOf("n" + sign.ToString(), x, y, w, h);
     }
 
     // The box of the label a reader sees on a back, the same for every face.
@@ -673,9 +648,19 @@ class OZG_MarkPlaces
         return BoxOf("pin", x, y, w, h);
     }
 
+    // The smudge of sign `sign` on a back of `style`, in the pencil of that back.
     static string SignImage(string style, int sign)
     {
-        return "set:" + IMAGESET + " image:" + style + "_s" + sign.ToString();
+        string name = "n" + sign.ToString();
+        if (HardOn(style))
+            name = "h" + name;
+        return "set:" + IMAGESET + " image:" + name;
+    }
+
+    // Is a back of `style` dark, so that the pencil is pressed harder on it?
+    static bool HardOn(string style)
+    {
+        return %HARD%;
     }
 
     // The label of `face` for a card turned `quarter` quarters clockwise (0 to
@@ -740,11 +725,12 @@ CODE_END = """    }
 
 
 def code(boxes):
+    hard = " || ".join('style == "%s"' % st for st in SMUDGE_HARD) or "false"
     keys = ["label", "pin", "pin_top"]
-    keys += ["%s_s%d" % (st, n) for st in STYLES for n in range(1, SIGNS + 1)]
+    keys += ["n%d" % n for n in range(1, SIGNS + 1)]
     keys += ["%s_f%d" % (st, n) for st in STYLES for n in range(1, SIGNS + 1)]
     body = ['        PutBox("%s", %d, %d, %d, %d);' % ((k,) + tuple(boxes[k])) for k in keys]
-    return CODE_TOP + "\n".join(body) + "\n" + CODE_END
+    return CODE_TOP.replace("%HARD%", hard) + "\n".join(body) + "\n" + CODE_END
 
 
 # ---------------------------------------------------------------- the run
@@ -758,34 +744,41 @@ def main():
     for folder in (ART, BUILD, SETS):
         os.makedirs(folder, exist_ok=True)
 
-    noticer, reader, boxes = {}, {}, {}
+    pieces, boxes = {}, {}
     for face in FACES:
         for quarter in range(4):
-            reader["r%d_%s" % (quarter, face)] = label(face, quarter)
+            pieces["r%d_%s" % (quarter, face)] = label(face, quarter)
     pin_pic = pin()
-    reader["pin"] = pin_pic
+    pieces["pin"] = pin_pic
     boxes["label"], boxes["pin"], boxes["pin_top"] = LABEL, PIN, PIN_TOP
     labels_sheet(("Kh", "Td", "As", "6c", "9s", "Qd", "Jc", "2h")).save(os.path.join(ART, "_labels.png"))
 
+    smudged = {"light": [], "hard": []}
+    leads = {"light": [], "hard": []}
+    for sign in range(1, SIGNS + 1):
+        pair = [smudge(sign, pencil) for pencil in ("light", "hard")]
+        for pencil, full in zip(("light", "hard"), pair):
+            smudged[pencil].append(full)
+            leads[pencil].append(lead_of(full))
+        (light, hard), boxes["n%d" % sign] = cut_pair(pair)
+        for prefix, pic in (("n", light), ("hn", hard)):
+            small = pic.resize((max(1, round(pic.width * SMUDGE_PX)), max(1, round(pic.height * SMUDGE_PX))), LANCZOS)
+            pieces["%s%d" % (prefix, sign)] = small
+    smudges_sheet(STYLES, smudged).save(os.path.join(ART, "_smudges.png"))
+    for pencil in ("light", "hard"):
+        print("smudges, %s pencil: %d, lead %.0f to %.0f (asked %.0f)"
+              % (pencil, SIGNS, min(leads[pencil]), max(leads[pencil]), PENCILS[pencil][1]))
+
     speck_pic, speck_cut = speck()
-    noticer["speck"] = speck_pic
+    pieces["speck"] = speck_pic
     rows = []
     for style in STYLES:
         back = Image.open(os.path.join(CARDS, style, "back.png")).convert("RGBA")
         if back.size != (W, H):
             raise SystemExit("error: the %s back is %s, not %d x %d" % (style, back.size, W, H))
-        spots = {kind: places(style, kind, KEEP) for kind in KINDS}
-        faulted, firsts = [], {}
-        for sign in range(1, SIGNS + 1):
-            full, kind = fault(style, back, sign, spots)
-            name = "%s_s%d" % (style, sign)
-            noticer[name], boxes[name] = cut_out(full)
-            on = back.copy()
-            on.alpha_composite(full)
-            faulted.append(on)
-            firsts.setdefault(kind, on)
-        signs_sheet(faulted).save(os.path.join(ART, "%s_signs.png" % style))
-        read = laid(firsts["cut"], label("Kh", 0), LABEL)
+        noticed_back = back.copy()
+        noticed_back.alpha_composite(smudged[pencil_of(style)][0])
+        read = laid(back, label("Kh", 0), LABEL)
         ink, faces = inked(style)
         if ink.crop((PIN[0], PIN[1], PIN[0] + PIN[2], PIN[1] + PIN[3])).getbbox():
             raise SystemExit("error: %s: a face carries ink where the reader's pin goes" % style)
@@ -797,12 +790,11 @@ def main():
         x, y, _, _ = boxes["%s_f1" % style]
         noticed.alpha_composite(speck_pic, (x, y))
         known = laid(Image.open(os.path.join(CARDS, style, "c_Kh.png")).convert("RGBA"), pin_pic, PIN)
-        rows.append([back] + [firsts[k] for k in KINDS] + [read, noticed, known])
-        print("%s: %d signs, %d places of each kind; %d specks round %d faces, %.1f px apart"
-              % (style, SIGNS, PER_KIND, SIGNS, faces, spacing))
+        rows.append([back, noticed_back, read, noticed, known])
+        print("%s: %d specks round %d faces, %.1f px apart" % (style, SIGNS, faces, spacing))
     view_sheet(rows).save(os.path.join(ART, "_view.png"))
 
-    sheet_img, spots, pieces = atlas(noticer, reader)
+    sheet_img, spots = atlas(pieces)
     png = os.path.join(BUILD, SET + "_ca.png")
     sheet_img.save(png)
     with io.open(os.path.join(SETS, SET + ".imageset"), "w", encoding="utf-8", newline="\n") as f:
