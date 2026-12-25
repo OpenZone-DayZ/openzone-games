@@ -100,12 +100,25 @@ class OZG_FlightPlan
 
     // ------------------------------------------------------------ small things
 
-    protected void FlyOne(string picture, string pictureLand, OZG_CardSpot from, OZG_CardSpot to, float delay, float seconds, string reveal)
+    protected OZG_Flight FlyOne(string picture, string pictureLand, OZG_CardSpot from, OZG_CardSpot to, float delay, float seconds, string reveal)
     {
         if (!from || !to)
-            return;
-        if (m_Menu.Fly(picture, pictureLand, from, to, delay, seconds, reveal))
+            return null;
+        OZG_Flight f = m_Menu.Fly(picture, pictureLand, from, to, delay, seconds, reveal);
+        if (f)
             m_Flown++;
+        return f;
+    }
+
+    // A card of the deal: it flies on over the first moves (OZG_GameMenu.
+    // LandMoved); `card` names one of my hand.
+    protected void FlyDealt(string picture, string pictureLand, OZG_CardSpot from, OZG_CardSpot to, float delay, string reveal, string card)
+    {
+        OZG_Flight f = FlyOne(picture, pictureLand, from, to, delay, DEAL, reveal);
+        if (!f)
+            return;
+        f.Dealt = true;
+        f.CardName = card;
     }
 
     protected void SayCount(string what, int n)
@@ -275,7 +288,7 @@ class OZG_FlightPlan
                     string myBack = m_Menu.PictureOfBack(myLook);
                     string myFace = m_Menu.PictureOfFace(m_Hand[h], myLook);
                     OZG_CardSpot mine = m_Menu.SpotOfHand(h, m_Hand.Count());
-                    FlyOne(myBack, myFace, from, mine, start + k * gap, DEAL, OZG_GameMenu.SlotOfHand(h));
+                    FlyDealt(myBack, myFace, from, mine, start + k * gap, OZG_GameMenu.SlotOfHand(h), m_Hand[h]);
                     k++;
                 }
                 continue;
@@ -284,7 +297,7 @@ class OZG_FlightPlan
             {
                 OZG_CardSpot theirs = m_Menu.SpotOfFan(m_NowV, g.SeatNo, i, g.CardCount);
                 string theirBack = m_Menu.PictureOfBack(LookIn(g.Backs, i));
-                FlyOne(theirBack, "", from, theirs, start + k * gap, DEAL, OZG_GameMenu.SlotOfFan(g.SeatNo, i));
+                FlyDealt(theirBack, "", from, theirs, start + k * gap, OZG_GameMenu.SlotOfFan(g.SeatNo, i), "");
                 k++;
             }
         }
@@ -295,7 +308,7 @@ class OZG_FlightPlan
             return;
         string trumpBack = m_Menu.PictureOfBack(m_Now.TrumpLook);
         string trumpFace = m_Menu.PictureOfFace(m_Now.TrumpCard, m_Now.TrumpLook);
-        FlyOne(trumpBack, trumpFace, from, m_Menu.SpotOfTrump(), start + run, DEAL, OZG_GameMenu.SLOT_TRUMP);
+        FlyDealt(trumpBack, trumpFace, from, m_Menu.SpotOfTrump(), start + run, OZG_GameMenu.SLOT_TRUMP, "");
         SayCount("trump", 1);
     }
 

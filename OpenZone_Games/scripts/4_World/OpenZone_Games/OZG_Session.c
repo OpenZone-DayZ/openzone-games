@@ -43,6 +43,8 @@ class OZG_SessionRec
     string Hint;       // what the game that ended said
     string HintUid;    // whose seat it named, so a newcomer on that seat is not the durak
     int    Rev;
+    // 1: the host stopped a game of many between its deals (OP_PAUSE).
+    int    Paused;
     ref array<ref OZG_SeatRec> Seats;
     ref array<int> Dealt;
     ref array<string> GameParts;
@@ -190,6 +192,8 @@ class OZG_Session
     protected int m_DeckDue;
     // When the step the game holds back is made (OZG_Sessions.Now); 0: none waits.
     protected int m_HoldDue;
+    // When the next deal comes by itself (OZG_Sessions.Now); 0: none does now.
+    protected int m_NextDue;
     protected string m_DeckUid;
     // Noticing (card sharp's design §5): for each player id, the deals he was
     // dealt in while one of the deal's cards was marked and he neither read
@@ -601,6 +605,7 @@ class OZG_Session
         // Who deals the next deal, by the game's rules: his window shows
         // "Deal" and the dealer's frame, the others' who deals.
         v.DealerSeat = NextDealer();
+        v.GoesOn = GoesOnNow();
         v.HostFree = 0;
         if (HostFree())
             v.HostFree = 1;
@@ -792,6 +797,15 @@ class OZG_Session
         // for its player alone, as the reads are.
         SleightHead(v, uid, seat, dealt);
         StakeHead(v, uid);
+        // The count to the next deal is told to the one who deals it alone: a
+        // count that starts again would tell the others he is busy with the
+        // deck.
+        bool deals = v.IsHost == 1;
+        if (v.DealerSeat >= 0)
+            deals = seat == v.DealerSeat;
+        v.NextIn = 0;
+        if (deals)
+            v.NextIn = NextLeft();
         // What this player may do with his hand (show-hand design): set for
         // every player of a push, the head being one.
         v.ShowHand = OZG_Const.HAND_NOTHING;
@@ -838,19 +852,34 @@ class OZG_Session
         for (i = 0; i < m_R.Seats.Count(); i++)
         {
             OZG_SeatRec s = m_R.Seats[i];
-            if (s.St != OZG_Const.SEAT_TAKEN)
-                continue;
-            SendTo(OZG_Sessions.PlayerOf(s.Uid), OZG_Const.OP_VIEW, ViewBody(v, s.Uid));
+            if (s.St == OZG_Const.SEAT_TAKEN)
+                PushTo(v, s.Uid);
         }
         for (i = 0; i < m_Watchers.Count(); i++)
-            SendTo(OZG_Sessions.PlayerOf(m_Watchers[i]), OZG_Const.OP_VIEW, ViewBody(v, m_Watchers[i]));
+            PushTo(v, m_Watchers[i]);
+    }
+
+    // One player's view of a push. He is looked up and his view made one after
+    // the other, never in one argument list: a dice game's view looks him up
+    // too (DicePickHead), and the script then handed SendTo nobody for him --
+    // every view of a dice game was lost, and its windows lived on what they
+    // asked for themselves once a second (PulseOf): throws and points in
+    // between were never shown (2026-12-24).
+    protected void PushTo(OZG_WView v, string uid)
+    {
+        PlayerBase p = OZG_Sessions.PlayerOf(uid);
+        string body = ViewBody(v, uid);
+        SendTo(p, OZG_Const.OP_VIEW, body);
     }
 
     void Pulse()
     {
         if (!m_Place)
             return;
-        m_Place.OZG_Pulse(m_R.St, CountOf(OZG_Const.SEAT_TAKEN), Busy(), m_R.Seats.Count(), m_R.Rev);
+        // Busy() counts the seats too: each count a local first (as PushTo).
+        int seated = CountOf(OZG_Const.SEAT_TAKEN);
+        int busy = Busy();
+        m_Place.OZG_Pulse(m_R.St, seated, busy, m_R.Seats.Count(), m_R.Rev);
         m_Place.OZG_ShowGame(m_R.GameId);
         ShowInWorld();
     }
@@ -1031,6 +1060,7 @@ class OZG_Session
     {
         PassSaid();
         SyncStacks();
+        NextStart();
         m_R.Rev = m_R.Rev + 1;
         Save();
         Pulse();
@@ -1579,6 +1609,7 @@ class OZG_Session
         DefaultOptions();
         m_R.Hint = "";
         m_R.HintUid = "";
+        m_R.Paused = 0;
         m_R.St = OZG_Const.ST_LOBBY;
         m_R.Dealt.Clear();
         m_R.DealtUids.Clear();
@@ -1656,6 +1687,10 @@ class OZG_Session
             return;
         }
         m_Asked.Set(uid, now);
+        // A free seat is taken between two deals only: the next one waits
+        // while he walks to it.
+        NextWait();
+        Push();
         SendTo(player, OZG_Const.OP_SEATS, ViewBody(ViewHead(), uid));
     }
 
@@ -1683,7 +1718,13 @@ class OZG_Session
         if (op == OZG_Const.OP_OPEN)
         {
             if (mine < 0 && m_Watchers.Find(uid) < 0)
+            {
+                // The window of one who has just stood up asked by itself: it
+                // saw the place change before it was told to close.
+                if (ask.How == OZG_Const.HOW_ITSELF)
+                    return "";
                 return OZG_Const.SAY_NOT_SEATED;
+            }
             ViewTo(player);
             return "";
         }
@@ -1770,10 +1811,21 @@ class OZG_Session
         // 2026-11-30); the host's only where the game names no dealer.
         if (op == OZG_Const.OP_DEAL)
         {
+            int goes = GoesOnNow();
+            // The count of his window is over: nothing is said when it comes
+            // too late, the deal dealt already or the game stopped meanwhile.
+            if (ask.How == OZG_Const.HOW_ITSELF && goes != OZG_Const.GO_ON)
+                return "";
             if (!MayDeal(uid))
                 return OZG_Const.SAY_NOT_DEALER;
+            // Stopped by the host: he alone deals, or lets the game go on.
+            if (goes == OZG_Const.GO_PAUSED && !IsHost(uid))
+                return OZG_Const.SAY_PAUSED;
             return Deal(player, uid, ask.Stack);
         }
+
+        if (op == OZG_Const.OP_PAUSE)
+            return PauseAsk(uid, ask.How);
 
         // The rest is the host's.
         if (!IsHost(uid))
@@ -1957,6 +2009,133 @@ class OZG_Session
         return uid != "" && SeatOf(uid) == dealer;
     }
 
+    // ---- a game of many deals goes on by itself --------------------------------
+    //
+    // The owner, 2026-12-24: "after every deal of poker a new game is offered,
+    // instead of going on with the poker". The table stood between two deals as
+    // it stands before the first: the game and its variant to choose, and
+    // nothing dealt until the next dealer pressed "Deal". Now the next deal
+    // comes by itself, NextDealSeconds after the last thing done at the table,
+    // and is dealt by the one on whom it falls by the rules. His own press
+    // deals sooner and brings the sleights he planned; the host stops the game
+    // (OP_PAUSE) to choose another one or its variant.
+
+    // Between two deals: OZG_Const.GO_*.
+    protected int GoesOnNow()
+    {
+        if (m_R.St != OZG_Const.ST_FINISHED || !m_Game || !m_Game.GoesOn())
+            return OZG_Const.GO_NOT;
+        OZG_Settings cfg = OZG_Cfg.Get();
+        if (cfg.NextDealSeconds <= 0 || !cfg.GameOn(m_R.GameId))
+            return OZG_Const.GO_NOT;
+        array<int> seats = new array<int>();
+        array<int> amounts = new array<int>();
+        if (DealSeats(m_Game, seats, amounts) != "")
+            return OZG_Const.GO_NOT;
+        if (m_R.Paused == 1)
+            return OZG_Const.GO_PAUSED;
+        return OZG_Const.GO_ON;
+    }
+
+    // The count to the next deal begins, anew after every change at the table:
+    // the long one while somebody waits for the host's word (a seat, chips).
+    protected void NextStart()
+    {
+        m_NextDue = 0;
+        if (GoesOnNow() != OZG_Const.GO_ON)
+            return;
+        int wait = OZG_Cfg.Get().NextDealSeconds;
+        if (m_R.ReqUids.Count() > 0 && wait < OZG_Const.NEXT_WAIT)
+            wait = OZG_Const.NEXT_WAIT;
+        m_NextDue = OZG_Sessions.Now() + wait + OZG_Const.NEXT_GRACE;
+    }
+
+    // The seconds its dealer sees on his button; 0: no deal comes by itself.
+    protected int NextLeft()
+    {
+        if (m_NextDue <= 0)
+            return 0;
+        int left = m_NextDue - OZG_Sessions.Now() - OZG_Const.NEXT_GRACE;
+        if (left < 1)
+            left = 1;
+        return left;
+    }
+
+    // Once a second.
+    protected void NextTick()
+    {
+        bool counts = m_NextDue > 0;
+        bool goes = GoesOnNow() == OZG_Const.GO_ON;
+        if (goes != counts)
+        {
+            // The setting switched on or off while the table stands between two
+            // deals: nothing else changed at it.
+            NextStart();
+            Push();
+            return;
+        }
+        if (!goes || OZG_Sessions.Now() < m_NextDue)
+            return;
+        m_NextDue = 0;
+        string uid = m_R.HostUid;
+        int dealer = NextDealer();
+        if (dealer >= 0)
+            uid = m_R.Seats[dealer].Uid;
+        PlayerBase player = OZG_Sessions.PlayerOf(uid);
+        string why = Deal(player, uid, "");
+        if (why == "")
+            return;
+        // Refused (nobody's own can with dice enough at a game on own dice):
+        // the game stops, and the host is told why.
+        OZG_Log.Info("session " + m_R.PlaceId + ": the next deal was refused: " + why);
+        m_R.Paused = 1;
+        PlayerBase host = OZG_Sessions.PlayerOf(m_R.HostUid);
+        if (host)
+            Say(host, OZG_Const.NOTICE_SAY, why);
+        Changed();
+    }
+
+    // The next deal waits for a player with his hands on the deck or on the
+    // chips, or on his way to a seat.
+    protected void NextWait()
+    {
+        if (GoesOnNow() != OZG_Const.GO_ON)
+            return;
+        int due = OZG_Sessions.Now() + OZG_Const.NEXT_WAIT + OZG_Const.NEXT_GRACE;
+        if (due > m_NextDue)
+            m_NextDue = due;
+    }
+
+    // The game stopped between its deals and let on again, by the host; or
+    // asked to wait a while by the window of a player at the table who is busy
+    // before the deal: the next dealer with the deck, the host with the chips
+    // or the list of games, a player with his can and dice. To the last no
+    // refusal is said: he pressed nothing. Whoever deals need not wait: his
+    // "Deal" deals at once.
+    protected string PauseAsk(string uid, string how)
+    {
+        int goes = GoesOnNow();
+        if (how == OZG_Const.PAUSE_WAIT)
+        {
+            if (goes != OZG_Const.GO_ON || SeatOf(uid) < 0)
+                return "";
+            NextWait();
+            Push();
+            return "";
+        }
+        if (!IsHost(uid))
+            return OZG_Const.SAY_NOT_HOST;
+        int paused = 0;
+        if (how == OZG_Const.PAUSE_ON)
+            paused = 1;
+        if (goes == OZG_Const.GO_NOT || m_R.Paused == paused)
+            return OZG_Const.SAY_NOT_NOW;
+        m_R.Paused = paused;
+        AddLog("pause " + paused.ToString());
+        Changed();
+        return "";
+    }
+
     protected string Deal(PlayerBase player, string uid, string stackText)
     {
         if (m_R.St == OZG_Const.ST_PLAYING)
@@ -2058,6 +2237,7 @@ class OZG_Session
             m_R.DealtUids.Insert(m_R.Seats[seats[i]].Uid);
         m_R.Hint = "";
         m_R.HintUid = "";
+        m_R.Paused = 0;
         // A new deal: every player's sleights counted anew; the dealer's own
         // three belong to it.
         m_R.DealNo = m_R.DealNo + 1;
@@ -2128,6 +2308,7 @@ class OZG_Session
             m_R.DealtUids.Insert(m_R.Seats[seats[i]].Uid);
         m_R.Hint = "";
         m_R.HintUid = "";
+        m_R.Paused = 0;
         m_R.DealNo = m_R.DealNo + 1;
         AddLog("deal");
         Settle();
@@ -2576,6 +2757,8 @@ class OZG_Session
         string err;
         JsonFileLoader<OZG_WDrawn>.MakeData(w, body, err, false);
         SendTo(player, OZG_Const.OP_DECK_DRAW, body);
+        // His hands are on the deck: the next deal waits for him.
+        NextWait();
         ViewTo(player);
         return "";
     }
@@ -3345,6 +3528,7 @@ class OZG_Session
             Changed();
         }
 
+        NextTick();
         Fans();
 
         // Idle: nobody seated has been here for a long while.

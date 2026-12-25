@@ -276,6 +276,12 @@ class OZG_HighRoll extends OZG_DiceGame
         return true;
     }
 
+    // Pot after pot while two at the table have chips.
+    override bool GoesOn()
+    {
+        return true;
+    }
+
     override protected void DgOptions(array<ref OZG_Option> into)
     {
         OZG_Option dice = new OZG_Option();

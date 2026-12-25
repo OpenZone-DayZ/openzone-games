@@ -145,7 +145,9 @@ before and the four through this view.
   seven win each pot -- the main pot and the side pots by what each seat put in -- split
   evenly, an odd chip to the first winner after the button.
 - A hand is one deal; the host deals the next. (Since 2026-11-30 the button deals it, as
-  the owner asked: `2026-11-30-dealer-by-rules.md`.)
+  the owner asked: `2026-11-30-dealer-by-rules.md`. Since 2026-12-25 it comes by itself, at
+  every game of many deals, and the host stops the game to choose another:
+  `2026-12-25-dice-points-and-next-deal-record.md`, §4.)
 
 ## 7. Bridge and preferans
 

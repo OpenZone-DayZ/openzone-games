@@ -275,28 +275,44 @@ FrameWidgetClass OZG_WinStalker {
    vexactsize 1
    priority 35
   }
-  FrameWidgetClass OZG_MyPlate {
-   ignorepointer 1
-   clipchildren 0
-   position 500 815
-   size 190 46
+  ButtonWidgetClass OZG_MyPlate {
+   visible 0
+   position 496 811
+   size 198 54
    hexactpos 1
    vexactpos 1
    hexactsize 1
    vexactsize 1
+   text ""
    priority 30
-   visible 0
+   style Empty
    {
-    ImageWidgetClass OZG_MyBg {
+    ImageWidgetClass OZG_MySel {
      ignorepointer 1
-     color 1 1 1 1
+     color 0.878 0.627 0.188 1
      position 0 0
-     size 190 46
+     size 198 54
      hexactpos 1
      vexactpos 1
      hexactsize 1
      vexactsize 1
      priority 0
+     image0 "OpenZone_Games/gui/textures/ozg_table_tagedge_ca.paa"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     visible 0
+    }
+    ImageWidgetClass OZG_MyBg {
+     ignorepointer 1
+     color 1 1 1 1
+     position 4 4
+     size 190 46
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     priority 1
      image0 "OpenZone_Games/gui/textures/ozg_table_tag_ca.paa"
      mode blend
      "src alpha" 1
@@ -305,13 +321,13 @@ FrameWidgetClass OZG_WinStalker {
     ImageWidgetClass OZG_MyEdge {
      ignorepointer 1
      color 0.878 0.627 0.188 1
-     position 0 0
+     position 4 4
      size 190 46
      hexactpos 1
      vexactpos 1
      hexactsize 1
      vexactsize 1
-     priority 1
+     priority 2
      image0 "OpenZone_Games/gui/textures/ozg_table_tagedge_ca.paa"
      mode blend
      "src alpha" 1
@@ -320,7 +336,7 @@ FrameWidgetClass OZG_WinStalker {
     TextWidgetClass OZG_MyName {
      ignorepointer 1
      color 0.933 0.898 0.784 1
-     position 30 2
+     position 34 6
      size 152 24
      hexactpos 1
      vexactpos 1
@@ -332,12 +348,12 @@ FrameWidgetClass OZG_WinStalker {
      "exact text size" 21
      "text halign" left
      "text valign" center
-     priority 2
+     priority 3
     }
     TextWidgetClass OZG_MyRole {
      ignorepointer 1
      color 0.878 0.627 0.188 1
-     position 30 25
+     position 34 29
      size 152 18
      hexactpos 1
      vexactpos 1
@@ -349,7 +365,7 @@ FrameWidgetClass OZG_WinStalker {
      "exact text size" 13
      "text halign" left
      "text valign" center
-     priority 2
+     priority 3
     }
    }
   }

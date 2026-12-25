@@ -260,28 +260,44 @@ FrameWidgetClass OZG_WinClassic {
    vexactsize 1
    priority 35
   }
-  FrameWidgetClass OZG_MyPlate {
-   ignorepointer 1
-   clipchildren 0
-   position 512 806
-   size 180 48
+  ButtonWidgetClass OZG_MyPlate {
+   visible 0
+   position 508 802
+   size 188 56
    hexactpos 1
    vexactpos 1
    hexactsize 1
    vexactsize 1
+   text ""
    priority 30
-   visible 0
+   style Empty
    {
-    ImageWidgetClass OZG_MyBg {
+    ImageWidgetClass OZG_MySel {
      ignorepointer 1
-     color 0.118 0.251 0.180 0.95
+     color 0.925 0.769 0.251 1
      position 0 0
-     size 180 48
+     size 188 56
      hexactpos 1
      vexactpos 1
      hexactsize 1
      vexactsize 1
      priority 0
+     image0 "OpenZone_Games/gui/textures/ozg_round_plate_edge_ca.paa"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     visible 0
+    }
+    ImageWidgetClass OZG_MyBg {
+     ignorepointer 1
+     color 0.118 0.251 0.180 0.95
+     position 4 4
+     size 180 48
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     priority 1
      image0 "OpenZone_Games/gui/textures/ozg_round_plate_ca.paa"
      mode blend
      "src alpha" 1
@@ -290,13 +306,13 @@ FrameWidgetClass OZG_WinClassic {
     ImageWidgetClass OZG_MyEdge {
      ignorepointer 1
      color 0.925 0.769 0.251 1
-     position 0 0
+     position 4 4
      size 180 48
      hexactpos 1
      vexactpos 1
      hexactsize 1
      vexactsize 1
-     priority 1
+     priority 2
      image0 "OpenZone_Games/gui/textures/ozg_round_plate_edge_ca.paa"
      mode blend
      "src alpha" 1
@@ -305,7 +321,7 @@ FrameWidgetClass OZG_WinClassic {
     TextWidgetClass OZG_MyName {
      ignorepointer 1
      color 0.886 0.902 0.871 1
-     position 4 3
+     position 8 7
      size 172 22
      hexactpos 1
      vexactpos 1
@@ -317,12 +333,12 @@ FrameWidgetClass OZG_WinClassic {
      "exact text size" 17
      "text halign" center
      "text valign" center
-     priority 2
+     priority 3
     }
     TextWidgetClass OZG_MyRole {
      ignorepointer 1
      color 0.925 0.769 0.251 1
-     position 4 25
+     position 8 29
      size 172 20
      hexactpos 1
      vexactpos 1
@@ -334,7 +350,7 @@ FrameWidgetClass OZG_WinClassic {
      "exact text size" 13
      "text halign" center
      "text valign" center
-     priority 2
+     priority 3
     }
    }
   }

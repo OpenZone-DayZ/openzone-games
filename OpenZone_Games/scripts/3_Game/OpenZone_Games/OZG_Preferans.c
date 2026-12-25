@@ -158,6 +158,12 @@ class OZG_Preferans : OZG_CardGame
         return 3;
     }
 
+    // Deal after deal until the pool is closed.
+    override bool GoesOn()
+    {
+        return m_S && m_S.Closed != 1;
+    }
+
     override void CardsUsed(array<string> into)
     {
         OZG_Cards.FromRank(OZG_PrefConst.LOWEST, into);

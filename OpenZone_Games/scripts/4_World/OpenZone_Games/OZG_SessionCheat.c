@@ -122,6 +122,7 @@ modded class OZG_Session
     {
         CheatInit();
         super.SleightHead(v, uid, seat, dealt);
+        DiceHeadClear(v);
         DiceLooksHead(v, uid);
         DiceMarksHead(v, uid);
         DiceSwapHead(v, uid, seat, dealt);
@@ -140,6 +141,37 @@ modded class OZG_Session
         int left = cfg.BoardSleightMinutes * 60000 - (GetGame().GetTime() - last);
         if (left > 0)
             v.BoardWait = (left + 999) / 1000;
+    }
+
+    // One head serves every player of a push, and the dice parts of it are made for one
+    // player each: what he carries, the loads he knows, the cans he may throw from. All of
+    // it is emptied before it is filled, so nobody is sent what another one knows.
+    // (DiceLooksHead empties its own list.)
+    protected void DiceHeadClear(OZG_WView v)
+    {
+        v.SeatDiceMarks.Clear();
+        v.ThrownDiceMarks.Clear();
+        v.DiceSwapsMost = 0;
+        v.DiceSwapsLeft = 0;
+        v.DiceSwapNow = 0;
+        v.PocketDice.Clear();
+        v.PocketLooks.Clear();
+        v.PocketLoads.Clear();
+        v.PocketSteps.Clear();
+        v.MyDicePlaces.Clear();
+        v.MyDiceLoads.Clear();
+        v.MyDiceSteps.Clear();
+        v.PickNeed = 0;
+        v.PickCanNow = 0;
+        v.PickDiceNow = 0;
+        v.PickCanKeys.Clear();
+        v.PickCanLooks.Clear();
+        v.PickCanOn.Clear();
+        v.PickDieCan.Clear();
+        v.PickDieKeys.Clear();
+        v.PickDieLooks.Clear();
+        v.PickDieMarks.Clear();
+        v.PickDieOn.Clear();
     }
 
     // A new game: every player's swaps counted anew.

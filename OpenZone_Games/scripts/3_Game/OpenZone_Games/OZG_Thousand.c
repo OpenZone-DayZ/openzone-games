@@ -5,10 +5,12 @@
 // thrown again, or the turn's points written down; a throw that scores nothing
 // loses the turn's points (a bolt); five dice put aside are all thrown again.
 // The first to 1000 wins. The host's house rules, all on by default: entry (the
-// first points need 50 in one turn), pits (a total may not stay in 200-300 or
-// 600-700), the barrel (from 880 a turn counts only when it reaches 1000; three
-// that do not fall back 120), overtaking (the one overtaken loses 50), three
-// bolts in a row lose 100.
+// first points need 50 in one turn), pits (a total falls into 200-299 or 600-699
+// with its points written down, and climbs out in one turn: a turn that does not
+// reach 300 or 700 is lost), the barrel (from 880 a turn counts only when it reaches
+// 1000; three that do not fall back 120), overtaking (the one overtaken loses 50),
+// three bolts in a row lose 100. The log says every point written and every point
+// lost with its number (the owner, 2026-12-24: points went missing without a word).
 //
 // Moves: "throw"; "set:<positions>" (1-based, of the dice of the last throw);
 // "write".
@@ -31,6 +33,14 @@ class OZG_ThousandConst
     static const int OVERTAKE_LOSS = 50;
     static const int BOLTS = 3;
     static const int BOLTS_LOSS = 100;
+    // What writing the turn's points down does now (ThWriteKind; the window's button and
+    // hint say it): they are added to the total; they may not be written yet, the entry's
+    // points are not reached; they are lost, the total stands in a pit they do not climb
+    // out of; they are lost, short of the goal on the barrel.
+    static const int WRITE_KEPT = 0;
+    static const int WRITE_ENTRY = 1;
+    static const int WRITE_PIT = 2;
+    static const int WRITE_BARREL = 3;
 }
 
 class OZG_Thousand extends OZG_DiceGame
@@ -337,13 +347,61 @@ class OZG_Thousand extends OZG_DiceGame
         return m_Barrel && m_Total[i] >= OZG_ThousandConst.BARREL;
     }
 
+    // The top of the pit a total stands in: 300 from 200 to 299, 700 from 600 to 699; 0
+    // outside the pits.
+    static int ThPitTop(int total)
+    {
+        if (total >= 200 && total < 300)
+            return 300;
+        if (total >= 600 && total < 700)
+            return 700;
+        return 0;
+    }
+
+    // The pit the seat `i` (by index) stands in, by its top; 0 for none, or with the
+    // house rule off.
+    protected int ThInPit(int i)
+    {
+        if (!m_Pits)
+            return 0;
+        return ThPitTop(m_Total[i]);
+    }
+
+    // What writing `points` down does for the seat `i` (by index), OZG_ThousandConst's
+    // WRITE_...; and how many points the turn must make to count (0: any will do).
+    protected int ThWriteKind(int i, int points, out int need)
+    {
+        need = 0;
+        if (m_Entry > 0 && m_Entered[i] == 0)
+        {
+            need = m_Entry;
+            if (points < need)
+                return OZG_ThousandConst.WRITE_ENTRY;
+            return OZG_ThousandConst.WRITE_KEPT;
+        }
+        if (OnBarrel(i))
+        {
+            need = OZG_ThousandConst.GOAL - m_Total[i];
+            if (points < need)
+                return OZG_ThousandConst.WRITE_BARREL;
+            return OZG_ThousandConst.WRITE_KEPT;
+        }
+        int top = ThInPit(i);
+        if (top > 0)
+        {
+            need = top - m_Total[i];
+            if (points < need)
+                return OZG_ThousandConst.WRITE_PIT;
+        }
+        return OZG_ThousandConst.WRITE_KEPT;
+    }
+
     protected bool MayWrite()
     {
         if (m_Phase != 2)
             return false;
-        if (m_Entry > 0 && m_Entered[m_Turn] == 0 && m_TurnPoints < m_Entry)
-            return false;
-        return true;
+        int need;
+        return ThWriteKind(m_Turn, m_TurnPoints, need) != OZG_ThousandConst.WRITE_ENTRY;
     }
 
     override protected bool DgAct(int seat, string move, out string refusal)
@@ -367,6 +425,9 @@ class OZG_Thousand extends OZG_DiceGame
             m_LieSlots.Clear();
             DgRollSlots(seat, m_Slots, m_Throw);
             m_ThrowSlots.Copy(m_Slots);
+            string throwWho = OZG_Words.SeatArg(seat);
+            string throwDice = OZG_DiceText.Line(m_Throw);
+            SayMove(OZG_Words.W2("STR_OZG_THOUSAND_SAID_THROW", throwWho, throwDice));
             array<string> sets = new array<string>();
             ThSets(sets);
             if (sets.Count() > 0)
@@ -385,6 +446,13 @@ class OZG_Thousand extends OZG_DiceGame
             int points = ThPoints(values);
             if (points <= 0)
                 return false;
+            // each word a local first (dice poker's view says why)
+            int turnNow = m_TurnPoints + points;
+            string setWho = OZG_Words.SeatArg(seat);
+            string setDice = OZG_DiceText.Line(values);
+            string setPoints = points.ToString();
+            string setTurn = turnNow.ToString();
+            SayMove(OZG_Words.W4("STR_OZG_THOUSAND_SAID_SET", setWho, setDice, setPoints, setTurn));
             // Five ones: the game.
             if (points == 1000 && values.Count() == 5)
             {
@@ -441,17 +509,59 @@ class OZG_Thousand extends OZG_DiceGame
         return false;
     }
 
+    // Points taken off a seat's total (by index), said with the number and what is left:
+    // "%1 ... loses %2, %3 in all".
+    protected void ThTakeOff(int i, int loss, string key)
+    {
+        int left = m_Total[i] - loss;
+        m_Total[i] = left;
+        string who = OZG_Words.SeatArg(m_Seats[i]);
+        string lossText = loss.ToString();
+        string leftText = left.ToString();
+        Say(OZG_Words.W3(key, who, lossText, leftText));
+        ThSayStands(i);
+    }
+
+    // Where a seat's total (by index) that changed asks for more in one turn, the log says
+    // how much: on the barrel to win, in a pit to climb out.
+    protected void ThSayStands(int i)
+    {
+        int need = 0;
+        string key = "";
+        if (OnBarrel(i))
+        {
+            key = "STR_OZG_THOUSAND_SAID_ON_BARREL";
+            need = OZG_ThousandConst.GOAL - m_Total[i];
+        }
+        else if (ThInPit(i) > 0)
+        {
+            key = "STR_OZG_THOUSAND_SAID_IN_PIT";
+            need = ThInPit(i) - m_Total[i];
+        }
+        if (key == "")
+            return;
+        string who = OZG_Words.SeatArg(m_Seats[i]);
+        string needText = need.ToString();
+        Say(OZG_Words.W2(key, who, needText));
+    }
+
     // A throw that scored nothing: the turn's points lost.
     protected void ThBolt(int i)
     {
         m_Hist.Insert(m_Seats[i].ToString() + " bolt");
+        string who = OZG_Words.SeatArg(m_Seats[i]);
+        string lost = m_TurnPoints.ToString();
+        if (m_TurnPoints > 0)
+            Say(OZG_Words.W2("STR_OZG_THOUSAND_SAID_BOLT_LOST", who, lost));
+        else
+            Say(OZG_Words.W1("STR_OZG_THOUSAND_SAID_BOLT", who));
         if (m_BoltRule)
         {
             m_Bolts[i] = m_Bolts[i] + 1;
             if (m_Bolts[i] >= OZG_ThousandConst.BOLTS)
             {
                 m_Bolts[i] = 0;
-                m_Total[i] = m_Total[i] - OZG_ThousandConst.BOLTS_LOSS;
+                ThTakeOff(i, OZG_ThousandConst.BOLTS_LOSS, "STR_OZG_THOUSAND_SAID_BOLTS");
             }
         }
         if (OnBarrel(i))
@@ -465,37 +575,42 @@ class OZG_Thousand extends OZG_DiceGame
         if (m_BarrelTries[i] < OZG_ThousandConst.BARREL_TRIES)
             return;
         m_BarrelTries[i] = 0;
-        m_Total[i] = m_Total[i] - OZG_ThousandConst.BARREL_FALL;
+        ThTakeOff(i, OZG_ThousandConst.BARREL_FALL, "STR_OZG_THOUSAND_SAID_FALL");
     }
 
     protected void ThWrite(int i)
     {
+        int points = m_TurnPoints;
         int was = m_Total[i];
-        int now = was + m_TurnPoints;
+        int now = was + points;
+        int need;
+        int kind = ThWriteKind(i, points, need);
+        string who = OZG_Words.SeatArg(m_Seats[i]);
+        string pointsText = points.ToString();
         m_Bolts[i] = 0;
-        if (OnBarrel(i))
+        if (kind == OZG_ThousandConst.WRITE_BARREL)
         {
-            if (now >= OZG_ThousandConst.GOAL)
-            {
-                m_Total[i] = now;
-                DgWonBy(i, "STR_OZG_THOUSAND_END");
-                return;
-            }
+            int tryNo = m_BarrelTries[i] + 1;
+            string tryText = tryNo.ToString();
+            SayMove(OZG_Words.W3("STR_OZG_THOUSAND_SAID_SHORT", who, pointsText, tryText));
             ThBarrelMiss(i);
             DgPassTurn();
             return;
         }
+        if (kind == OZG_ThousandConst.WRITE_PIT)
+        {
+            string needText = need.ToString();
+            m_Hist.Insert(m_Seats[i].ToString() + " pit");
+            SayMove(OZG_Words.W3("STR_OZG_THOUSAND_SAID_PIT", who, pointsText, needText));
+            DgPassTurn();
+            return;
+        }
+        string nowText = now.ToString();
+        SayMove(OZG_Words.W3("STR_OZG_THOUSAND_SAID_WRITE", who, pointsText, nowText));
         if (now >= OZG_ThousandConst.GOAL)
         {
             m_Total[i] = now;
             DgWonBy(i, "STR_OZG_THOUSAND_END");
-            return;
-        }
-        bool pit = (now >= 200 && now <= 300) || (now >= 600 && now <= 700);
-        if (m_Pits && pit)
-        {
-            m_Hist.Insert(m_Seats[i].ToString() + " pit");
-            DgPassTurn();
             return;
         }
         if (m_Overtake)
@@ -505,12 +620,13 @@ class OZG_Thousand extends OZG_DiceGame
                 if (j == i || m_Gone.Find(j) >= 0)
                     continue;
                 if (m_Total[j] > was && m_Total[j] < now)
-                    m_Total[j] = m_Total[j] - OZG_ThousandConst.OVERTAKE_LOSS;
+                    ThTakeOff(j, OZG_ThousandConst.OVERTAKE_LOSS, "STR_OZG_THOUSAND_SAID_OVERTAKEN");
             }
         }
         m_Total[i] = now;
         m_Entered[i] = 1;
         m_BarrelTries[i] = 0;
+        ThSayStands(i);
         DgPassTurn();
     }
 
@@ -572,10 +688,19 @@ class OZG_Thousand extends OZG_DiceGame
         lie.DiceSeat = thrower;
         lie.DicePlaces.Copy(m_LieSlots);
         v.Zones.Insert(lie);
+        // the turn's points; and for the window what writing them down does now, and how
+        // many the turn must make to count
         OZG_GZone turn = new OZG_GZone();
         turn.Id = "turn";
         turn.Label = OZG_Words.W0("STR_OZG_THOUSAND_TURN");
-        turn.Line = OZG_Words.W1("STR_OZG_DWIN_NUMBER", m_TurnPoints.ToString());
+        int need = 0;
+        int kind = OZG_ThousandConst.WRITE_KEPT;
+        if (!m_Over)
+            kind = ThWriteKind(m_Turn, m_TurnPoints, need);
+        string turnText = m_TurnPoints.ToString();
+        string kindText = kind.ToString();
+        string needText = need.ToString();
+        turn.Line = OZG_Words.W3("STR_OZG_DWIN_NUMBER", turnText, kindText, needText);
         v.Zones.Insert(turn);
         if (m_Over)
         {
@@ -608,7 +733,12 @@ class OZG_Thousand extends OZG_DiceGame
             }
             else if (m == OZG_ThousandConst.M_WRITE)
             {
-                b = OZG_GButton.Make(m, OZG_Words.W1("STR_OZG_THOUSAND_BTN_WRITE", m_TurnPoints.ToString()), -1, i);
+                int need;
+                string writeKey = "STR_OZG_THOUSAND_BTN_WRITE";
+                if (ThWriteKind(m_Turn, m_TurnPoints, need) != OZG_ThousandConst.WRITE_KEPT)
+                    writeKey = "STR_OZG_DWIN_TH_WRITE_LOST";
+                string writePoints = m_TurnPoints.ToString();
+                b = OZG_GButton.Make(m, OZG_Words.W1(writeKey, writePoints), -1, i);
             }
             else
             {
@@ -625,6 +755,8 @@ class OZG_Thousand extends OZG_DiceGame
         return DgPrivateText(v);
     }
 
+    // The moves say their own words (SayMove); these word the lines of a log written
+    // before they did.
     override void MoveWords(string move, array<string> into)
     {
         into.Clear();
@@ -668,7 +800,8 @@ class OZG_Thousand extends OZG_DiceGame
         if (m_Phase == 2 && MayWrite())
         {
             // Writes the sooner the fewer dice are left to throw; throws on
-            // rather than write into a pit while three dice or more are left.
+            // rather than write into a pit while three dice or more are left;
+            // never writes what would be lost, and out of a pit writes at once.
             int left = m_Left;
             bool enough = m_TurnPoints >= 300;
             if (left <= 3 && m_TurnPoints >= 100)
@@ -676,11 +809,14 @@ class OZG_Thousand extends OZG_DiceGame
             if (left <= 2 && m_TurnPoints >= 50)
                 enough = true;
             int now = m_Total[m_Turn] + m_TurnPoints;
-            bool pit = (now >= 200 && now <= 300) || (now >= 600 && now <= 700);
-            if (m_Pits && pit && left >= 3)
+            if (m_Pits && ThPitTop(now) > 0 && left >= 3)
                 enough = false;
-            if (OnBarrel(m_Turn))
-                enough = now >= OZG_ThousandConst.GOAL;
+            int need;
+            int kind = ThWriteKind(m_Turn, m_TurnPoints, need);
+            if (kind != OZG_ThousandConst.WRITE_KEPT)
+                enough = false;
+            else if (OnBarrel(m_Turn) || ThInPit(m_Turn) > 0)
+                enough = true;
             if (enough)
                 return OZG_ThousandConst.M_WRITE;
         }

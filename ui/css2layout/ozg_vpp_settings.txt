@@ -1,6 +1,6 @@
 settings: GamesSettings.dc.html -> OpenZone_Games/gui/layouts/ozg_vpp_settings.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
-widgets: 150; 10 of them the browser re-flows as the page grows (the rule keeps them as designed)
+widgets: 156; 10 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
   OpenZone_Games/gui/layouts/ozg_vpp_settings.layout
@@ -72,6 +72,10 @@ NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   OzgD_DiscardPauseSeconds  TextWidget (filled by script)
   OzgBox_DiscardPauseSeconds  Frame (parts: OzgBox_DiscardPauseSecondsEdge, OzgBox_DiscardPauseSecondsBg)
   Ozg_DiscardPauseSeconds  EditBox
+  OzgL_NextDealSeconds  TextWidget (filled by script)
+  OzgD_NextDealSeconds  TextWidget (filled by script)
+  OzgBox_NextDealSeconds  Frame (parts: OzgBox_NextDealSecondsEdge, OzgBox_NextDealSecondsBg)
+  Ozg_NextDealSeconds  EditBox
   OzgSetDirty  TextWidget (filled by script)
   BtnOzgSetDrop  ButtonWidget (parts: BtnOzgSetDropEdge, BtnOzgSetDropBg)
   BtnOzgSetSave  ButtonWidget (parts: BtnOzgSetSaveBg)
@@ -84,7 +88,7 @@ ROW TEMPLATES
       OzgGameNote  TextWidget (filled by script)
 
 CSS THE ENGINE HAS NO ANSWER FOR
-  border-radius  x20
+  border-radius  x21
 
 RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
   Frame gs8

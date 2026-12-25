@@ -1583,7 +1583,7 @@ FrameWidgetClass OzgSetPane {
          ignorepointer 1
          color 0.235 0.235 0.228 1
          position 909 25
-         size 427 219
+         size 427 267
          hexactpos 1
          vexactpos 1
          hexactsize 1
@@ -1597,7 +1597,7 @@ FrameWidgetClass OzgSetPane {
            ignorepointer 1
            color 0.074 0.074 0.071 1
            position 1 1
-           size 425 217
+           size 425 265
            hexactpos 1
            vexactpos 1
            hexactsize 1
@@ -1965,6 +1965,100 @@ FrameWidgetClass OzgSetPane {
              style rover_sim_colorable
             }
             EditBoxWidgetClass Ozg_DiscardPauseSeconds {
+             visible 1
+             color 0.878 0.875 0.855 1
+             position 11 1
+             size 82 30
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             priority 3
+             text ""
+             style Default
+             font "OpenZone_Core/gui/fonts/ozv_field14"
+             "exact text" 1
+             "text halign" right
+            }
+           }
+          }
+          TextWidgetClass OzgL_NextDealSeconds {
+           visible 1
+           ignorepointer 1
+           color 0.878 0.875 0.855 1
+           position 17 215
+           size 287 15
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           priority 14
+           userID 68608
+           text ""
+           font "OpenZone_Core/gui/fonts/ozv_sans28"
+           "exact text" 1
+           "exact text size" 14
+           "text halign" left
+           "text valign" center
+          }
+          TextWidgetClass OzgD_NextDealSeconds {
+           visible 1
+           ignorepointer 1
+           color 0.627 0.624 0.6 1
+           position 17 233
+           size 287 14
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           priority 15
+           userID 68608
+           text ""
+           font "OpenZone_Core/gui/fonts/ozv_sans28"
+           "exact text" 1
+           "exact text size" 13
+           "text halign" left
+           "text valign" center
+          }
+          FrameWidgetClass OzgBox_NextDealSeconds {
+           visible 1
+           ignorepointer 1
+           position 306 216
+           size 104 32
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           priority 16
+           userID 65548
+           {
+            PanelWidgetClass OzgBox_NextDealSecondsEdge {
+             visible 1
+             ignorepointer 1
+             color 0.235 0.235 0.228 1
+             position 0 0
+             size 104 32
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             priority 1
+             style rover_sim_colorable
+            }
+            PanelWidgetClass OzgBox_NextDealSecondsBg {
+             visible 1
+             ignorepointer 1
+             color 0.028 0.028 0.028 1
+             position 1 1
+             size 102 30
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             priority 2
+             style rover_sim_colorable
+            }
+            EditBoxWidgetClass Ozg_NextDealSeconds {
              visible 1
              color 0.878 0.875 0.855 1
              position 11 1

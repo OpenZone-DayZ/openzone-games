@@ -86,6 +86,8 @@ class OZG_Const
     // What happens to the cards of a seat its player leaves in mid-game.
     static const string HOW_DISCARD = "discard";
     static const string HOW_LEAVE   = "leave";
+    // A deal the dealer did not press for: his window's, the count to it over.
+    static const string HOW_ITSELF  = "itself";
 
     // What a player may do with his hand now (OZG_Game.ShowState, the
     // show-hand design): nothing, lay it open for the table, close it again.
@@ -154,6 +156,23 @@ class OZG_Const
     // owner's word, 2026-11-30: a card drawn into the pockets is seen face up
     // there, though he did not see what he drew). Asked, and answered.
     static const string OP_DECK_DRAW = "deckdraw";
+    // The next deal of a game of many comes by itself (OZG_Session.NextTick):
+    // the host stops the game between its deals and lets it go on; a player
+    // with his hands on the deck or on the chips asks the deal to wait for him
+    // (OZG_WAsk.How).
+    static const string OP_PAUSE = "pause";
+    static const string PAUSE_ON = "on";
+    static const string PAUSE_OFF = "off";
+    static const string PAUSE_WAIT = "wait";
+    // How long it waits after each thing he does; how much longer than the
+    // count its dealer sees the server waits for his window to deal, seconds.
+    static const int NEXT_WAIT = 60;
+    static const int NEXT_GRACE = 2;
+    // What a view says between two deals (OZG_WView.GoesOn): no other follows
+    // by itself; the next one does; the host stopped the game.
+    static const int GO_NOT = 0;
+    static const int GO_ON = 1;
+    static const int GO_PAUSED = 2;
     // The most chips one buy-in or rebuy may bring.
     static const int STAKE_MOST = 1000000;
 
@@ -280,6 +299,7 @@ class OZG_Const
     static const string SAY_SEAT_TAKEN  = "STR_OZG_SAY_SEAT_TAKEN";
     static const string SAY_TOO_FAR     = "STR_OZG_SAY_TOO_FAR";
     static const string SAY_NOT_HOST    = "STR_OZG_SAY_NOT_HOST";
+    static const string SAY_PAUSED      = "STR_OZG_SAY_PAUSED";
     static const string SAY_NOT_DEALER  = "STR_OZG_SAY_NOT_DEALER";
     static const string SAY_NO_PLACE    = "STR_OZG_SAY_NO_PLACE";
     static const string SAY_NOT_SEATED  = "STR_OZG_SAY_NOT_SEATED";

@@ -294,11 +294,17 @@ game), 1-2-3-4-5 as 125 and 2-3-4-5-6 as 250. Scoring dice are put aside and the
 thrown again, or the turn's points written down; a throw that scores nothing loses the
 turn's points (a bolt); five dice put aside are all thrown again. The first to 1000 wins.
 The host's options, from the house rules (all on by default): entry (the first points
-need 50 in one turn), pits (a total may not stay in 200-300 or 600-700: a turn ending
-there is lost), the barrel (from 880 a player's turn counts only when it reaches 1000;
-after three turns on the barrel that do not, he falls back 120), overtaking (the one
-overtaken loses 50), three bolts in a row lose 100. Each house rule is the host's to switch
-on or off, the entry 50 or none; the numbers are fixed (built so on 2026-11-26, §14).
+need 50 in one turn), pits (a total that falls into 200-299 or 600-699 is written down,
+and climbs out in one turn: a turn that does not reach 300 or 700 is lost), the barrel
+(from 880 a player's turn counts only when it reaches 1000; after three turns on the barrel
+that do not, he falls back 120), overtaking (the one overtaken loses 50), three bolts in a
+row lose 100. Each house rule is the host's to switch on or off, the entry 50 or none; the
+numbers are fixed (built so on 2026-11-26, §14).
+
+Until 2026-12-24 a turn that ENDED in a pit was lost, so a total stood just under one until
+a single turn jumped it; the game as it is played writes such a turn down and asks the next
+one to climb out (`2026-12-25-dice-points-and-next-deal-record.md`). Every point written and every point
+lost is said in the log with its number.
 
 ### 6.2 Dice poker
 

@@ -129,6 +129,12 @@ class OZG_Bridge : OZG_CardGame
         return 4;
     }
 
+    // Deal after deal, the two sides' totals kept.
+    override bool GoesOn()
+    {
+        return true;
+    }
+
     override void CardsUsed(array<string> into)
     {
         OZG_Cards.Whole(into);

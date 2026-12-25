@@ -3017,6 +3017,8 @@ modded class OZG_GameMenu
         {
             m_DTPickOpen = true;
             m_DTPickReveal = true;
+            // a can is chosen before the deal: the next game waits for him
+            AskWait();
             m_DTSwapOpen = false;
             m_DTFaceSalt = Math.RandomInt(0, 100000);
             m_DTPickCan = "";

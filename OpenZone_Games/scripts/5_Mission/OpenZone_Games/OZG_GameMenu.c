@@ -66,6 +66,10 @@ class OZG_GameMenu : UIScriptedMenu
     protected Widget m_MyPlate;
     protected Widget m_MyBg;
     protected Widget m_MyEdge;
+    // The ring round it while the host has his own seat picked, and the seat
+    // the plate is of now (BottomSeat).
+    protected Widget m_MySel;
+    protected int m_BottomSeat = -1;
     protected TextWidget m_MyName;
     protected TextWidget m_MyRole;
     protected TextWidget m_Title;
@@ -79,6 +83,8 @@ class OZG_GameMenu : UIScriptedMenu
     protected string m_LogMover;
     // Where the lines said under a deal's result end (layout units), 0: none.
     protected float m_MoreBottom;
+    // Names stand under the cards of the row (a trick: whose card each is).
+    protected bool m_RowNamed;
     protected TextWidget m_LogTitle;
     protected TextWidget m_StockLabel;
     protected TextWidget m_DiscardLabel;
@@ -150,6 +156,9 @@ class OZG_GameMenu : UIScriptedMenu
     // seats this player may click (the dummy).
     protected ref array<Widget> m_GenBtns;
     protected ref array<string> m_GenBtnMoves;
+    // Those of them that lie in a grid over the middle of the table (the bids
+    // of bridge and preferans), as drawn now: ShowWaiting.
+    protected ref array<Widget> m_GenGrid;
     protected ref array<Widget> m_GenTexts;
     protected Widget m_GenEdit;
     protected string m_GenEditMove;
@@ -169,11 +178,18 @@ class OZG_GameMenu : UIScriptedMenu
     protected int m_PickedSeat;
     protected bool m_AskStand;
     // The seat "Give chips" gives to between deals: the one the host picked
-    // by its plate, else his own (his plate is no button: until 2026-12-01 he
-    // could give everybody chips but himself, and sat at a game for stakes
-    // with none).
+    // by its plate, else his own (until 2026-12-01 he could give everybody
+    // chips but himself, and sat at a game for stakes with none).
     protected int m_ChipsSeat = -1;
     protected bool m_AskFold;
+    // Between two deals of a game of many, at the one who deals the next: the
+    // seconds until it comes by itself, run on by this window (0: it does
+    // not), and the number on his button. How long until this window may ask
+    // the deal to wait again; the amount of chips the host had typed.
+    protected float m_NextLeft;
+    protected int m_NextShown;
+    protected float m_WaitAsked;
+    protected string m_StakeSeen;
     // The player's own hand laid open for the table (show-hand design): the
     // button under the moment's, and whether a first click armed it.
     protected Widget m_BtnShow;
@@ -204,6 +220,8 @@ class OZG_GameMenu : UIScriptedMenu
     // sleights shows under the log now (PaintColumn decides it).
     protected Widget m_ColRule;
     protected bool m_PanelShown;
+    // The log's lines that gave their room to a column of many rows.
+    protected int m_LogLess;
     // What the script lays: the pockets' cards; the deck, the cards the
     // dealer reads and their ticks.
     protected ref array<Widget> m_PocketPics;
@@ -242,6 +260,7 @@ class OZG_GameMenu : UIScriptedMenu
     {
         m_GenBtns = new array<Widget>();
         m_GenBtnMoves = new array<string>();
+        m_GenGrid = new array<Widget>();
         m_GenTexts = new array<Widget>();
         m_GenColBtns = new array<Widget>();
         m_GenColMoves = new array<string>();
@@ -471,6 +490,7 @@ class OZG_GameMenu : UIScriptedMenu
         m_MyPlate = Find("OZG_MyPlate");
         m_MyEdge = Find("OZG_MyEdge");
         m_MyBg = Find("OZG_MyBg");
+        m_MySel = Find("OZG_MySel");
         m_MyName = TextWidget.Cast(Find("OZG_MyName"));
         m_MyRole = TextWidget.Cast(Find("OZG_MyRole"));
         m_Title = TextWidget.Cast(Find("OZG_Title"));
@@ -674,7 +694,7 @@ class OZG_GameMenu : UIScriptedMenu
         if (place.OZG_Rev() <= m_ShownRev || m_AskWait > 0)
             return;
         m_AskWait = 1.0;
-        Send(OZG_Const.OP_OPEN, "", -1, "", "", "", 0);
+        Send(OZG_Const.OP_OPEN, "", -1, OZG_Const.HOW_ITSELF, "", "", 0);
     }
 
     void KeyPressed(int key)
@@ -728,6 +748,7 @@ class OZG_GameMenu : UIScriptedMenu
             return;
         }
 
+        TickNext(timeslice);
         TickAir(timeslice);
         TickShakes(timeslice);
         TrackHover();
@@ -747,7 +768,7 @@ class OZG_GameMenu : UIScriptedMenu
                 if (!place || place.OZG_Id() != m_PlaceId)
                     continue;
                 if (place.OZG_Rev() > m_ShownRev)
-                    Send(OZG_Const.OP_OPEN, "", -1, "", "", "", 0);
+                    Send(OZG_Const.OP_OPEN, "", -1, OZG_Const.HOW_ITSELF, "", "", 0);
                 break;
             }
         }
@@ -775,6 +796,97 @@ class OZG_GameMenu : UIScriptedMenu
     {
         m_Picked = "";
         Send(OZG_Const.OP_ACT, move, -1, "", "", "", 0);
+    }
+
+    // ------------------------------------------------------------ the next deal by itself
+
+    // The deal asked for: "Deal" pressed (`how` ""), or the count to it over
+    // (HOW_ITSELF). The dealer's three ride in it (design §9).
+    protected void DealNow(string how)
+    {
+        OZG_WAsk deal = new OZG_WAsk();
+        deal.PlaceId = m_PlaceId;
+        deal.How = how;
+        if (Dealing())
+            deal.Stack = StackText();
+        string dealJson;
+        string dealErr;
+        JsonFileLoader<OZG_WAsk>.MakeData(deal, dealJson, dealErr, false);
+        OZ_Rpc.ServiceRequest(OZG_Const.SERVICE, OZG_Const.OP_DEAL, dealJson);
+        m_Sleight = "";
+    }
+
+    // Does another deal follow by itself (OZG_Const.GO_ON), or has the host
+    // stopped the game between two (GO_PAUSED)?
+    protected int GoesOn()
+    {
+        if (!m_V || m_V.St == OZG_Const.ST_PLAYING)
+            return OZG_Const.GO_NOT;
+        return m_V.GoesOn;
+    }
+
+    // "Deal", with the seconds left before it deals by itself.
+    protected string DealLabel()
+    {
+        if (m_NextShown > 0)
+            return Tr1("STR_OZG_WIN_DEAL_IN", m_NextShown.ToString());
+        return Tr("STR_OZG_WIN_DEAL");
+    }
+
+    // The number of the count changed: painted where the window shows it.
+    protected void NextPaint()
+    {
+        SetLabel(m_BtnDeal, Caps(DealLabel()));
+    }
+
+    // What the host has typed into the chips' box.
+    protected string StakeTyped()
+    {
+        return BoxNumber(m_StakeEdit);
+    }
+
+    // The count run on; at its end the dealer's window deals, with what he
+    // planned. The host's typing is watched too: the deal waits for him.
+    protected void TickNext(float dt)
+    {
+        if (m_WaitAsked > 0)
+            m_WaitAsked = m_WaitAsked - dt;
+        if (m_V && m_V.IsHost == 1 && m_V.Stakes == 1)
+        {
+            string typed = StakeTyped();
+            if (typed != m_StakeSeen)
+            {
+                m_StakeSeen = typed;
+                if (typed != "")
+                    AskWait();
+            }
+        }
+        if (m_NextLeft <= 0)
+            return;
+        m_NextLeft = m_NextLeft - dt;
+        if (m_NextLeft <= 0)
+        {
+            m_NextLeft = 0;
+            DealNow(OZG_Const.HOW_ITSELF);
+            return;
+        }
+        int left = Math.Ceil(m_NextLeft);
+        if (left == m_NextShown)
+            return;
+        m_NextShown = left;
+        NextPaint();
+    }
+
+    // The next deal waits for this player: the dealer with his hands on the
+    // deck, the host with his on the chips or the list of games, a player who
+    // chooses his can and dice. Asked again while he goes on, not more often
+    // than every ten seconds.
+    protected void AskWait()
+    {
+        if (GoesOn() != OZG_Const.GO_ON || m_WaitAsked > 0)
+            return;
+        m_WaitAsked = 10;
+        Send(OZG_Const.OP_PAUSE, "", -1, OZG_Const.PAUSE_WAIT, "", "", 0);
     }
 
     // ------------------------------------------------------------ small things
@@ -1086,6 +1198,18 @@ class OZG_GameMenu : UIScriptedMenu
     static string SlotOfHeap(int k)
     {
         return "x" + k.ToString();
+    }
+
+    // The later games': the k-th card of the row in the middle (GenRow), the
+    // k-th back of the pile at the stock's place (GenPile).
+    static string SlotOfRow(int k)
+    {
+        return "m" + k.ToString();
+    }
+
+    static string SlotOfPile(int k)
+    {
+        return "s" + k.ToString();
     }
 
     // The region of a seat's fan, for ShakeRegion: the name the server's
@@ -1426,6 +1550,32 @@ class OZG_GameMenu : UIScriptedMenu
         return OZG_CardSpot.Make(cx, cy, w, h, turn);
     }
 
+    // The k-th card of a row of `n` at the bout's place (GenRow): hold'em's
+    // board, a trick.
+    OZG_CardSpot SpotOfRow(int n, int k)
+    {
+        float w = m_Look.BoutW;
+        float pitch = w + 14;
+        if (n > 5)
+            pitch = (5 * (w + 14)) / n;
+        float left = m_Look.BoutX - pitch * (n - 1) * 0.5;
+        return OZG_CardSpot.Make(left + k * pitch, m_Look.BoutY + m_Look.BoutH * 0.5, w, m_Look.BoutH, 0);
+    }
+
+    // The k-th back from the bottom of a later game's pile at the stock's place
+    // (GenPile): six at most, the rest under them.
+    OZG_CardSpot SpotOfPile(int k)
+    {
+        if (k > PILE_MOST - 1)
+            k = PILE_MOST - 1;
+        if (k < 0)
+            k = 0;
+        float sx;
+        float sy;
+        StockLayerAt(k, sx, sy);
+        return OZG_CardSpot.Make(sx, sy, m_Look.PileW, m_Look.PileH, 0);
+    }
+
     // How many backs the heap shows for so many cards discarded: a back for
     // every two, OZG_TableLook.HEAP at most.
     int HeapOf(int discardCount)
@@ -1516,6 +1666,75 @@ class OZG_GameMenu : UIScriptedMenu
             OZG_Log.Dbg("flights: " + n.ToString() + " landed at once");
     }
 
+    // A newer view of the deal in play comes: every card in the air at once
+    // where it lands, but the deal's own, which LandMoved looks at when the
+    // view is drawn.
+    protected void LandPlayed()
+    {
+        array<string> landed = new array<string>();
+        m_Flights.FinishPlayed(landed);
+        for (int i = 0; i < landed.Count(); i++)
+            RevealSlot(landed[i]);
+        if (m_Flights.Count() == 0)
+            m_Hidden.Clear();
+    }
+
+    // The newer view is drawn: a deal's card whose place there moved, went or
+    // took another card (a hand folded, a card laid) lands at once, the others
+    // fly on.
+    protected void LandMoved()
+    {
+        array<string> landed = new array<string>();
+        int moved = 0;
+        for (int i = m_Flights.Count() - 1; i >= 0; i--)
+        {
+            if (StillThere(m_Flights.At(i)))
+                continue;
+            m_Flights.LandAt(i, landed);
+            moved++;
+        }
+        for (int k = 0; k < landed.Count(); k++)
+            RevealSlot(landed[k]);
+        int left = m_Flights.Count();
+        if (left > 0)
+            OZG_Log.Dbg("flights: " + left.ToString() + " fly on, " + moved.ToString() + " landed");
+    }
+
+    // Does the card drawn under a flight's key lie where the flight goes, and is
+    // it, in the player's own hand, the same card? A flight with no key (the
+    // deck) has nothing to miss.
+    protected bool StillThere(OZG_Flight f)
+    {
+        if (f.RevealKey == "")
+            return true;
+        int at = m_DrawnKey.Find(f.RevealKey);
+        if (at < 0)
+            return false;
+        float half = BoxOf(f.ToSpot.W, f.ToSpot.H) * 0.5;
+        float dx = m_DrawnX[at] - (f.ToSpot.X - half) * m_K;
+        float dy = m_DrawnY[at] - (f.ToSpot.Y - half) * m_K;
+        if (Math.AbsFloat(dx) > 1 || Math.AbsFloat(dy) > 1)
+            return false;
+        int mine = m_HandW.Find(m_DrawnW[at]);
+        return mine < 0 || m_HandCodes[mine] == f.CardName;
+    }
+
+    // What waits for cards in the air. The later games' line on the player's
+    // own cards ("У вас: пара"), for the cards it counts: it told a pair of
+    // hold'em before the deal had laid one card. And the grid of bids, for the
+    // whole deal: it lies over the middle of the table, where the cards fly.
+    protected void ShowWaiting()
+    {
+        if (m_Hint)
+            m_Hint.Show(!Generic() || !m_Flights.AnyNamed());
+        bool lies = !m_Flights.AnyDealt();
+        for (int i = 0; i < m_GenGrid.Count(); i++)
+        {
+            if (m_GenGrid[i])
+                m_GenGrid[i].Show(lies);
+        }
+    }
+
     // A small shake of a region of the table: a seat's fan (RegionOfSeat),
     // the discards (REGION_DISCARDS) or the stock (REGION_STOCK). What a
     // player who saw a sleight is shown (card sharp's design §6.1).
@@ -1542,6 +1761,8 @@ class OZG_GameMenu : UIScriptedMenu
         m_Flights.Tick(dt, m_K, landed);
         for (int i = 0; i < landed.Count(); i++)
             RevealSlot(landed[i]);
+        if (landed.Count() > 0)
+            ShowWaiting();
         if (m_Flights.Count() == 0)
             OZG_Log.Dbg("flights: all landed");
     }
@@ -1818,11 +2039,21 @@ class OZG_GameMenu : UIScriptedMenu
         OZG_WView wasV = m_V;
         OZG_DurakPublic wasPub = m_Pub;
         OZG_DurakPrivate wasOwn = m_Own;
+        OZG_GPublic wasGPub = m_GPub;
+        OZG_GPrivate wasGOwn = m_GOwn;
         bool newer = false;
         if (wasV && view.HeadPart.Rev > m_ShownRev)
             newer = true;
         m_V = view.HeadPart;
         m_ShownRev = m_V.Rev;
+        if (m_V != wasV)
+        {
+            // The count to the next deal as this view tells it.
+            m_NextLeft = m_V.NextIn;
+            m_NextShown = m_V.NextIn;
+            if (m_V.GoesOn != OZG_Const.GO_ON)
+                m_WaitAsked = 0;
+        }
         m_Pub = null;
         m_Own = null;
         string err;
@@ -1854,8 +2085,15 @@ class OZG_GameMenu : UIScriptedMenu
         if (!m_Win)
             return;
         // A newer view lands every card still in the air before it is drawn:
-        // nothing flies on to a place the new view may have moved.
-        if (newer)
+        // nothing flies on to a place the new view may have moved. A deal's
+        // cards are looked at when the view is drawn (LandMoved): the first
+        // quick move of a deal laid every hand down at once until 2026-12-24.
+        bool sameDeal = newer && !rebuilt && wasV.PlaceId == m_V.PlaceId;
+        if (sameDeal && (wasV.GameId != m_V.GameId || wasV.St != OZG_Const.ST_PLAYING || !Playing()))
+            sameDeal = false;
+        if (sameDeal)
+            LandPlayed();
+        else if (newer)
             LandAll();
 
         if (m_Picked != "")
@@ -1866,6 +2104,8 @@ class OZG_GameMenu : UIScriptedMenu
                 m_Picked = "";
         }
         if (m_PickedSeat >= m_V.Seats.Count())
+            m_PickedSeat = -1;
+        if (m_PickedSeat >= 0 && m_PickedSeat == m_V.Mine && !MayPickOwn())
             m_PickedSeat = -1;
         if (s_AskStandNext)
         {
@@ -1921,8 +2161,16 @@ class OZG_GameMenu : UIScriptedMenu
 
         // What moved since the view shown before flies to where it is now:
         // only for a newer view of the game in the same look.
-        if (newer && !rebuilt && durak)
-            OZG_FlightPlan.Make(this, wasV, wasPub, wasOwn, m_V, m_Pub, m_Own);
+        if (sameDeal)
+            LandMoved();
+        if (newer && !rebuilt)
+        {
+            if (durak)
+                OZG_FlightPlan.Make(this, wasV, wasPub, wasOwn, m_V, m_Pub, m_Own);
+            else
+                OZG_GenFlightPlan.Make(this, wasV, wasGPub, wasGOwn, m_V, m_GPub, m_GOwn);
+        }
+        ShowWaiting();
         // A sleight of this player's that the server answered before this
         // view came flies now.
         if (m_Answer && m_ShownRev >= m_Answer.Rev)
@@ -2127,13 +2375,19 @@ class OZG_GameMenu : UIScriptedMenu
         float bw = plateW + 2 * PLATE_PAD;
         float bh = h + 2 * PLATE_PAD;
         float left = spot.PlateX - bw * 0.5;
-        // A grown plate stays on the table: it slides in from the edge.
+        // A grown plate stays on the table: at the sides it grows towards the
+        // middle, no further out than a plate of the look's own width there
+        // (one pair of numbers for both looks let it past the window's frame,
+        // seen 2026-12-24).
         if (Generic())
         {
-            if (left < GEN_PLATE_MIN_X)
-                left = GEN_PLATE_MIN_X;
-            if (left + bw > GEN_PLATE_MAX_X)
-                left = GEN_PLATE_MAX_X - bw;
+            float half = m_Look.PlateW * 0.5 + PLATE_PAD;
+            float edgeL = m_Look.LeftX - half;
+            float edgeR = m_Look.RightX + half;
+            if (left < edgeL)
+                left = edgeL;
+            if (left + bw > edgeR)
+                left = edgeR - bw;
         }
         float top = spot.PlateY - PLATE_PAD;
         plate.SetSize(bw * m_K, bh * m_K);
@@ -2252,6 +2506,7 @@ class OZG_GameMenu : UIScriptedMenu
     // watcher sees the first seat there, its fan of backs where a hand would be.
     protected void PaintBottom(int no)
     {
+        m_BottomSeat = no;
         m_MyPlate.Show(true);
         string name = SeatName(no);
         if (no == m_V.Mine)
@@ -2273,6 +2528,8 @@ class OZG_GameMenu : UIScriptedMenu
         float plateW = GenPlateWidthUpTo(roleText, m_Look.MyPlateW, GEN_MY_PLATE_MOST);
         m_MyRole.SetText(roleText);
         FitMyPlate(plateW);
+        if (m_MySel)
+            m_MySel.Show(no == m_PickedSeat);
         if (turn)
             m_MyEdge.SetColor(m_Look.EdgeTurn);
         else
@@ -2966,6 +3223,7 @@ class OZG_GameMenu : UIScriptedMenu
         int lines = m_LogLines.Count();
         if (m_PanelShown && m_Look.LogShort < lines)
             lines = m_Look.LogShort;
+        lines = lines - m_LogLess;
         if (Generic())
         {
             GenPaintLog(lines);
@@ -3021,6 +3279,10 @@ class OZG_GameMenu : UIScriptedMenu
         PaintPanel(m_PanelShown);
     }
 
+    // The rule that closes the log lies so far over the host's line (the
+    // layouts' own places).
+    protected static const float RULE_OVER_HOST = 10;
+
     // The right column: what this player may do now, stacked with no gaps.
     protected void PaintColumn()
     {
@@ -3033,11 +3295,12 @@ class OZG_GameMenu : UIScriptedMenu
             hostLine = Tr1("STR_OZG_WIN_HOST", m_V.HostName);
         m_HostLine.SetText(Caps(hostLine));
 
-        // The seat the host picked by its plate.
+        // The seat the host picked by its plate: another's, to remove or
+        // clear; his own is picked for his chips alone (GenColumn).
         bool pickTaken = false;
         bool pickLeft = false;
         bool pickInGame = false;
-        if (host && m_PickedSeat >= 0 && m_PickedSeat < m_V.Seats.Count())
+        if (host && m_PickedSeat >= 0 && m_PickedSeat < m_V.Seats.Count() && m_PickedSeat != m_V.Mine)
         {
             int st = m_V.Seats[m_PickedSeat].St;
             pickTaken = st == OZG_Const.SEAT_TAKEN || st == OZG_Const.SEAT_KEPT;
@@ -3046,13 +3309,18 @@ class OZG_GameMenu : UIScriptedMenu
         }
 
         array<Widget> shown = new array<Widget>();
-        // A game with no variant (bridge) has no button for it.
+        // A game with no variant (bridge) has no button for it. While the game
+        // goes on by itself neither it nor another game is offered: the host
+        // stops the game first (GenColumn).
+        int goes = GoesOn();
         string variant = VariantLabel();
         SetLabel(m_BtnVariant, Caps(Tr1("STR_OZG_WIN_VARIANT", variant)));
-        if (host && !playing && variant != "")
+        if (host && !playing && variant != "" && goes != OZG_Const.GO_ON)
             shown.Insert(m_BtnVariant);
-        // "Deal" is the dealer's by the rules (IDeal), the host's no more.
-        if (IDeal() && !playing)
+        // "Deal" is the dealer's by the rules (IDeal), the host's no more; in a
+        // game the host stopped, his alone.
+        SetLabel(m_BtnDeal, Caps(DealLabel()));
+        if (IDeal() && !playing && (goes != OZG_Const.GO_PAUSED || host))
             shown.Insert(m_BtnDeal);
         if (!host && seated && m_V.HostFree == 1)
             shown.Insert(m_BtnTakeHost);
@@ -3107,9 +3375,11 @@ class OZG_GameMenu : UIScriptedMenu
         // The panel of sleights takes the column under a shorter log while a
         // deal is played (the canvas's boards); the host's line and the
         // buttons go under it. When the moment's buttons do not fit there --
-        // the choices of standing up, the host's on a seat -- the panel gives
-        // way for that moment.
-        m_PanelShown = SleightsInPlay() && shown.Count() <= m_Look.StackFits2;
+        // the choices of standing up, the host's on a seat, a request that
+        // waits for him with three rows of its own -- the panel gives way for
+        // that moment.
+        bool asked = host && m_V.Stakes == 1 && m_V.ReqUids.Count() > 0;
+        m_PanelShown = SleightsInPlay() && !asked && shown.Count() <= m_Look.StackFits2;
         float stackY = m_Look.StackY;
         float hostY = m_Look.HostLineY;
         if (m_PanelShown)
@@ -3117,12 +3387,30 @@ class OZG_GameMenu : UIScriptedMenu
             stackY = m_Look.StackY2;
             hostY = m_Look.HostLineY2;
         }
-        m_HostLine.SetPos(m_Look.StackX * m_K, hostY * m_K);
-        if (m_ColRule)
-            m_ColRule.Show(!m_PanelShown);
         // The game the host picks, and at a game for stakes the chips, take
         // the first rows of the stack.
         int extra = GenColumn(stackY);
+        // More rows than the window holds (the host between deals of a game for
+        // stakes): the stack goes up, the host's line with it, and the log over
+        // them is shorter by as much. Until 2026-12-24 "Fold the game" hung
+        // under the window's edge.
+        m_LogLess = 0;
+        int over = extra + shown.Count() - m_Look.StackFits;
+        if (over > 0 && !m_PanelShown)
+        {
+            float lift = over * m_Look.StackStep;
+            int less = Math.Ceil(lift / m_Look.LogStep);
+            m_LogLess = less;
+            stackY = stackY - lift;
+            hostY = hostY - lift;
+            GenColumn(stackY);
+        }
+        m_HostLine.SetPos(m_Look.StackX * m_K, hostY * m_K);
+        if (m_ColRule)
+        {
+            m_ColRule.Show(!m_PanelShown);
+            m_ColRule.SetPos(m_Look.StackX * m_K, (hostY - RULE_OVER_HOST) * m_K);
+        }
 
         for (int i = 0; i < all.Count(); i++)
         {
@@ -3203,12 +3491,17 @@ class OZG_GameMenu : UIScriptedMenu
     // others who deals.
     protected string DealStatus()
     {
+        int goes = GoesOn();
+        if (goes == OZG_Const.GO_PAUSED && (m_V.IsHost != 1 || !IDeal()))
+            return Tr("STR_OZG_ST_PAUSED");
         if (IDeal())
         {
-            if (m_V.IsHost == 1 && VariantLabel() != "")
+            if (m_V.IsHost == 1 && VariantLabel() != "" && goes != OZG_Const.GO_ON)
                 return Tr("STR_OZG_ST_LOBBY_HOST");
             return Tr("STR_OZG_ST_YOU_DEAL");
         }
+        if (m_V.DealerSeat >= 0 && goes == OZG_Const.GO_ON)
+            return Tr1("STR_OZG_ST_NEXT", SeatName(m_V.DealerSeat));
         if (m_V.DealerSeat >= 0)
             return Tr1("STR_OZG_ST_DEALER", SeatName(m_V.DealerSeat));
         return Tr("STR_OZG_ST_LOBBY");
@@ -3784,11 +4077,16 @@ class OZG_GameMenu : UIScriptedMenu
         ArmSleight(OZG_Const.SLEIGHT_THROW);
     }
 
+    // After each click on the pockets, the hand and the dealer's frame: while
+    // he plans a deal, the deal waits for him.
     protected void RepaintSleights()
     {
+        if (Dealing())
+            AskWait();
         PaintTable();
         PaintHand();
         PaintMoment();
+        ShowWaiting();
         PaintSleights();
     }
 
@@ -4228,16 +4526,13 @@ class OZG_GameMenu : UIScriptedMenu
     // How much larger than a back a face is in a fan at a seat round the table
     // (a dummy, a hand laid open): the faces are read, the backs counted.
     static const float OPEN_FAN = 1.25;
-    // A later game's plate grows to hold its line, at most this wide, and stays
-    // between these edges of the table (layout units).
+    // A later game's plate grows to hold its line, at most this wide.
     protected static const float GEN_PLATE_MOST = 330;
     // The player's own plate, at the foot of the table between the strip of
     // pockets (to 290) and the moment's buttons (from 900): round its middle.
     protected static const float GEN_MY_PLATE_MOST = 480;
     // Lines said under a deal's result (OZG_GPublic.ResultMore), at most.
     protected static const int RESULT_MORE_MOST = 4;
-    protected static const float GEN_PLATE_MIN_X = 14;
-    protected static const float GEN_PLATE_MAX_X = 1166;
     protected static const float GEN_BTN_H = 38;
     protected static const float GEN_GRID_W = 98;
     protected static const float GEN_GRID_H = 30;
@@ -4251,6 +4546,8 @@ class OZG_GameMenu : UIScriptedMenu
     // turned backs reach above and below its middle (OZG_TableLook.HeapAt,
     // at this size): the band between a crowded table's plates holds it.
     protected static const float GEN_HEAP_SCALE = 0.7;
+    // The backs a pile at the stock's place shows, at most (GenPile).
+    protected static const int PILE_MOST = 6;
     protected static const float GEN_HEAP_REACH = 53;
 
     protected bool Generic()
@@ -4516,6 +4813,7 @@ class OZG_GameMenu : UIScriptedMenu
     protected void GenHideTable()
     {
         HideAll(m_GenBtns);
+        m_GenGrid.Clear();
         HideAll(m_GenTexts);
         if (m_GenEdit)
             m_GenEdit.Show(false);
@@ -4526,6 +4824,7 @@ class OZG_GameMenu : UIScriptedMenu
     {
         m_GenBtns.Clear();
         m_GenBtnMoves.Clear();
+        m_GenGrid.Clear();
         m_GenTexts.Clear();
         m_GenColBtns.Clear();
         m_GenColMoves.Clear();
@@ -4580,7 +4879,7 @@ class OZG_GameMenu : UIScriptedMenu
     // pointer, a face this player may play lit.
     protected void GenFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat)
     {
-        PaintFaces(x, y, turn, scale, faces, looks, seat, false);
+        PaintFaces(x, y, turn, scale, faces, looks, seat);
     }
 
     // A durak hand its player laid open (show-hand design): its faces as a
@@ -4600,15 +4899,14 @@ class OZG_GameMenu : UIScriptedMenu
             int at = g.Faces.Find(card);
             looks.Insert(LookAt(g.FaceLooks, at));
         }
-        PaintFaces(x, y, turn, scale, faces, looks, seat, true);
+        PaintFaces(x, y, turn, scale, faces, looks, seat);
     }
 
     // A fan of faces at a seat round the table: a little larger than backs, a
     // face this player may play lit (the dummy), the marks read and noticed
-    // on the faces drawn on them (card sharp's design §4.4, §4.5);
-    // `keyed`: each face takes the key of its place in the fan (SlotOfFan),
-    // for the flights.
-    protected void PaintFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat, bool keyed)
+    // on the faces drawn on them (card sharp's design §4.4, §4.5). Each face
+    // takes the key of its place in the fan (SlotOfFan), for the flights.
+    protected void PaintFaces(float x, float y, float turn, float scale, array<string> faces, array<int> looks, int seat)
     {
         int count = faces.Count();
         float spread = m_Look.FanSpread;
@@ -4644,9 +4942,7 @@ class OZG_GameMenu : UIScriptedMenu
             int glow = 0;
             if (can.Count() > 0)
                 glow = m_Look.Glow;
-            string slot = "";
-            if (keyed)
-                slot = SlotOfFan(seat, i);
+            string slot = SlotOfFan(seat, i);
             Widget pic = Card(m_FanPics, PictureOf(face, look), cx, cy, w, h, a + turn, glow, true, slot, RegionOfSeat(seat));
             // Every face but the last has the next one over its right side.
             OZG_Cover over = null;
@@ -4689,6 +4985,7 @@ class OZG_GameMenu : UIScriptedMenu
         m_StockLabel.Show(false);
         m_DiscardLabel.Show(false);
         m_MoreBottom = 0;
+        m_RowNamed = false;
         // Before the dealer's deal his frame lies on the table and the deck at
         // the stock's place (PaintDealer); nothing of the deal that ended.
         if (Dealing())
@@ -4734,6 +5031,10 @@ class OZG_GameMenu : UIScriptedMenu
             float rw = m_Look.ResultW;
             float rx = m_Look.BoutX - rw * 0.5;
             float ry = m_Look.BoutY + m_Look.BoutH + 6;
+            // under the names of the last trick (it lay over them: seen on the
+            // stand at preferans, 2026-12-25)
+            if (m_RowNamed)
+                ry = ry + 16;
             PutAt(m_Result, rx, ry, rw, 44);
             // The side pots and a bet given back, a line each under it; the
             // status goes under them (GenPaintMoment).
@@ -4756,16 +5057,23 @@ class OZG_GameMenu : UIScriptedMenu
 
     // The player's own plate `w` units wide round the layout's middle, its
     // ground, frame and two lines with it: the layout's own size for durak.
+    // It lies PLATE_PAD units inside its button, as the others' do, and the
+    // ring takes the button whole; the ring comes out shown (PutAt), and
+    // PaintBottom says whether it stays.
     protected void FitMyPlate(float w)
     {
         float h = m_Look.MyPlateH;
         float middle = m_Look.MyPlateX + m_Look.MyPlateW * 0.5;
-        PutAt(m_MyPlate, middle - w * 0.5, m_Look.MyPlateY, w, h);
-        PutAt(m_MyBg, 0, 0, w, h);
-        PutAt(m_MyEdge, 0, 0, w, h);
+        float bw = w + 2 * PLATE_PAD;
+        float bh = h + 2 * PLATE_PAD;
+        PutAt(m_MyPlate, middle - bw * 0.5, m_Look.MyPlateY - PLATE_PAD, bw, bh);
+        PutAt(m_MySel, 0, 0, bw, bh);
+        PutAt(m_MyBg, PLATE_PAD, PLATE_PAD, w, h);
+        PutAt(m_MyEdge, PLATE_PAD, PLATE_PAD, w, h);
+        float textX = m_Look.MyTextX + PLATE_PAD;
         float textW = w - m_Look.MyTextX - m_Look.MyTextRight;
-        PutAt(m_MyName, m_Look.MyTextX, m_Look.MyNameY, textW, m_Look.MyNameH);
-        PutAt(m_MyRole, m_Look.MyTextX, m_Look.MyRoleY, textW, m_Look.MyRoleH);
+        PutAt(m_MyName, textX, m_Look.MyNameY + PLATE_PAD, textW, m_Look.MyNameH);
+        PutAt(m_MyRole, textX, m_Look.MyRoleY + PLATE_PAD, textW, m_Look.MyRoleH);
     }
 
     // How wide a later game's plate must be for its line: the line's letters
@@ -4852,8 +5160,8 @@ class OZG_GameMenu : UIScriptedMenu
         float pw = m_Look.PileW;
         float ph = m_Look.PileH;
         int layers = zone.Backs;
-        if (layers > 6)
-            layers = 6;
+        if (layers > PILE_MOST)
+            layers = PILE_MOST;
         int k;
         array<int> used = new array<int>();
         array<int> noticed = new array<int>();
@@ -4862,9 +5170,8 @@ class OZG_GameMenu : UIScriptedMenu
             int look = -1;
             if (k == layers - 1)
                 look = zone.BackLook;
-            float sx = m_Look.StockX - k * 1.2 + pw * 0.5;
-            float sy = m_Look.StockY - k * 1.6 + ph * 0.5;
-            Widget layer = Card(m_TablePics, PictureOf("back", look), sx, sy, pw, ph, 0, 0, true, "", REGION_STOCK);
+            OZG_CardSpot lies = SpotOfPile(k);
+            Widget layer = Card(m_TablePics, PictureOf("back", look), lies.X, lies.Y, pw, ph, 0, 0, true, SlotOfPile(k), REGION_STOCK);
             // The top card's mark, as on durak's stock (MarkTop).
             if (k == layers - 1)
                 MarkTop(layer, pw, ph, look, used, noticed);
@@ -4898,21 +5205,18 @@ class OZG_GameMenu : UIScriptedMenu
             return texts;
         float w = m_Look.BoutW;
         float h = m_Look.BoutH;
-        float pitch = w + 14;
-        if (n > 5)
-            pitch = (5 * (w + 14)) / n;
-        float left = m_Look.BoutX - pitch * (n - 1) * 0.5;
-        float cy = m_Look.BoutY + h * 0.5;
         GenLine(texts, Words(zone.Label), m_Look.BoutX - 150, m_Look.BoutY - 28, 300, 22);
         texts++;
         for (int k = 0; k < n; k++)
         {
-            float cx = left + k * pitch;
+            OZG_CardSpot lies = SpotOfRow(n, k);
+            float cx = lies.X;
+            float cy = lies.Y;
             if (k < faces)
             {
                 string face = "c_" + OZG_Cards.FaceOf(zone.Faces[k]);
                 int look = LookAt(zone.Looks, k);
-                Widget pic = Card(m_TablePics, PictureOf(face, look), cx, cy, w, h, 0, 0, true);
+                Widget pic = Card(m_TablePics, PictureOf(face, look), cx, cy, w, h, 0, 0, true, SlotOfRow(k));
                 if (pic)
                     MarkFace(pic, w, h, zone.Faces[k]);
                 int by = -1;
@@ -4922,11 +5226,12 @@ class OZG_GameMenu : UIScriptedMenu
                 {
                     GenLine(texts, SeatName(by), cx - 60, cy + h * 0.5 + 4, 120, 20);
                     texts++;
+                    m_RowNamed = true;
                 }
             }
             else
             {
-                Card(m_TablePics, PictureOf("back", zone.BackLook), cx, cy, w, h, 0, 0, true);
+                Card(m_TablePics, PictureOf("back", zone.BackLook), cx, cy, w, h, 0, 0, true, SlotOfRow(k));
             }
         }
         return texts;
@@ -5007,6 +5312,7 @@ class OZG_GameMenu : UIScriptedMenu
         if (m_BtnMove)
             m_BtnMove.Show(false);
         HideAll(m_GenBtns);
+        m_GenGrid.Clear();
         if (m_GenEdit)
             m_GenEdit.Show(false);
 
@@ -5023,10 +5329,14 @@ class OZG_GameMenu : UIScriptedMenu
         if (m_V.St == OZG_Const.ST_LOBBY || (m_GPub && m_GPub.Ended == 1) || !m_GPub)
         {
             int seated = 0;
+            int withChips = 0;
             for (int i = 0; i < m_V.Seats.Count(); i++)
             {
-                if (m_V.Seats[i].St == OZG_Const.SEAT_TAKEN)
-                    seated++;
+                if (m_V.Seats[i].St != OZG_Const.SEAT_TAKEN)
+                    continue;
+                seated++;
+                if (m_V.Seats[i].Chips > 0)
+                    withChips++;
             }
             OZG_Game sample = OZG_Games.Sample(m_V.GameId);
             int least = 2;
@@ -5042,6 +5352,8 @@ class OZG_GameMenu : UIScriptedMenu
                 status = Tr1("STR_OZG_G_ST_NEED", least.ToString());
             else if (seated > most)
                 status = Tr1("STR_OZG_G_ST_TOO_MANY", most.ToString());
+            else if (m_V.Stakes == 1 && withChips < least)
+                status = Tr(OZG_Const.SAY_NO_CHIPS);
             else
                 status = DealStatus();
         }
@@ -5108,6 +5420,7 @@ class OZG_GameMenu : UIScriptedMenu
                 float gx = gridLeft + gb.Col * (GEN_GRID_W + GEN_GRID_GAP);
                 float gy = gridTop + gb.Row * (GEN_GRID_H + GEN_GRID_GAP);
                 PutAt(w, gx, gy, GEN_GRID_W, GEN_GRID_H);
+                m_GenGrid.Insert(w);
             }
         }
         // The amount: its box and the button that sends it, low on the left;
@@ -5182,8 +5495,25 @@ class OZG_GameMenu : UIScriptedMenu
         int row = 0;
         int b = 0;
         int t = 0;
+        // A game of many deals goes on by itself: the host stops it, to pick
+        // another game or its variant, and lets it go on.
+        int goes = GoesOn();
+        if (host && goes == OZG_Const.GO_ON)
+        {
+            Widget stop = GenColButton(b, "#pause", Caps(Tr("STR_OZG_WIN_PAUSE")));
+            b++;
+            PutAt(stop, m_Look.StackX, top + row * step, colW, GEN_BTN_H);
+            row++;
+        }
+        else if (host && goes == OZG_Const.GO_PAUSED && !IDeal())
+        {
+            Widget goOn = GenColButton(b, "#goon", Caps(Tr("STR_OZG_WIN_GO_ON")));
+            b++;
+            PutAt(goOn, m_Look.StackX, top + row * step, colW, GEN_BTN_H);
+            row++;
+        }
         // The host picks the game between deals.
-        if (host && !playing && m_V.GameIds.Count() > 1)
+        if (host && !playing && goes != OZG_Const.GO_ON && m_V.GameIds.Count() > 1)
         {
             Widget game = GenColButton(b, "#game", Caps(Tr1("STR_OZG_WIN_GAME", GameLabel(m_V.GameId))));
             b++;
@@ -5301,6 +5631,16 @@ class OZG_GameMenu : UIScriptedMenu
             NextGame();
             return;
         }
+        if (move == "#pause")
+        {
+            Send(OZG_Const.OP_PAUSE, "", -1, OZG_Const.PAUSE_ON, "", "", 0);
+            return;
+        }
+        if (move == "#goon")
+        {
+            Send(OZG_Const.OP_PAUSE, "", -1, OZG_Const.PAUSE_OFF, "", "", 0);
+            return;
+        }
         if (move == "#askchips")
         {
             Send(OZG_Const.OP_REBUY, "", -1, "", "", "", 0);
@@ -5362,6 +5702,11 @@ class OZG_GameMenu : UIScriptedMenu
             return Words(rest);
         if (head == "game")
             return Tr1("STR_OZG_LOG_GAME", GameLabel(rest));
+        // the host stopped the game between its deals, or let it go on
+        if (head == "pause" && rest == "1")
+            return Tr("STR_OZG_ST_PAUSED");
+        if (head == "pause")
+            return Tr("STR_OZG_LOG_GOES_ON");
         if (head == "let" || head == "chips")
         {
             int space = rest.IndexOf(" ");
@@ -5433,6 +5778,42 @@ class OZG_GameMenu : UIScriptedMenu
         }
     }
 
+    // Has a pick of his own seat a use for the host now: at a game for
+    // stakes between deals he gives chips to the seat picked, his own among
+    // them; he removes nobody by it.
+    protected bool MayPickOwn()
+    {
+        return m_V.IsHost == 1 && m_V.Stakes == 1 && !Playing();
+    }
+
+    // The host picks a seat by its plate; a second click lets it go.
+    protected void PickSeat(int no)
+    {
+        if (m_PickedSeat == no)
+            m_PickedSeat = -1;
+        else
+            m_PickedSeat = no;
+        // The host is at the chips, or removes somebody: the next deal waits.
+        if (m_PickedSeat >= 0)
+            AskWait();
+        PaintSeats();
+        RepaintColumn();
+    }
+
+    // A click on the plate at the bottom: the host picks its seat, his own for
+    // his chips, or, when he only watches, another's. Any other click there is
+    // the table's: a card of a full hand reaches under the plate's ends.
+    protected void ClickMyPlate()
+    {
+        bool pick = m_V.IsHost == 1 && m_BottomSeat >= 0;
+        if (pick && m_BottomSeat == m_V.Mine)
+            pick = MayPickOwn();
+        if (pick)
+            PickSeat(m_BottomSeat);
+        else
+            ClickTable();
+    }
+
     override bool OnClick(Widget w, int x, int y, int button)
     {
         if (!w || button != MouseState.LEFT || !m_V)
@@ -5454,6 +5835,11 @@ class OZG_GameMenu : UIScriptedMenu
         if (w == m_Hit)
         {
             ClickTable();
+            return true;
+        }
+        if (w == m_MyPlate)
+        {
+            ClickMyPlate();
             return true;
         }
         if (w == m_BtnClose)
@@ -5484,16 +5870,7 @@ class OZG_GameMenu : UIScriptedMenu
         }
         if (w == m_BtnDeal)
         {
-            // The dealer's three ride in the deal (design §9).
-            OZG_WAsk deal = new OZG_WAsk();
-            deal.PlaceId = m_PlaceId;
-            if (Dealing())
-                deal.Stack = StackText();
-            string dealJson;
-            string dealErr;
-            JsonFileLoader<OZG_WAsk>.MakeData(deal, dealJson, dealErr, false);
-            OZ_Rpc.ServiceRequest(OZG_Const.SERVICE, OZG_Const.OP_DEAL, dealJson);
-            m_Sleight = "";
+            DealNow("");
             return true;
         }
         if (w == m_BtnSlip)
@@ -5612,15 +5989,7 @@ class OZG_GameMenu : UIScriptedMenu
         if (at >= 0)
         {
             if (m_V.IsHost == 1)
-            {
-                int no = m_SeatOf[at];
-                if (m_PickedSeat == no)
-                    m_PickedSeat = -1;
-                else
-                    m_PickedSeat = no;
-                PaintSeats();
-                RepaintColumn();
-            }
+                PickSeat(m_SeatOf[at]);
             return true;
         }
         return false;

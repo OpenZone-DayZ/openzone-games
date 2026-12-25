@@ -297,6 +297,11 @@ class OZG_WView
     // the owner's word of 2026-11-30); -1 while a deal is played, when none
     // can be made, and for a game that names no dealer (the host starts it).
     int    DealerSeat;
+    // Between two deals of a game of many: OZG_Const.GO_*; for the one who
+    // deals the next, and for nobody else, the seconds before it comes by
+    // itself (0: it does not now).
+    int    GoesOn;
+    int    NextIn;
     int    Mode;
     int    Kind;
     ref array<ref OZG_WSeat> Seats;

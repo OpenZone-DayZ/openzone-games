@@ -482,6 +482,53 @@ modded class OZG_GameMenu
         b.Show(true);
     }
 
+    // "Next game" with the seconds before it begins by itself, as the button's words.
+    protected string DWNextWords()
+    {
+        if (m_NextShown > 0)
+            return OZG_Words.W1("STR_OZG_DWIN_NEXT_IN", m_NextShown.ToString());
+        return "STR_OZG_DWIN_NEXT";
+    }
+
+    override protected void NextPaint()
+    {
+        if (!DiceWindow())
+        {
+            super.NextPaint();
+            return;
+        }
+        int at = -1;
+        if (m_DWActMoves)
+            at = m_DWActMoves.Find("#deal");
+        if (at >= 0)
+            BWSetText("OZG_DAct" + at.ToString() + "Text", Words(DWNextWords()));
+    }
+
+    override protected string StakeTyped()
+    {
+        if (!DiceWindow())
+            return super.StakeTyped();
+        EditBoxWidget box = EditBoxWidget.Cast(BW("OZG_DAmountEdit"));
+        if (!box)
+            return "";
+        return box.GetText();
+    }
+
+    // How a game for chips ended and what follows, while the next one comes by itself or
+    // the host has stopped them; "" otherwise.
+    protected string DWGoesOnWords()
+    {
+        int goes = GoesOn();
+        if (goes == OZG_Const.GO_NOT || !m_GPub || m_GPub.Ended != 1)
+            return "";
+        string text = "";
+        if (m_GPub.Result != "")
+            text = Words(m_GPub.Result) + ". ";
+        if (goes == OZG_Const.GO_PAUSED)
+            return text + Tr("STR_OZG_DWIN_PAUSED");
+        return text + Tr("STR_OZG_DWIN_GOES_ON");
+    }
+
     // Between games: begin (the host), the host's role taken, the pose; as buttons of the
     // action panel.
     protected void DWTableButtons(array<ref OZG_GButton> into)
@@ -492,9 +539,15 @@ modded class OZG_GameMenu
         bool playing = DWPlaying();
         if (host && !playing)
         {
-            OZG_GButton begin = OZG_GButton.Make("#deal", "STR_OZG_BWIN_BEGIN", -1, 0);
+            int goes = GoesOn();
+            string beginWords = "STR_OZG_BWIN_BEGIN";
+            if (goes != OZG_Const.GO_NOT)
+                beginWords = DWNextWords();
+            OZG_GButton begin = OZG_GButton.Make("#deal", beginWords, -1, 0);
             begin.Hot = 1;
             into.Insert(begin);
+            if (goes == OZG_Const.GO_ON)
+                into.Insert(OZG_GButton.Make("#pause", "STR_OZG_WIN_PAUSE", -1, 0));
         }
         if (!host && seated && m_V.HostFree == 1)
             into.Insert(OZG_GButton.Make("#host", "STR_OZG_WIN_TAKE_HOST", -1, 0));
@@ -519,9 +572,9 @@ modded class OZG_GameMenu
     }
 
     // The row of chips between games at a game for chips: the host lets in the first
-    // who asks to sit (or gives him the chips he asked for), else gives chips to himself
-    // -- the window picks no seat, and whoever else wants chips asks for them; the line
-    // by the title says for whom, or a player's own chips. Whether the row is shown.
+    // who asks to sit (or gives him the chips he asked for), else gives chips to the seat
+    // whose plate he picked (DWPickPlate), himself while none is; the line by the title
+    // says for whom, or a player's own chips. Whether the row is shown.
     protected bool DWPaintChips()
     {
         bool host = m_V.IsHost == 1;
@@ -620,8 +673,9 @@ modded class OZG_GameMenu
 
     protected string m_DWChipsMove;
     protected int m_DWChipsSeat = -1;
-    // The plate the host picked for the chips row, -1 for his own (the owner, 2026-12-01:
-    // "in dice poker I cannot click another player's name").
+    // The seat whose plate the host picked for the chips row, -1 for none: the row is his
+    // own then (the owner, 2026-12-01: "in dice poker I cannot click another player's
+    // name").
     protected int m_DWChipsPick = -1;
 
     // A click on the felt at (x, y), window units, that was a player's plate: the dice
@@ -733,6 +787,7 @@ modded class OZG_GameMenu
             if (BWMenuAllowed())
             {
                 m_BWMenuOpen = true;
+                AskWait();
                 BoardWinPaint();
             }
             return true;

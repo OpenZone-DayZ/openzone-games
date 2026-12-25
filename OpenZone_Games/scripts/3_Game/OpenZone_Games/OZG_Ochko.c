@@ -138,6 +138,12 @@ class OZG_Ochko : OZG_CardGame
         return true;
     }
 
+    // Round after round while two at the table have chips.
+    override bool GoesOn()
+    {
+        return true;
+    }
+
     override void TakeStacks(array<int> seats, array<int> amounts)
     {
         m_Stakes = new map<int, int>();

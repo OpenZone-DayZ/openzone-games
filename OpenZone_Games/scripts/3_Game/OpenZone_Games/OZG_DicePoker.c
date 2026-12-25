@@ -80,6 +80,12 @@ class OZG_DicePoker extends OZG_DiceGame
         return true;
     }
 
+    // Pot after pot while two at the table have chips.
+    override bool GoesOn()
+    {
+        return true;
+    }
+
     override protected void DgOptions(array<ref OZG_Option> into)
     {
         into.Insert(OZG_DiceOptions.Stake());

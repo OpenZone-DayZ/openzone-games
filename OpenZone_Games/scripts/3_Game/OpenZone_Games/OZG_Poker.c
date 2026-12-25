@@ -173,6 +173,12 @@ class OZG_Poker : OZG_CardGame
         return true;
     }
 
+    // Hand after hand while two at the table have chips.
+    override bool GoesOn()
+    {
+        return true;
+    }
+
     override void TakeStacks(array<int> seats, array<int> amounts)
     {
         m_Stakes = new map<int, int>();

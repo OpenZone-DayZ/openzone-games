@@ -2431,8 +2431,11 @@ modded class OZG_GameMenu
     protected void BWPaintDialogs()
     {
         // The menu: the games of this board, the one played lit.
-        BWShow("OZG_BMenu", m_BWMenuOpen && BWMenuAllowed());
-        if (m_BWMenuOpen && BWMenuAllowed())
+        // a game that began shuts the list: it came up again at that game's end
+        if (!BWMenuAllowed())
+            m_BWMenuOpen = false;
+        BWShow("OZG_BMenu", m_BWMenuOpen);
+        if (m_BWMenuOpen)
         {
             m_BWMenuGames.Clear();
             for (int g = 0; g < m_V.GameIds.Count() && m_BWMenuGames.Count() < 6; g++)
@@ -2498,7 +2501,9 @@ modded class OZG_GameMenu
         // next game ends.
         if (!BWOver())
             m_BWOverShut = -1;
-        bool over = BWOver() && m_BWOverShut < 0;
+        // A game of many that goes on by itself is not over (the dice games for
+        // chips: how the pot was won, the table's panel says).
+        bool over = BWOver() && m_BWOverShut < 0 && GoesOn() == OZG_Const.GO_NOT;
         BWShow("OZG_BOver", over);
         if (over)
             BWPaintOver();

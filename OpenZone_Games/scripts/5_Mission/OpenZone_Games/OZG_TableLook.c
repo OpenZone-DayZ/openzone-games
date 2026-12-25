@@ -62,6 +62,11 @@ class OZG_TableLook
     float StackX;
     float StackY;
     float StackStep;
+    // How many of the stack's rows the window holds under StackY, and the step
+    // of the log's lines above it (tools/make_layouts.py): more rows go up
+    // into the log's room (OZG_GameMenu.PaintColumn).
+    int StackFits;
+    float LogStep;
 
     // The seats when there are few: named places of the mock-up.
     float TopY;
@@ -233,6 +238,8 @@ class OZG_TableLook
         k.MomentY = 770;
         k.StackX = 1180;
         k.StackY = 494;
+        k.StackFits = 8;
+        k.LogStep = 20;
         k.TopY = 180;
         k.TopPlateY = 236;
         k.TopLeftX = 302;
@@ -317,6 +324,8 @@ class OZG_TableLook
         k.MomentY = 780;
         k.StackX = 1206;
         k.StackY = 432;
+        k.StackFits = 9;
+        k.LogStep = 18;
         k.TopY = 164;
         k.TopPlateY = 222;
         k.TopLeftX = 295;

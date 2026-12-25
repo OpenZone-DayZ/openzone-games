@@ -425,23 +425,30 @@ def window(look):
     # under the buttons; a frame takes no pointer, and nor does a card.
     k.append(frame("OZG_Air", exact(0, 0, W, H), 35))
 
-    # The player's own plate, under the hand.
+    # The player's own plate, under the hand: a button, as the others' plates
+    # are, so that the host picks his own seat by it (2026-12-24: it was a
+    # frame, and a click on it did nothing). The plate lies PLATE_PAD units
+    # inside it, which leaves room for the ring of the seat picked.
     x, y, w, h = L["my_plate"]
+    p = PLATE_PAD
+    bw, bh = w + 2 * p, h + 2 * p
     if look == "classic":
         plate = [
-            image("OZG_MyBg", exact(0, 0, w, h), 0, "ozg_round_plate_ca", rgb("#1e402e", 0.95)),
-            image("OZG_MyEdge", exact(0, 0, w, h), 1, "ozg_round_plate_edge_ca", c["gold"]),
-            text("OZG_MyName", exact(4, 3, w - 8, 22), 17, ETELKA_M, c["ink"], 2, "center"),
-            text("OZG_MyRole", exact(4, 25, w - 8, 20), 13, ETELKA_S, c["gold"], 2, "center"),
+            image("OZG_MySel", exact(0, 0, bw, bh), 0, "ozg_round_plate_edge_ca", c["gold"], [("visible", 0)]),
+            image("OZG_MyBg", exact(p, p, w, h), 1, "ozg_round_plate_ca", rgb("#1e402e", 0.95)),
+            image("OZG_MyEdge", exact(p, p, w, h), 2, "ozg_round_plate_edge_ca", c["gold"]),
+            text("OZG_MyName", exact(p + 4, p + 3, w - 8, 22), 17, ETELKA_M, c["ink"], 3, "center"),
+            text("OZG_MyRole", exact(p + 4, p + 25, w - 8, 20), 13, ETELKA_S, c["gold"], 3, "center"),
         ]
     else:
         plate = [
-            image("OZG_MyBg", exact(0, 0, w, h), 0, "ozg_table_tag_ca"),
-            image("OZG_MyEdge", exact(0, 0, w, h), 1, "ozg_table_tagedge_ca", c["gold"]),
-            text("OZG_MyName", exact(30, 2, w - 38, 24), 21, OSWALD, rgb("#eee5c8"), 2),
-            text("OZG_MyRole", exact(30, 25, w - 38, 18), 13, ETELKA_S, c["gold"], 2),
+            image("OZG_MySel", exact(0, 0, bw, bh), 0, "ozg_table_tagedge_ca", c["gold"], [("visible", 0)]),
+            image("OZG_MyBg", exact(p, p, w, h), 1, "ozg_table_tag_ca"),
+            image("OZG_MyEdge", exact(p, p, w, h), 2, "ozg_table_tagedge_ca", c["gold"]),
+            text("OZG_MyName", exact(p + 30, p + 2, w - 38, 24), 21, OSWALD, rgb("#eee5c8"), 3),
+            text("OZG_MyRole", exact(p + 30, p + 25, w - 38, 18), 13, ETELKA_S, c["gold"], 3),
         ]
-    k.append(frame("OZG_MyPlate", exact(x, y, w, h), 30, plate, [("visible", 0)]))
+    k.append(button("OZG_MyPlate", exact(x - p, y - p, bw, bh), 30, plate, 0, True))
 
     # The buttons of the moment, beside the hand; a script stacks the shown
     # ones upwards from this place.

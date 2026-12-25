@@ -102,6 +102,9 @@ STR_OZG_WIN_TAKE,Беру,Take
 STR_OZG_WIN_MOVE_ON,Перевести,Move on
 STR_OZG_WIN_LOG,Журнал,Log
 STR_OZG_WIN_DEAL,Роздати,Deal
+STR_OZG_WIN_DEAL_IN,Роздати (%1),Deal (%1)
+STR_OZG_WIN_PAUSE,Пауза,Pause
+STR_OZG_WIN_GO_ON,Продовжити гру,Go on with the game
 STR_OZG_WIN_TAKE_HOST,Стати господарем,Take the host's role
 STR_OZG_WIN_KICK_DISCARD,Прибрати гравця: карти скинути,Remove the player: discard the cards
 STR_OZG_WIN_KICK_LEAVE,Прибрати гравця: карти лишити,Remove the player: leave the cards
@@ -139,6 +142,8 @@ STR_OZG_WIN_FOOT,"Esc — закрити вікно, місце лишаєтьс
 STR_OZG_ST_LOBBY_HOST,Оберіть варіант і роздавайте,Choose the variant and deal
 STR_OZG_ST_LOBBY,"Чекаємо, поки господар роздасть",Waiting for the host to deal
 STR_OZG_ST_DEALER,Роздає %1,%1 deals
+STR_OZG_ST_NEXT,Далі роздає %1,%1 deals next
+STR_OZG_ST_PAUSED,Гру призупинено,The game is paused
 STR_OZG_ST_YOU_DEAL,Ваша черга роздавати,Your turn to deal
 STR_OZG_ST_NEED_TWO,Потрібно щонайменше двоє гравців,At least two players are needed
 STR_OZG_ST_ATTACK,Ваш хід: ходіть,Your move: attack
@@ -332,10 +337,12 @@ STR_OZG_LOG_GAME,Гра: %1,Game: %1
 STR_OZG_LOG_LET,%1 сідає з фішками: %2,%1 sits down with %2 chips
 STR_OZG_LOG_CHIPS,%1 отримує фішки: %2,%1 gets %2 chips
 STR_OZG_LOG_END,Роздачу завершено,The deal is over
+STR_OZG_LOG_GOES_ON,Гра триває,The game goes on
 STR_OZG_SAY_ASKED,Ви попросили господаря пустити вас за стіл,You asked the host to let you in
 STR_OZG_SAY_ASKED_CHIPS,Ви попросили господаря про фішки,You asked the host for chips
 STR_OZG_SAY_REFUSED,Господар не пустив вас за стіл,The host did not let you in
 STR_OZG_SAY_NO_CHIPS,Замало гравців із фішками,Too few players have chips
+STR_OZG_SAY_PAUSED,Господар призупинив гру,The host has paused the game
 STR_OZG_SAY_BAD_AMOUNT,Впишіть ціле число,Type a whole number
 STR_OZG_WIN_GAME,Гра: %1,Game: %1
 STR_OZG_WIN_MY_CHIPS,Ваші фішки: %1 (занесено %2),Your chips: %1 (brought in %2)
@@ -571,6 +578,7 @@ STR_OZG_VPP_F_IDLE,"гра без гравців складається, хв","
 STR_OZG_VPP_F_HOSTAWAY,"господаря немає — роль переходить, хв","host away: the role passes after, min"
 STR_OZG_VPP_F_MARKSECONDS,"мітки вільних місць, с","free seats marked for, s"
 STR_OZG_VPP_F_DISCARDPAUSE,"дурень: пауза перед відбоєм, с","durak: pause before the discards, s"
+STR_OZG_VPP_F_NEXTDEAL,"пауза між роздачами, с","pause between deals, s"
 STR_OZG_VPP_F_MARKUSES,позначок одним набором,marks per kit
 STR_OZG_VPP_F_MARKSECONDS2,"крапити одну карту, с","marking one card, s"
 STR_OZG_VPP_F_STUDY,"роздивитися карту, с","studying a card, s"
@@ -600,6 +608,7 @@ STR_OZG_VPP_DSWAP_NOTE,Як і з картами: коли підміну вид
 STR_OZG_VPP_BOARDS_NOTE,"Хитрість на дошці одразу бачить кожен, хто дивиться на дошку: шансів тут немає.",A sleight on a board is seen at once by whoever watches the board: no chances here.
 STR_OZG_VPP_ZERO_NOWAIT,0 — без перерви,0: no wait
 STR_OZG_VPP_ZERO_NOPAUSE,0 — без паузи,0: no pause
+STR_OZG_VPP_ZERO_BYHAND,0 — роздають кнопкою,0: dealt by the button
 STR_OZG_VPP_ZERO_NONE,0 — без підмін,0: no swaps
 # -- the board games (boards and dice design)
 STR_OZG_GAME_CHESS,Шахи,Chess
@@ -732,6 +741,18 @@ STR_OZG_THOUSAND_BTN_WRITE,Записати %1,Write %1
 STR_OZG_THOUSAND_BTN_THROW,Кинути (%1),Throw (%1)
 STR_OZG_THOUSAND_LOG_SET,%1 відкладає кості,%1 puts dice aside
 STR_OZG_THOUSAND_LOG_WRITE,%1 записує очки,%1 writes the points down
+STR_OZG_THOUSAND_SAID_THROW,%1 кидає: %2.,%1 throws: %2.
+STR_OZG_THOUSAND_SAID_SET,"%1 відкладає %2: +%3, за хід %4.","%1 puts %2 aside: +%3, %4 this turn."
+STR_OZG_THOUSAND_SAID_WRITE,"%1 записує %2, разом %3.","%1 writes %2 down, %3 in all."
+STR_OZG_THOUSAND_SAID_BOLT,Болт: %1 не набирає нічого.,A bolt: %1 scores nothing.
+STR_OZG_THOUSAND_SAID_BOLT_LOST,"Болт: %1 втрачає %2, набрані за хід.",A bolt: %1 loses the turn's %2.
+STR_OZG_THOUSAND_SAID_BOLTS,"Три болти поспіль: %1 втрачає %2, разом %3.","Three bolts in a row: %1 loses %2, %3 in all."
+STR_OZG_THOUSAND_SAID_OVERTAKEN,"Обгін: %1 втрачає %2, разом %3.","Overtaken: %1 loses %2, %3 in all."
+STR_OZG_THOUSAND_SAID_IN_PIT,%1 у ямі: вибратися можна з %2 за один хід.,%1 is in a pit: %2 in one turn climb out of it.
+STR_OZG_THOUSAND_SAID_PIT,"%1 лишається в ямі: %2 згоріли, треба %3 за один хід.","%1 stays in the pit: %2 are lost, it takes %3 in one turn."
+STR_OZG_THOUSAND_SAID_ON_BARREL,%1 на бочці: до перемоги %2 за один хід.,%1 is on the barrel: %2 in one turn to win.
+STR_OZG_THOUSAND_SAID_SHORT,"%1 на бочці: %2 замало, спроба %3 з 3 згоріла.","%1 on the barrel: %2 are too few, try %3 of 3 is lost."
+STR_OZG_THOUSAND_SAID_FALL,"%1 падає з бочки і втрачає %2, разом %3.","%1 falls off the barrel and loses %2, %3 in all."
 STR_OZG_GAME_PERUDO,Перудо,Perudo
 STR_OZG_PERUDO_END,лишився з кістками,the last with dice
 STR_OZG_PERUDO_SHOWN,Відкрили: %1. Таких %2 (по %3); кістку втрачає %4,Shown: %1. %2 of them (of %3s); %4 loses a die
@@ -1138,6 +1159,10 @@ STR_OZG_FACE_6_MANY,%1 шісток,%1 sixes
 STR_OZG_DWIN_DP_HINT_STAKES,"Кожен кладе ставку в банк, потім усі по черзі кидають свої п’ять кісток.","Everybody puts a stake in the pot, then all throw their five dice in turn."
 STR_OZG_DWIN_OVER_TITLE,Гру закінчено,The game is over
 STR_OZG_DWIN_NEW,Нова гра,New game
+STR_OZG_DWIN_NEXT,Наступна гра,Next game
+STR_OZG_DWIN_NEXT_IN,Наступна гра (%1),Next game (%1)
+STR_OZG_DWIN_GOES_ON,Наступна гра почнеться сама.,The next game begins by itself.
+STR_OZG_DWIN_PAUSED,Гру призупинено.,The game is paused.
 STR_OZG_DWIN_LOOK,Подивитися на стіл,Look at the table
 STR_OZG_DWIN_DP_HINT_SHOWN,Раунд розкрито. Банк лишається до двох виграних раундів.,The round is shown. The pot stays until somebody has won two rounds.
 STR_OZG_DWIN_DP_NEXT,Наступний раунд,The next round
@@ -1225,12 +1250,17 @@ STR_OZG_DWIN_TH_CHOOSE_TITLE,Кидати чи записати?,Throw or write 
 STR_OZG_DWIN_TH_HINT_CHOOSE,За хід %1. Ризикнути ще %2 кістками або записати.,"%1 this turn. Risk %2 more dice, or write it down."
 STR_OZG_DWIN_TH_HINT_CHOOSE_ONE,За хід %1. Ризикнути останньою кісткою або записати.,"%1 this turn. Risk the last die, or write it down."
 STR_OZG_DWIN_TH_HINT_PIT,Обережно: запис зараз — у яму.,"Careful: written now, it falls into a pit."
+STR_OZG_DWIN_TH_HINT_HAVE,За хід %1.,%1 this turn.
+STR_OZG_DWIN_TH_NEED_ENTRY,"Щоб увійти в гру, треба набрати %1 за один хід.","To enter the game, make %1 in one turn."
+STR_OZG_DWIN_TH_NEED_PIT,"Ви в ямі: треба %1 за один хід, менше згорить.","You are in a pit: make %1 in one turn, anything less is lost."
+STR_OZG_DWIN_TH_NEED_BARREL,"Ви на бочці: до перемоги %1 за один хід, менше згорить.","You are on the barrel: %1 in one turn to win, anything less is lost."
 STR_OZG_DWIN_TH_HINT_THROW,"Киньте кості: кнопкою або клацнувши свою банку. Очки дають одиниці (10), п’ятірки (5), три однакові й стріти.","Throw the dice: with the button or by clicking your can. Ones (10), fives (5), three of a kind and straights score."
 STR_OZG_DWIN_TH_BOLT_TITLE,Болт,A bolt
 STR_OZG_DWIN_TH_HINT_BOLT,Нічого не випало: очки за хід згоріли.,Nothing scored: the turn's points are lost.
 STR_OZG_DWIN_TH_IN_THROW,у кидку %1 з 5,%1 of 5 in the throw
 STR_OZG_DWIN_TH_ASIDE_PTS,Відкласти: +%1,Put aside: +%1
 STR_OZG_DWIN_TH_WRITE,Записати %1,Write %1
+STR_OZG_DWIN_TH_WRITE_LOST,Пас: %1 згорить,Pass: %1 lost
 STR_OZG_DWIN_PIG_HINT_HOST,%1 кидає: банка в нього.,%1 throws: the can is his.
 STR_OZG_DWIN_PIG_HINT_OWN,%1 кидає свою кістку.,%1 throws his own die.
 STR_OZG_DWIN_PIG_HINT_FIRST,Ваш хід: киньте кістку — кнопкою або клацнувши банку.,"Your turn: throw the die, with the button or by clicking the can."

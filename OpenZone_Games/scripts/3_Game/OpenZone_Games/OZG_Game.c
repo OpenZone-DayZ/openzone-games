@@ -480,6 +480,14 @@ class OZG_Game
         return "";
     }
 
+    // Is the deal that ended one of a game of many: another follows it by
+    // itself after a pause (OZG_Session.NextTick)? A game that is one deal or
+    // one board ends with it.
+    bool GoesOn()
+    {
+        return false;
+    }
+
     // The whole state, hidden cards included (design §9).
     string SaveState()
     {

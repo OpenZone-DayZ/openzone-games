@@ -2,8 +2,10 @@
 // (design §11; card sharp's design §6.1, §10). The window draws what the
 // server said at once; these only move pictures over it, so nothing waits for
 // them: a click goes through them to the table, and a newer view lands every
-// card still in the air before it is drawn (OZG_GameMenu.LandAll). At the end, a
-// board's pieces in the air (OZG_PieceFlight, 2026-12-02).
+// card still in the air before it is drawn (OZG_GameMenu.LandAll) -- but a
+// deal's, which fly on to the places the newer view leaves as they were
+// (OZG_GameMenu.LandMoved, 2026-12-24). At the end, a board's pieces in the air
+// (OZG_PieceFlight, 2026-12-02).
 
 // Where a card lies in the window: its middle, its size and its turn
 // (degrees, clockwise), in layout units of the 1600 x 900 window -- the
@@ -44,6 +46,12 @@ class OZG_Flight
     // The window's key shown when the card lands; "" for none.
     string RevealKey;
     bool Turned;
+    // A card of a deal: a newer view of the same deal lets it fly on when its
+    // place is as it was (OZG_GameMenu.LandMoved); any other lands at once.
+    bool Dealt;
+    // The card it lands as in the player's own hand, or on a board his hand's
+    // line counts (OZG_GameMenu.ShowWaiting); "" for any other.
+    string CardName;
 }
 
 class OZG_Flights
@@ -146,7 +154,44 @@ class OZG_Flights
             LandAt(i, landed);
     }
 
-    protected void LandAt(int i, array<string> landed)
+    // Every card but a deal's, at once.
+    void FinishPlayed(array<string> landed)
+    {
+        for (int i = m_Air.Count() - 1; i >= 0; i--)
+        {
+            if (!m_Air[i].Dealt)
+                LandAt(i, landed);
+        }
+    }
+
+    OZG_Flight At(int i)
+    {
+        return m_Air[i];
+    }
+
+    // Is a card of the player's hand, or of the board, on its way?
+    bool AnyNamed()
+    {
+        for (int i = 0; i < m_Air.Count(); i++)
+        {
+            if (m_Air[i].CardName != "")
+                return true;
+        }
+        return false;
+    }
+
+    // Is a card of a deal on its way?
+    bool AnyDealt()
+    {
+        for (int i = 0; i < m_Air.Count(); i++)
+        {
+            if (m_Air[i].Dealt)
+                return true;
+        }
+        return false;
+    }
+
+    void LandAt(int i, array<string> landed)
     {
         OZG_Flight f = m_Air[i];
         if (f.CardFrame)
@@ -168,6 +213,9 @@ class OZG_Flights
         float h = a.H + (b.H - a.H) * e;
         float turn = a.Turn + TurnBy(a.Turn, b.Turn) * e;
         float rise = 1 + LIFT * Math.Sin(t * Math.PI);
+        // The deck a deal goes out of lies still (OZG_GenFlightPlan.ShowDeck).
+        if (a == b)
+            rise = 1;
         float side = BOX * Math.Sqrt(w * w + h * h) * rise;
         float half = side * 0.5;
         f.CardFrame.SetSize(side * k, side * k);

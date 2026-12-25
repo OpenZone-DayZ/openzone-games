@@ -931,8 +931,10 @@ modded class OZG_GameMenu
     }
 
     // A click on the felt at (x, y), window units: on a player's plate, between games at a
-    // game for chips, the host picks him for the chips row (DWPaintChips); his own plate,
-    // or the one picked, gives the row back to himself. Whether it was a plate.
+    // game for chips, the host picks him for the chips row (DWPaintChips), his own seat as
+    // any other; a second click lets the pick go, and the row is his own again. The plate
+    // picked wears a light ring (DGPlateAt; since 2026-12-24: a click on his own plate
+    // changed nothing he could see). Whether it was a plate.
     override protected bool DWPickPlate(float x, float y)
     {
         if (!m_V || m_V.Stakes != 1 || m_V.IsHost != 1 || DWPlaying() || !m_DGGeo)
@@ -944,10 +946,13 @@ modded class OZG_GameMenu
             bool inY = y >= at.m_PlateY && y <= at.m_PlateY + at.m_PlateH;
             if (!inX || !inY)
                 continue;
-            if (at.m_Seat == m_V.Mine || at.m_Seat == m_DWChipsPick)
+            if (at.m_Seat == m_DWChipsPick)
                 m_DWChipsPick = -1;
             else
                 m_DWChipsPick = at.m_Seat;
+            // the host is at the chips: the next game waits for him
+            if (m_DWChipsPick >= 0)
+                AskWait();
             OZG_Sounds.PlayLocal("click", OZG_Place.OZG_ById(m_PlaceId));
             BoardWinPaint();
             return true;
@@ -965,6 +970,13 @@ modded class OZG_GameMenu
         plate.SetPos((at.m_PlateX - 52) * m_K, (at.m_PlateY - 86) * m_K);
         plate.SetSize(at.m_PlateW * m_K, h * m_K);
         at.m_PlateH = h;
+        // the seat the host picked for the chips row, while the row is there: not in the
+        // gold of the one who throws or won
+        if (at.m_Seat == m_DWChipsPick && m_V.Stakes == 1 && m_V.IsHost == 1 && !DWPlaying())
+        {
+            ring = DGC(239, 228, 204);
+            ringW = 2;
+        }
         DGBox(p + "Box", at.m_PlateW, h, 8, ring, ringW);
     }
 
@@ -1261,13 +1273,28 @@ modded class OZG_GameMenu
         barrel = line.IndexOf("STR_OZG_THOUSAND_SEAT_BARREL") == 0;
     }
 
+    // Does a total stand in a pit (the rules' word, OZG_Thousand.ThPitTop), the host's
+    // option on?
     protected bool DGThPit(int total)
     {
         if (DGOption(OZG_ThousandConst.OPT_PITS, "on") != "on")
             return false;
-        bool low = total >= 200 && total <= 300;
-        bool high = total >= 600 && total <= 700;
-        return low || high;
+        return OZG_Thousand.ThPitTop(total) > 0;
+    }
+
+    // What the turn asks of this player before its points count, and what becomes of fewer
+    // (`kind` and `need` as the rules' ThWriteKind says them); "" when any points count.
+    protected string DGThNeed(int kind, int need)
+    {
+        if (need <= 0)
+            return "";
+        if (kind == OZG_ThousandConst.WRITE_ENTRY)
+            return Tr1("STR_OZG_DWIN_TH_NEED_ENTRY", need.ToString());
+        if (kind == OZG_ThousandConst.WRITE_PIT)
+            return Tr1("STR_OZG_DWIN_TH_NEED_PIT", need.ToString());
+        if (kind == OZG_ThousandConst.WRITE_BARREL)
+            return Tr1("STR_OZG_DWIN_TH_NEED_BARREL", need.ToString());
+        return "";
     }
 
     // The canvas's five spots for dice thrown onto the felt (their middles, the turn).
@@ -1342,12 +1369,22 @@ modded class OZG_GameMenu
                 lieAt.Copy(zLie.DicePlaces);
         }
         m_DWDice.Copy(thrown);
+        // the turn's points; what writing them down now does, and how many the turn must
+        // make to count (a view of before the rules said so: none)
         int turnPts = 0;
+        int writeKind = OZG_ThousandConst.WRITE_KEPT;
+        int writeNeed = 0;
         OZG_GZone zTurn = DGZoneOf("turn");
         if (zTurn)
+        {
             turnPts = DGArgInt(zTurn.Line, 0);
+            writeKind = DGArgInt(zTurn.Line, 1);
+            writeNeed = DGArgInt(zTurn.Line, 2);
+        }
         if (turnPts < 0)
             turnPts = 0;
+        if (writeKind < 0)
+            writeKind = OZG_ThousandConst.WRITE_KEPT;
         // whose dice are on the table: the seat's in turn; while a throw the view has no
         // more on the table is seen (a bolt: the turn has passed), the one's who threw
         bool flown = m_DTFx == "fly" || m_DTFx == "linger";
@@ -1721,6 +1758,7 @@ modded class OZG_GameMenu
             string title = Tr("STR_OZG_DWIN_YOUR_THROW");
             string hint = "";
             string turnName = SeatName(turn);
+            string needHint = DGThNeed(writeKind, writeNeed);
             if (!mine)
             {
                 title = Tr1("STR_OZG_DWIN_TURN", turnName);
@@ -1750,12 +1788,17 @@ modded class OZG_GameMenu
                 int mineTries;
                 bool mineBarrel;
                 DGThSeat(DGSeat(mineNo), mineTotal, mineBolts, mineTries, mineBarrel);
-                if (!mineBarrel && DGThPit(mineTotal + turnPts))
+                // too few to count yet: the hint says what the turn needs, not "write"
+                if (needHint != "")
+                    hint = Tr1("STR_OZG_DWIN_TH_HINT_HAVE", ptsText) + " " + needHint;
+                else if (!mineBarrel && DGThPit(mineTotal + turnPts))
                     hint = hint + " " + Tr("STR_OZG_DWIN_TH_HINT_PIT");
             }
             else
             {
                 hint = Tr("STR_OZG_DWIN_TH_HINT_THROW");
+                if (needHint != "")
+                    hint = needHint;
             }
             if (bolt && m_DTThrower == mineNo)
             {
@@ -1764,7 +1807,13 @@ modded class OZG_GameMenu
             }
             else if (bolt)
             {
-                title = Tr1("STR_OZG_DWIN_TURN", SeatName(m_DTThrower));
+                // the title and the hint of the one whose dice still fly, not of the
+                // one in turn after him
+                string boltName = SeatName(m_DTThrower);
+                title = Tr1("STR_OZG_DWIN_TURN", boltName);
+                hint = Tr1("STR_OZG_DWIN_TH_HINT_HOST", boltName);
+                if (DTOwnCan(m_DTThrower))
+                    hint = Tr1("STR_OZG_DWIN_TH_HINT_OWN", boltName);
             }
             BWSetText("OZG_DThTitle", title);
             string leftText = toThrow.ToString();
@@ -1804,7 +1853,10 @@ modded class OZG_GameMenu
                 writeRing = DGC(201, 164, 92);
                 m_DGMoveB = OZG_ThousandConst.M_WRITE;
             }
-            DGButton("OZG_DThWrite", Tr1("STR_OZG_DWIN_TH_WRITE", turnPts.ToString()), writeFill, writeRing, writeInk);
+            string writeText = Tr1("STR_OZG_DWIN_TH_WRITE", turnPts.ToString());
+            if (canWrite && writeKind != OZG_ThousandConst.WRITE_KEPT)
+                writeText = Tr1("STR_OZG_DWIN_TH_WRITE_LOST", turnPts.ToString());
+            DGButton("OZG_DThWrite", writeText, writeFill, writeRing, writeInk);
             BWMove(BW("OZG_DThWrite"), 184, y);
             y = y + 44 + 10;
             float h = DGSwapRow(top, y, true);
@@ -2079,6 +2131,8 @@ modded class OZG_GameMenu
         string rhint = "";
         if (m_DGLobby)
             rhint = Tr("STR_OZG_DWIN_DP_HINT_STAKES");
+        else if (!playing)
+            rhint = DWGoesOnWords();
         if (playing)
         {
             if (phase == 0)
@@ -2746,16 +2800,24 @@ modded class OZG_GameMenu
         else
         {
             // between games: the table's buttons, and under them the dice a throw in a
-            // box of its own (the host steps it there)
+            // box of its own (the host steps it there); over them, while the games go
+            // on by themselves, who took the pot and what follows
             bottom = DGTableActs(12);
             DTSwapButton(24, 0, 336, false);
             BWShow("OZG_DHAct", true);
-            BWShow("OZG_DHTitle", false);
             BWShow("OZG_DHThrow", false);
-            DGLinesN("OZG_DHHint", "", 336, 3, 0);
-            DGHighCount(count, 12, m_V.IsHost == 1);
-            DGPanel("OZG_DHAct", bottom + 10, 62, false);
-            bottom = bottom + 10 + 62;
+            string after = DWGoesOnWords();
+            int said = DGLinesN("OZG_DHHint", after, 336, 3, 0);
+            float countY = 12;
+            if (after != "")
+            {
+                BWSetText("OZG_DHTitle", Tr("STR_OZG_DWIN_HR_HINT_OVER"));
+                countY = 44 + said * 19 + 10;
+            }
+            BWShow("OZG_DHTitle", after != "");
+            DGHighCount(count, countY, m_V.IsHost == 1);
+            DGPanel("OZG_DHAct", bottom + 10, countY + 50, false);
+            bottom = bottom + 10 + countY + 50;
         }
         DGLog(bottom + 10, 762);
     }

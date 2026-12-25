@@ -101,6 +101,10 @@ class OZG_Settings : OZ_ConfigBase
     // Durak: how long a beaten bout lies on the table before it goes to the
     // discards, seconds (the owner, 2026-12-02); 0: at once.
     int   DiscardPauseSeconds;
+    // A game of many deals (hold'em, ochko, dice poker, high roll, preferans,
+    // bridge) goes on by itself: the next deal comes so many seconds after the
+    // last thing done at the table (2026-12-24); 0: it waits for "Deal".
+    int   NextDealSeconds;
 
     void OZG_Settings()
     {
@@ -120,9 +124,10 @@ class OZG_Settings : OZ_ConfigBase
     // 2026-12-01).
     // 13: durak's pause before the discards, DiscardPauseSeconds (the owner,
     // 2026-12-02).
+    // 14: the next deal comes by itself, NextDealSeconds (2026-12-24).
     override int LatestVersion()
     {
-        return 13;
+        return 14;
     }
 
     // Every game of the mod, the order the host steps through them in (only
@@ -241,6 +246,7 @@ class OZG_Settings : OZ_ConfigBase
         NoticeStep = 4;
         NoticeMax = 40;
         DiscardPauseSeconds = 3;
+        NextDealSeconds = 10;
         DefaultSleights();
         DefaultDiceCheats();
     }
@@ -378,6 +384,9 @@ class OZG_Settings : OZ_ConfigBase
         // Version 12 had no pause before the discards: three seconds.
         if (from < 13)
             DiscardPauseSeconds = 3;
+        // Version 13 waited for "Deal" after every deal: ten seconds.
+        if (from < 14)
+            NextDealSeconds = 10;
         Version = LatestVersion();
         return true;
     }
@@ -475,6 +484,11 @@ class OZG_Settings : OZ_ConfigBase
         if (DiscardPauseSeconds < 0 || DiscardPauseSeconds > 30)
         {
             DiscardPauseSeconds = 3;
+            warnings++;
+        }
+        if (NextDealSeconds < 0 || NextDealSeconds > 120)
+        {
+            NextDealSeconds = 10;
             warnings++;
         }
         if (MaxSeats < 2 || MaxSeats > 12)
