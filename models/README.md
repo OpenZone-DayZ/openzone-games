@@ -50,7 +50,7 @@ off the exported MLODs by `measure.py`.
 | Model | Size X x Y x Z | Triangles | Selections | Other LODs |
 |---|---|---|---|---|
 | `place/ozg_place.p3d` | 0.500 x 0.022 x 0.350 | 70 | `camo`, `deck` | Geometry, View Geometry, Fire Geometry: one box 0.50 x 0.03 x 0.35 |
-| `deck/ozg_deck.p3d` | 0.063 x 0.088 x 0.018 | 12 | `camo` | Geometry, View Geometry, Fire Geometry: the same box as the deck; Memory: the inventory's camera |
+| `deck/ozg_deck.p3d` | 0.063 x 0.088 x 0.018 | 72 | `camo`, `pack1` ... `pack6` | Geometry, View Geometry, Fire Geometry: the same box as the deck; Memory: the inventory's camera |
 | `card/ozg_card.p3d` | 0.063 x 0.088 x 0.0003 | 36 | `face`, `back` | Geometry, View Geometry: a box 0.063 x 0.088 x 0.002; Memory: the inventory's camera |
 | `hand/ozg_hand.p3d` | 0.149 x 0.112 x 0.0045 | 32 | `card1` ... `card8`, `face1` ... `face8` | Geometry: one box 0.06 x 0.09 x 0.01 |
 | `mark/ozg_mark.p3d` | 0.480 x 0.040 x 0.480 | 68 | `camo` | none |
@@ -99,10 +99,14 @@ model carries a bounding centre of 0, 0, 0).
 
 ### deck: the item
 
-The same stack of cards (`ozg_kit.py`, `Lod.stack`), with an underside: the top and the
-underside are both the card back (`back_under`), the four sides the edge band. `camo` is
-every face. The Geometry LOD is a box of the same size, 0.1 kg, `autocenter = 0`: the
-origin is the middle of the stack (the built model's bounding centre is 0, 0, 0).
+The same stack of cards, with an underside, cut into six packs 3 mm thick (`deck.py`, `pack`,
+since 2026-12-26): each pack is a closed box, both its big faces the card back, its sides its
+own strip of the edge band, so the whole deck looks as it did in one piece. `camo` is every
+face; `pack1` (the top one, towards +Z) to `pack6` are the packs. `simpleHiddenSelections` in
+the config names them, and the shuffle hides and shows them one by one, on the deck in the
+right hand and on a second one, `OZG_ShufflePack`, in the left (`OZG_ShuffleShow.c`). The
+Geometry LOD is a box of the whole deck's size, 0.1 kg, `autocenter = 0`: the origin is the
+middle of the stack (the built model's bounding centre is 0, 0, 0).
 
 The stack STANDS in the model, as the game's own Matchbox stands, whose pose in the hand
 the deck borrows (`OZG_Hand.c`, `Matchbox.anm`): 0.063 along X, 0.088 along Y, 0.018 along
@@ -356,6 +360,7 @@ rotationFlags = 16;
 hiddenSelections[] = {"camo"};
 hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa"};
 hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat"};
+simpleHiddenSelections[] = {"pack1", "pack2", "pack3", "pack4", "pack5", "pack6"};
 
 // a card (tools/make_card_items.py writes the fifty-two classes)
 model = "\OpenZone_Games\models\card\ozg_card.p3d";

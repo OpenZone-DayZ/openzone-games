@@ -323,6 +323,41 @@ class OZG_WorldOps
         return true;
     }
 
+    // doll at="x y z" what=<class> [yaw=] [type=] [name=]: a character of nobody's, standing
+    // with a thing in the hands: an action done AS it (world_action, subject=its type) is
+    // seen as another player's is. A type of its own for each doll, or the first is taken.
+    static bool OpDoll(map<string, string> args, out string detail)
+    {
+        vector at = At(args, "at");
+        string what = OZG_VerbOps.Arg(args, "what", "");
+        if (at == vector.Zero || what == "")
+        {
+            detail = "doll: at=<x y z> what=<class>";
+            return false;
+        }
+        string type = OZG_VerbOps.Arg(args, "type", "SurvivorM_Boris");
+        PlayerBase body = PlayerBase.Cast(GetGame().CreateObjectEx(type, at, ECE_PLACE_ON_SURFACE));
+        if (!body)
+        {
+            detail = "doll: " + type + " was not made";
+            return false;
+        }
+        body.SetPosition(at);
+        float yaw = OZG_VerbOps.Arg(args, "yaw", "0").ToFloat();
+        body.SetOrientation(Vector(yaw, 0, 0));
+        body.SetAllowDamage(false);
+        body.GetInventory().CreateInInventory("HuntingJacket_Autumn");
+        body.GetInventory().CreateInInventory("Jeans_Blue");
+        body.GetInventory().CreateInInventory("HikingBoots_Brown");
+        s_Puppets++;
+        string uid = "puppet" + s_Puppets.ToString();
+        string name = OZG_VerbOps.Arg(args, "name", "Doll " + s_Puppets.ToString());
+        OZG_Who.Fake(body, uid, name);
+        GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(OZG_WorldOps.HoldMake, 400, false, body, what);
+        detail = uid + " (" + type + ") at " + P3(body.GetPosition()) + ", " + what + " coming";
+        return true;
+    }
+
     // move who= at="x y z": a character is put somewhere.
     static bool OpMove(map<string, string> args, out string detail)
     {

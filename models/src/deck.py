@@ -17,11 +17,16 @@ with its Z axis upright and +Z on top, so a thing that stands in its model lies 
 game's Paper) showing its +Z side; the deck as it was, lying in its model, stood on its end
 on the ground, and stood with its back towards -Z it lay face up. `rotationFlags = 32` left
 it standing on its end. So the back is towards +Z. In the hand the Matchbox pose turns the
-model's -Z towards the thigh, which is why the underside wears the back as well (stack()'s
-`back_under`): no side of the item shows the sheet's blank face. And the picture in the
+model's -Z towards the thigh, which is why the underside wears the back as well: no side of
+the item shows the sheet's blank face. And the picture in the
 inventory is taken from the `invView` point of the Memory LOD (see memory() in ozg_kit.py):
 here from in front of the back, a little aside and above, so that the back and two sides
 of the stack show.
+
+The stack is PACKS packs lying on each other, each closed and each a selection of its own,
+`pack1` the top one (+Z in the model): a deck being shuffled in the hands shows some of them
+in the right hand and the rest in the left (OZG_ShuffleShow.c, tools/make_hand_clips.py).
+Together they look as one stack: each has its own strip of the edge band.
 """
 import os
 import sys
@@ -38,6 +43,25 @@ TURN = (180.0, -90.0, 0.0)  # degrees: yaw (clockwise seen from above), tilt (th
 #                             back is the same turned over: the stalkers' trefoil, the classic mark.
 
 MASS = 0.1                  # kg
+PACKS = 6                   # tools/make_hand_clips.py, CUTS
+
+
+def pack(lod, part, low, high, mat):
+    """A pack of the deck as it lies: from `low` to `high` above the deck's underside, a card's
+    back on both sides, its own strip of the edge band round it."""
+    w, d, floor = kit.CARD_WIDE / 2.0, kit.CARD_LONG / 2.0, -kit.DECK_HIGH / 2.0
+    lo, hi = floor + low, floor + high
+    right, up, ahead = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+    left, back = (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)
+    u0, v0, u1, v1 = kit.SHEET_EDGE
+    strip = (u0, v0 + (v1 - v0) * low / kit.DECK_HIGH, u1, v0 + (v1 - v0) * high / kit.DECK_HIGH)
+    # Each face as somebody in front of it sees it (kit.Lod.rect).
+    lod.rect(part, (-w, hi, -d), right, ahead, kit.CARD_WIDE, kit.CARD_LONG, kit.SHEET_BACK, mat)
+    lod.rect(part, (w, lo, -d), left, ahead, kit.CARD_WIDE, kit.CARD_LONG, kit.SHEET_BACK, mat)
+    lod.rect(part, (-w, lo, -d), right, up, kit.CARD_WIDE, high - low, strip, mat)
+    lod.rect(part, (w, lo, d), left, up, kit.CARD_WIDE, high - low, strip, mat)
+    lod.rect(part, (w, lo, -d), ahead, up, kit.CARD_LONG, high - low, strip, mat)
+    lod.rect(part, (-w, lo, d), back, up, kit.CARD_LONG, high - low, strip, mat)
 
 
 def main():
@@ -46,8 +70,15 @@ def main():
     lod = kit.Lod(pose)
     # The back on both sides: whichever way the deck is turned in the hand or on the ground,
     # it shows a back, never the sheet's blank face.
-    lod.stack("deck", (0.0, -kit.DECK_HIGH / 2.0, 0.0), 0.0, kit.sheet_material(), back_under=True)
+    sheet = kit.sheet_material()
+    thick = kit.DECK_HIGH / PACKS
+    for i in range(PACKS):
+        name = "pack%d" % (i + 1)
+        pack(lod, name, kit.DECK_HIGH - (i + 1) * thick, kit.DECK_HIGH - i * thick, sheet)
     lod.select("camo")
+    for i in range(PACKS):
+        name = "pack%d" % (i + 1)
+        lod.select(name, name)
     lod.finish("ozg_deck 1", kit.VISUAL, 1)
 
     lo = (-kit.CARD_WIDE / 2.0, -kit.DECK_HIGH / 2.0, -kit.CARD_LONG / 2.0)

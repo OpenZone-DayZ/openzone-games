@@ -274,6 +274,27 @@ class CfgVehicles
         hiddenSelections[] = {"camo"};
         hiddenSelectionsTextures[] = {"OpenZone_Games\data\cards\ozg_deck_classic_co.paa"};
         hiddenSelectionsMaterials[] = {"OpenZone_Games\data\cards\ozg_deck.rvmat"};
+        // The model is six packs of cards, the top one first. While the deck is
+        // shuffled in the hands some of them show in the right one and the rest,
+        // on a thing of each client's own (OZG_ShufflePack), in the left
+        // (OZG_ShuffleShow.c). A deck with a model of its own that has no such
+        // packs is shuffled whole.
+        simpleHiddenSelections[] = {"pack1", "pack2", "pack3", "pack4", "pack5", "pack6"};
+        // What the shuffle's clip sounds by its events (tools/make_hand_clips.py):
+        // a pack dropped onto the others in the left hand, and the last one with
+        // the deck knocked square after it.
+        class AnimEvents
+        {
+            class SoundWeapon
+            {
+                class OZG_Chop1 { soundSet = "OZG_Chop_SoundSet"; id = 790101; };
+                class OZG_Chop2 { soundSet = "OZG_Chop_SoundSet"; id = 790102; };
+                class OZG_Chop3 { soundSet = "OZG_Chop_SoundSet"; id = 790103; };
+                class OZG_Chop4 { soundSet = "OZG_Chop_SoundSet"; id = 790104; };
+                class OZG_Chop5 { soundSet = "OZG_Chop_SoundSet"; id = 790105; };
+                class OZG_Square { soundSet = "OZG_Square_SoundSet"; id = 790106; };
+            };
+        };
         // What the hologram shows while the deck is being laid out.
         projectionTypename = "OZG_PlacePlacing";
         // The style the cards are drawn in, the sheet the 3D things wear and
@@ -833,6 +854,13 @@ class CfgVehicles
     class OZG_Prop_ozg_die: OZG_Prop { model = "\OpenZone_Games\models\die\ozg_die.p3d"; };
     class OZG_Prop_ozg_card: OZG_Prop { model = "\OpenZone_Games\models\card\ozg_card.p3d"; hiddenSelections[] = {"face", "back"}; };
 
+    // The packs of a deck being shuffled that lie in the left hand (OZG_ShuffleShow.c).
+    class OZG_ShufflePack: OZG_Prop
+    {
+        model = "\OpenZone_Games\models\deck\ozg_deck.p3d";
+        simpleHiddenSelections[] = {"pack1", "pack2", "pack3", "pack4", "pack5", "pack6"};
+    };
+
     // ------------------------------------------------------------ a seat's mark
     class OZG_SeatMark: Inventory_Base
     {
@@ -1028,6 +1056,18 @@ class CfgSoundShaders
         volume = 0.30;
         range = 15;
     };
+    class OZG_Chop_SoundShader: baseCharacter_SoundShader
+    {
+        samples[] = {{"OpenZone_Games\sounds\ozg_chop", 1}, {"OpenZone_Games\sounds\ozg_chop2", 1}, {"OpenZone_Games\sounds\ozg_chop3", 1}};
+        volume = 0.35;
+        range = 15;
+    };
+    class OZG_Square_SoundShader: baseCharacter_SoundShader
+    {
+        samples[] = {{"OpenZone_Games\sounds\ozg_square", 1}};
+        volume = 0.35;
+        range = 15;
+    };
 };
 class CfgSoundSets
 {
@@ -1135,6 +1175,14 @@ class CfgSoundSets
     class OZG_DieSlip_SoundSet: baseCharacter_SoundSet
     {
         soundShaders[] = {"OZG_DieSlip_SoundShader"};
+    };
+    class OZG_Chop_SoundSet: baseCharacter_SoundSet
+    {
+        soundShaders[] = {"OZG_Chop_SoundShader"};
+    };
+    class OZG_Square_SoundSet: baseCharacter_SoundSet
+    {
+        soundShaders[] = {"OZG_Square_SoundShader"};
     };
 };
 // <<< generated: sounds

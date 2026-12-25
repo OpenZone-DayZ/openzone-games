@@ -271,12 +271,11 @@ class Lod:
         for points, facing in sides:
             self.face(part, points, None, facing, mat)
 
-    def stack(self, part, middle, turn_deg, mat, underside=True, back_under=False):
+    def stack(self, part, middle, turn_deg, mat, underside=True):
         """The deck as a stack of cards lying face down, CARD_WIDE along its own right and
         CARD_LONG along its own forward, DECK_HIGH tall. `middle` is the middle of its
         underside; `turn_deg` turns it clockwise seen from above. The top is the card
-        back, the underside the blank face (the back too with `back_under`), the four
-        sides the edge band."""
+        back, the underside the blank face, the four sides the edge band."""
         t = math.radians(turn_deg)
         right = Vector((math.cos(t), 0.0, -math.sin(t)))
         ahead = Vector((math.sin(t), 0.0, math.cos(t)))
@@ -288,7 +287,7 @@ class Lod:
                   SHEET_BACK, mat)
         if underside:
             self.rect(part, c + right * w - ahead * d, -right, ahead, CARD_WIDE, CARD_LONG,
-                      SHEET_BACK if back_under else SHEET_FACE, mat)
+                      SHEET_FACE, mat)
         self.rect(part, c - right * w - ahead * d, right, up, CARD_WIDE, DECK_HIGH, SHEET_EDGE, mat)
         self.rect(part, c + right * w + ahead * d, -right, up, CARD_WIDE, DECK_HIGH, SHEET_EDGE, mat)
         self.rect(part, c + right * w - ahead * d, ahead, up, CARD_LONG, DECK_HIGH, SHEET_EDGE, mat)

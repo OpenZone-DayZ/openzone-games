@@ -102,6 +102,8 @@ class OZG_VerbOps
             return OZG_WorldOps.OpGrip(args, detail);
         if (op == "hold")
             return OZG_WorldOps.OpHold(args, detail);
+        if (op == "doll")
+            return OZG_WorldOps.OpDoll(args, detail);
         if (op == "fan")
             return OZG_WorldOps.OpFan(args, detail);
         if (op == "fanof")

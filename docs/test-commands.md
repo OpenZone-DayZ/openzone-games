@@ -177,6 +177,32 @@ a noticer is shown, the pencil smudge on the back and the speck on the face (nex
 `Cheating` 0 in `OZ_Games_Settings.json` switches all of it off: nothing is marked,
 studied or drawn.
 
+## A card, a die and a deck handled in the hands (2026-12-26)
+
+Record: `2026-12-26-hands-record.md`.
+
+| In the hands | What to do |
+|---|---|
+| a card | a click: "Twirl the card" (a click again ends it); the button held: "Study closely", five seconds (`Cheating` 1) |
+| a die | the button held: "Study closely" |
+| a deck of cards, not laid out | the wheel from "Choose placement" to "Shuffle the deck", a click; a click again ends it |
+
+The twirl and the shuffle go standing, crouched and walking, not lying down; the study lying
+down too. To have the thing in the hands at once, whatever is in them (it is deleted):
+
+    oz_games {"op":"hold","who":"me","what":"OZG_Card_Qh"}            or OZG_Die_Red, OZG_Deck_Classic, OZG_Deck_Stalker
+
+**As the others see it**: a character of nobody's with the thing in the hands, and the action done
+as him. Each doll wants a type of its own, or the first of that type is taken:
+
+    oz_games {"op":"doll","at":"<x y z>","what":"OZG_Deck_Classic","yaw":"80","type":"SurvivorM_Denis"}
+    world_action(action_class="OZG_ActionShuffle", subject="SurvivorM_Denis", pos="<x y z>", radius=2)
+    oz_games {"op":"doll","at":"<x y z>","what":"OZG_Card_As","yaw":"100","type":"SurvivorF_Linda"}
+    world_action(action_class="OZG_ActionTwirl", subject="SurvivorF_Linda", pos="<x y z>", radius=2)
+
+Neither action has an end of its own, so after twenty seconds `world_action` says "failed": that
+is the bridge's watchdog. The doll plays on until the server stops; dolls are not saved.
+
 ## Noticing
 
 A player dealt deal after deal with marked cards he does not read begins to notice them
@@ -699,7 +725,8 @@ for the cards `cards` (the deck a player carries, counted), `pull` (cards of the
 faces out of a carried deck or a laid-out one, and gone), `undeck` (a player's decks
 deleted), `stuff` (cards of a face and a look into a laid-out game: the deck's free slots, then beside
 it), `held` (what a place holds: its deck, and how many cards beside it), `loose` (the
-cards lying on the ground near a point; `sweep=1` deletes them). For noticing:
+cards lying on the ground near a point; `sweep=1` deletes them). For the things in the hands:
+`hold` and `doll` (above). For noticing:
 `noticecfg`, `noticer`, `notices`, `whole` and `redeal` (above); for the boards and dice
 `dice`, `loaddie`, `perft`, `dperft`, `split` and `splitlen` (above). `lay` takes `deck=`
 (a deck's class), `give` too. The header of each op in

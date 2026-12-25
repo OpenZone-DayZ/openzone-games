@@ -393,6 +393,7 @@ class OZG_Deck_Base extends ItemBase
         super.SetActions();
         AddAction(ActionTogglePlaceObject);
         AddAction(OZG_ActionLayOut);
+        AddAction(OZG_ActionShuffle);
     }
 
     override void OnPlacementComplete(Man player, vector position = "0 0 0", vector orientation = "0 0 0")

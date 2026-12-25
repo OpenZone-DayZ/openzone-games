@@ -192,11 +192,13 @@ class OZG_Card_Base extends ItemBase
         OZG_Paint();
     }
 
-    // Studying the card closely, held in the hands (OZG_Study.c).
+    // Studying the card closely, held in the hands (OZG_Study.c), and twirling it for
+    // show (OZG_Flourish.c).
     override void SetActions()
     {
         super.SetActions();
         AddAction(OZG_ActionStudy);
+        AddAction(OZG_ActionTwirl);
     }
 
     override void EEInit()

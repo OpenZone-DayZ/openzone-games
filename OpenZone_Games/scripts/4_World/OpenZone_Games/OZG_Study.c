@@ -65,8 +65,9 @@ class OZG_ActionStudyCB : ActionContinuousBaseCB
     }
 }
 
-// The card held up to the eyes: the game's "view compass" motion, a looping
-// one of an item in the hands; lying down, its full-body form.
+// The card or the die turned before the eyes: clips of their own (anims/ozg_card.asi and
+// ozg_die.asi, made by tools/make_hand_clips.py) in the slots of the game's "view
+// compass", a looping motion of an item in the hands; lying down, its full-body form.
 class OZG_ActionStudy : ActionContinuousBase
 {
     void OZG_ActionStudy()

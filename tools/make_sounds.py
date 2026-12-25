@@ -9,7 +9,8 @@
 # piece taken, a piece crowned, check, dice thrown, a game over, the card
 # sharp's kit at work; and the dice tables' own (the canvas's boards of 2026-11-27),
 # played by the window with what it shows: the dice rattling in a can shaken, landing
-# on the felt, a die slipped into a can. Every sound is shaped noise and a few damped tones,
+# on the felt, a die slipped into a can; and a deck shuffled in the hands (2026-12-26),
+# played by the clip's own events. Every sound is shaped noise and a few damped tones,
 # drawn with a fixed seed: the same files every run. No recording and nobody
 # else's sound is in them (art/sounds/SOURCES.md).
 #
@@ -76,7 +77,14 @@ SOUNDS = [
     ("rattle", "Rattle", 1124, 0.45, "dice rattling in a can shaken"),
     ("land", "Land", 1125, 0.45, "dice landing on the felt"),
     ("dieslip", "DieSlip", 1126, 0.30, "a sleight: a die slipped into a can"),
+    # A deck shuffled in the hands for show: heard by everybody near, by the clip's own
+    # events (config.cpp, the deck's AnimEvents), never through a number a thing carries.
+    ("chop", "Chop", 1127, 0.35, "a pack of the deck dropped onto the others in the hand"),
+    ("square", "Square", 1128, 0.35, "the last pack dropped and the deck knocked square in the hands"),
 ]
+# Sounds with more than one take, the game picking one each time: the others are drawn
+# with the seeds 100, 200, ... further on and named ozg_<name>2, ozg_<name>3, ...
+TAKES = {"chop": 3}
 
 
 # ---------------------------------------------------------------- what sounds are made of
@@ -294,6 +302,25 @@ def pick(rng):
     return out
 
 
+def chop(rng):
+    out = np.zeros(n_of(320))
+    put(out, snap(rng, 900, 5000, rng.uniform(8.0, 10.0)), 0, 0.85)     # a pack lands on the others
+    put(out, knock(rng, rng.uniform(170, 200), 9), 0, 0.30)
+    put(out, snap(rng, 2500, 9000, 4.0), rng.uniform(9, 14), 0.35)      # its last cards after it
+    put(out, rub(rng, rng.uniform(100, 125), 2000, 8000, 0.35), 45, 0.28)   # the rest drawn up out of them
+    return out
+
+
+def square(rng):
+    out = np.zeros(n_of(700))
+    put(out, snap(rng, 900, 5000, 9.0), 0, 0.80)            # the last pack
+    put(out, knock(rng, 185, 9), 0, 0.30)
+    for at, gain in ((235.0, 0.55), (435.0, 0.45)):         # and the deck knocked square, twice
+        put(out, knock(rng, 165, 13), at, gain)
+        put(out, snap(rng, 1200, 6000, 7.0), at + 1, 0.8 * gain)
+    return out
+
+
 # ---------------------------------------------------------------- boards and dice
 #
 # The boards' and the dice's sounds (boards and dice design §15): the design canvas's
@@ -442,7 +469,12 @@ MAKERS = {"shuffle": shuffle, "deal": deal, "trump": trump, "lay": lay, "beat": 
           "slip": slip, "swap": swap, "toss": toss, "deckin": deckin, "deckout": deckout,
           "pick": pick, "piece": piece, "capture": capture, "crown": crown, "check": check,
           "roll": roll, "over": over, "click": click, "rattle": rattle, "land": land,
-          "dieslip": dieslip}
+          "dieslip": dieslip, "chop": chop, "square": square}
+
+
+def takes(name):
+    """The files of a sound, without folder and ending: one, or its takes."""
+    return ["ozg_" + name] + ["ozg_%s%d" % (name, i) for i in range(2, TAKES.get(name, 1) + 1)]
 
 
 def finish(x):
@@ -509,7 +541,8 @@ def config_lines():
     for name, part, _seed, volume, _what in SOUNDS:
         lines += ["    class OZG_%s_SoundShader: baseCharacter_SoundShader" % part,
                   "    {",
-                  '        samples[] = {{"OpenZone_Games\\sounds\\ozg_%s", 1}};' % name,
+                  "        samples[] = {%s};" % ", ".join(
+                      '{"OpenZone_Games\\sounds\\%s", 1}' % take for take in takes(name)),
                   "        volume = %.2f;" % volume,
                   "        range = %d;" % RANGE,
                   "    };"]
@@ -566,15 +599,18 @@ def main():
 
     lengths = []
     for name, _part, seed, _volume, _what in SOUNDS:
-        x = finish(MAKERS[name](np.random.RandomState(seed)))
-        wav_path = os.path.join(wavs, name + ".wav")
-        ogg_path = os.path.join(oggs, "ozg_" + name + ".ogg")
-        write_wav(wav_path, x)
-        encode(args.ffmpeg, wav_path, ogg_path)
-        ms = int(round(len(x) * 1000.0 / SR))
-        lengths.append(ms)
-        digest = hashlib.sha256(io.open(ogg_path, "rb").read()).hexdigest()[:12]
-        print("%-8s %5d ms  ogg %6d B  %s" % (name, ms, os.path.getsize(ogg_path), digest))
+        longest = 0
+        for i, take in enumerate(takes(name)):
+            x = finish(MAKERS[name](np.random.RandomState(seed + 100 * i)))
+            wav_path = os.path.join(wavs, take[len("ozg_"):] + ".wav")
+            ogg_path = os.path.join(oggs, take + ".ogg")
+            write_wav(wav_path, x)
+            encode(args.ffmpeg, wav_path, ogg_path)
+            ms = int(round(len(x) * 1000.0 / SR))
+            longest = max(longest, ms)
+            digest = hashlib.sha256(io.open(ogg_path, "rb").read()).hexdigest()[:12]
+            print("%-8s %5d ms  ogg %6d B  %s" % (take[len("ozg_"):], ms, os.path.getsize(ogg_path), digest))
+        lengths.append(longest)
 
     with io.open(code, "w", encoding="utf-8", newline="\n") as f:
         f.write(ids_code(lengths))

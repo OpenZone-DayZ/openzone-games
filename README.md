@@ -99,6 +99,12 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   accounted for after every move, and all four were played in the window, in English and
   in Ukrainian
   ([docs/2026-11-25-stakes-and-games-record.md](docs/2026-11-25-stakes-and-games-record.md)).
+- **Deal after deal** (2026-12-25): hold'em, ochko, preferans, bridge, dice poker and high
+  roll go on by themselves. The next deal comes a few seconds after the last one
+  (`NextDealSeconds`, 10 by default; 0: when the dealer presses "Deal"), and waits a while for
+  a player who is busy at the table; the host's "Pause" stops the game between two deals and
+  gives back the choice of the game
+  ([docs/2026-12-25-dice-points-and-next-deal-record.md](docs/2026-12-25-dice-points-and-next-deal-record.md)).
 - **Showing one's cards** (2026-11-30): at any card game a player may lay his hand open
   for the table, "Show my cards" under the move buttons, and close it again; until he
   does, everybody who sees the table -- players and watchers -- sees its faces, the cards
@@ -162,6 +168,14 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   their own too (`tools/make_grips.py`). With no fan in the hands -- a board or dice game, cards
   before the deal -- a player squats with the mod's own squat (the game has none), forearms on
   the knees; the other poses are then the game's.
+- **A card, a die and a deck handled in the hands** (2026-12-26): a card studied closely is
+  spun by its ends, its back and its face before the eyes in turn; a die, a quarter at a time
+  until every face has stood forward. And two things just for show, each begun by a click and
+  ended by the next: a card is twirled in the fingers ("Twirl the card"), and a deck of cards
+  that is held and not laid out is shuffled ("Shuffle the deck"), pack after pack going from
+  hand to hand with its sound. Everybody near sees and hears it; the cards keep the order
+  they were in. The clips are the mod's own (`tools/make_hand_clips.py`,
+  [docs/2026-12-26-hands-record.md](docs/2026-12-26-hands-record.md)).
 
 What was seen on the stand and what was not is in
 [docs/2026-11-24-phases-2-6-record.md](docs/2026-11-24-phases-2-6-record.md) and, for
@@ -199,7 +213,7 @@ laid out (they are seen in the window).
 | `ui/` | how the VPP pages are converted from the series' mockup (`ui/css2layout.json`, the converter's reports); the boards themselves live in `docs/specs/2026-11-12-openzone-vpp-mockup` beside the repositories |
 | `OpenZone_Games_Bridge/` | stand tool, server only: the `oz_games` verb, bots, the `!ozg` chat commands, `stage` (a table set out to be looked at), `gfuzz` and the known hands and scores |
 | `TableGamesProbe/`, `TableGamesProbe_Bridge/` | stand tool of the first measurements ([docs/probe.md](docs/probe.md)) |
-| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a speck on a face, a reader's label and pin), `make_sounds.py` (the table's sounds, made from numbers), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
+| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a speck on a face, a reader's label and pin), `make_sounds.py` (the table's sounds, made from numbers), `make_fan_clips.py` and `make_hand_clips.py` (the animations: the fan and the poses with it; a card, a die and a deck handled in the hands), `make_grips.py` (how the hand holds each thing), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
 | `art/` | sources of the cards, of the tables (`art/table`) and the fonts (Oswald, PT Mono; SIL Open Font License; their list in `art/fonts/fonts.json`); how the sounds are made (`art/sounds/SOURCES.md`) |
 | `models/` | sources of the models and how they are built ([models/README.md](models/README.md)) |
 | `docs/` | plans, records, measurements, an example for a server's economy |
@@ -235,7 +249,8 @@ and editable in the core's admin window -- as the forms of the
 module "Ігри" (Налаштування, Шулерство, Пози), and always as the file itself under Файли
 конфігів; a save reaches the players online at once. It holds the poses (a stance or the number of a gesture,
 so an animation mod's gestures can be added), the radii, the spacing of seats and of
-places, how long a place may stand idle, which games are on; whether cards may be
+places, how long a place may stand idle, how long the pause between two deals is
+(`NextDealSeconds`), which games are on; whether cards may be
 marked at all (`Cheating`), how many cards a kit marks and how long marking and studying take, and
 how soon and how fast a player begins to notice marks he does not read (`NoticeGrace`,
 `NoticeStep`, `NoticeMax`); how many sleights a deal (`SleightsPerDeal`), the chance each
@@ -312,6 +327,20 @@ OpenZone), колоду тримають у долоні, одну карту �
 Без віяла в руках — за дошкою, костями, з картами до роздачі — гравець сидить навпочіпки у
 власній позі моду (у грі такої немає), передпліччя на колінах; решта поз тоді ігрові.
 
+З 2026-12-25 холдем, очко, преферанс, бридж, покер на кістках і «Хто більше» йдуть роздача
+за роздачею самі: наступна починається за кілька секунд після попередньої
+(`NextDealSeconds`, типово 10; 0 — коли той, хто роздає, натисне кнопку) і трохи чекає на
+гравця, зайнятого за столом; «Пауза» господаря спиняє гру між роздачами й повертає вибір
+гри.
+
+З 2026-12-26 карта, кістка й колода в руках рухаються. Карту, яку детально роздивляються,
+гравець тримає за кінці й крутить: перед очима то сорочка, то лице; кістку повертає по чверті
+оберту, доки кожна грань не постане наперед. І дві речі просто для краси, кожна починається
+кліком і закінчується наступним: карту можна покрутити в пальцях («Покрутити карту»), а колоду
+карт, яку тримають і ще не розклали, — потасувати («Потасувати колоду»): стос за стосом
+переходить з руки в руку, і це чути. Бачать і чують це всі поруч; порядок карт у колоді не
+змінюється. Анімації власні (`tools/make_hand_clips.py`).
+
 З 2026-11-25 є ще чотири гри: очко (з банком), техаський холдем без ліміту, преферанс за
 сочинською конвенцією (троє гравців) і бридж (четверо, уразливість «Чикаго», кожна роздача
 рахується як у дуплікаті). Господар обирає гру між роздачами. Очко й холдем грають на
@@ -362,7 +391,9 @@ OpenZone), колоду тримають у долоні, одну карту �
 
 CC BY-NC-SA 4.0 with the additional permission in [NOTICE](NOTICE).
 
-The fan's clips (`OpenZone_Games/anims/fan/`) are made from DayZ's own animations and stay
-subject to Bohemia Interactive's terms for DayZ content; this licence does not cover them.
-Анімації віяла (`OpenZone_Games/anims/fan/`) зроблено з анімацій самої DayZ; на них діють
-умови Bohemia Interactive для вмісту DayZ, ліцензія моду їх не покриває.
+The clips of the fan and of the hands (`OpenZone_Games/anims/fan/`, `OpenZone_Games/anims/hands/`)
+are made from DayZ's own animations and stay subject to Bohemia Interactive's terms for DayZ
+content; this licence does not cover them.
+Анімації віяла й рук (`OpenZone_Games/anims/fan/`, `OpenZone_Games/anims/hands/`) зроблено з
+анімацій самої DayZ; на них діють умови Bohemia Interactive для вмісту DayZ, ліцензія моду їх
+не покриває.

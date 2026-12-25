@@ -252,6 +252,8 @@ STR_OZG_MARKTOOL_NAME,Шулерський набір,Card sharp's kit
 STR_OZG_MARKTOOL_DESC,"Бляшанка з кустарним крамом шулера: туш, клей, шило, надфіль, лезо, свинцеві очки для кісток і відмички. Мітить карту так, що ви впізнаєте її лице з сорочки. Візьміть набір у руки й перетягніть на нього карту, яку несете.","A tin of a card sharp's handmade gear: Indian ink, glue, an awl, a file, a razor blade, lead pips for dice and picks. Marks a card so that you know its face by its back. Take the kit in your hands and drag a card you carry onto it."
 STR_OZG_MARKTOOL_ACT,Позначити карту,Mark the card
 STR_OZG_STUDY_ACT,Детально роздивитися,Study closely
+STR_OZG_TWIRL_ACT,Покрутити карту,Twirl the card
+STR_OZG_SHUFFLE_ACT,Потасувати колоду,Shuffle the deck
 STR_OZG_STUDY_MARKED,Карта мічена,The card is marked
 STR_OZG_STUDY_NOTHING,Нічого не знайдено,Nothing found
 STR_OZG_SAY_SLEIGHT_OFF,Хитрощі на цьому сервері вимкнено,Sleights are switched off on this server

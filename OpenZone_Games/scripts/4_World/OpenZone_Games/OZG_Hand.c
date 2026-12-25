@@ -502,13 +502,13 @@ modded class ModItemRegisterCallbacks
         string oneHanded = "dz/anims/workspaces/player/player_main/player_main_1h.asi";
         pType.AddItemInHandsProfileIK("OZG_Hand", "OpenZone_Games/anims/ozg_hand.asi", pBehavior, "OpenZone_Games/anims/grips/ozg_grip_fan.anm");
         pType.AddItemInHandsProfileIK("OZG_Rest", "OpenZone_Games/anims/ozg_rest.asi", pBehavior, "OpenZone_Games/anims/grips/ozg_grip_rest.anm");
-        pType.AddItemInHandsProfileIK("OZG_Deck_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/Matchbox.anm");
-        pType.AddItemInHandsProfileIK("OZG_Card_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/PunchedCard.anm");
+        pType.AddItemInHandsProfileIK("OZG_Deck_Base", "OpenZone_Games/anims/ozg_deck.asi", pBehavior, "dz/anims/anm/player/ik/gear/Matchbox.anm");
+        pType.AddItemInHandsProfileIK("OZG_Card_Base", "OpenZone_Games/anims/ozg_card.asi", pBehavior, "dz/anims/anm/player/ik/gear/PunchedCard.anm");
         pType.AddItemInHandsProfileIK("OZG_MarkTool", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/tuna.anm");
         pType.AddItemInHandsProfileIK("OZG_Board_Base", oneHanded, pBehavior, "OpenZone_Games/anims/grips/ozg_grip_board.anm");
         pType.AddItemInHandsProfileIK("OZG_DiceCan_Base", oneHanded, pBehavior, "dz/anims/anm/player/ik/gear/food_can.anm");
         pType.AddItemInHandsProfileIK("OZG_Piece_Base", oneHanded, pBehavior, "OpenZone_Games/anims/grips/ozg_grip_piece.anm");
-        pType.AddItemInHandsProfileIK("OZG_Die_Base", oneHanded, pBehavior, "OpenZone_Games/anims/grips/ozg_grip_die.anm");
+        pType.AddItemInHandsProfileIK("OZG_Die_Base", "OpenZone_Games/anims/ozg_die.asi", pBehavior, "OpenZone_Games/anims/grips/ozg_grip_die.anm");
         string figure = "OpenZone_Games/anims/grips/ozg_grip_figure.anm";
         string sides = "wb";
         string kinds = "KQRBNP";

@@ -35,3 +35,11 @@ clacking into a can. None of them is heard through the place. The window of a cl
 place of the place's `roll`, which that client then leaves unplayed; `dieslip` sounds on
 the clients that see a die slipped in (the one who does it and those who noticed), as the
 die gets to the can.
+
+The two sounds of a deck shuffled in the hands (`chop`, `square`, added 2026-12-26) are made
+as the cards' are, out of the same bursts, knocks and rubs: `chop`, a pack dropped onto the
+others and the rest of the deck drawn up out of them, in three takes (`ozg_chop.ogg`,
+`ozg_chop2.ogg`, `ozg_chop3.ogg`) of which the game picks one each time; `square`, the last
+pack and the deck knocked square, twice. The clip of the shuffle calls them itself, by the
+number of its event (the deck's `AnimEvents` in `config.cpp`), so they sound on the client of
+everybody near enough, in time with the hands, and nothing of them goes over the network.

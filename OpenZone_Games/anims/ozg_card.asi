@@ -1,0 +1,53 @@
+AnimSetInstanceSource {
+ Template "{F0C651DE8E24A5DE}DZ/anims/workspaces/player/player_main/player_main.ast"
+ ParentTemplates {
+  "{7324B2E80BB624A1}DZ/anims/workspaces/player/player_main/player_main_1h.asi"
+ }
+ Lines {
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemCro.In" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_cro_in.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemCro.Loop" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_cro_loop.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemCro.Out" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_cro_out.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemErc.In" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_erc_in.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemErc.Loop" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_erc_loop.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous.OpenItemErc.Out" {
+   Resource "OpenZone_Games/anims/hands/ozg_twirl_erc_out.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassCro.In" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_cro_in.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassCro.Loop" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_cro_loop.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassCro.Out" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_cro_out.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassErc.In" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_erc_in.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassErc.Loop" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_erc_loop.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassErc.Out" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_erc_out.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassPne.In" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_pne_in.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassPne.Loop" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_pne_loop.anm"
+  }
+  AnimSetInstanceSource_Line "ActionContinuous2.ViewCompassPne.Out" {
+   Resource "OpenZone_Games/anims/hands/ozg_study_card_pne_out.anm"
+  }
+ }
+}
