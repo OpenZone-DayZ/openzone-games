@@ -80,7 +80,9 @@ changed).
 ## 5. Stand tools
 
 - `oz_games op=grip who=<me|id>`: the world frames of a few bones and of the item in the hands,
-  as the server has them. The server's skeleton lacks `RightHand` and `RightForeArm`.
+  as the server has them. (Corrected 2026-12-26: this line used to say that the server's skeleton
+  lacks `RightHand` and `RightForeArm`. It has them; their numbers are below zero, and the tool took
+  any such number for "no bone". It asks for -1 now, and so does the client's one below.)
 - `tgp op=ask do=grip text=<self|near>:<bone|item>` then `tgp op=told`: the same, as the client
   draws it (`near` is the nearest other character); `RightHand_Dummy` and `item` are what the
   grip work needs.

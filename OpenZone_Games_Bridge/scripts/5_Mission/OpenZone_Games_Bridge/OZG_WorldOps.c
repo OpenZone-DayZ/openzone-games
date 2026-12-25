@@ -1006,7 +1006,7 @@ class OZG_WorldOps
     protected static string GripFrame(PlayerBase p, string bone)
     {
         int index = p.GetBoneIndexByName(bone);
-        if (index < 0)
+        if (index == -1)        // the number of a bone may well be below zero
             return " | " + bone + " none";
         vector m[4];
         p.GetBoneTransformWS(index, m);

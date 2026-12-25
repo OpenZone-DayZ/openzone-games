@@ -606,7 +606,7 @@ class TGP_Grip
             return held.GetType() + " " + Rows(m);
         }
         int index = who.GetBoneIndexByName(part);
-        if (index < 0)
+        if (index == -1)        // the number of a bone may well be below zero
             return "no bone " + part;
         who.GetBoneTransformWS(index, m);
         return part + " " + Rows(m);
