@@ -150,4 +150,5 @@ press for the next one.
 
 ## Published
 
-GitHub with this commit. The Workshop item stays at 0.9.
+GitHub with this commit; the Workshop on 2026-12-26 as 1.0, together with the hands
+(`2026-12-26-hands-record.md`).

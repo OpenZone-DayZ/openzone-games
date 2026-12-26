@@ -112,8 +112,8 @@ On the stand, 2026-12-25 and 26, filmed and looked at frame by frame:
 
 | what | result |
 |---|---|
-| the twirl, own view | the card turns flat over the palm, the little finger pushes it on |
-| the study of a card and of a die, own view | ends by itself after 5 s; the server's log says what was studied |
+| the twirl, own view, standing and walking | the card turns flat over the palm, the little finger pushes it on |
+| the study of a card and of a die, own view, standing | ends by itself after 5 s; the server's log says what was studied |
 | the shuffle, own view: begun standing, crouched in the middle, ended | goes on through the change of stance |
 | the shuffle in third person, walking aside and turning | goes on |
 | the shuffle and the twirl of another character, from outside | hands before the chest, the head bowed over the thing, the packs move |
@@ -127,13 +127,31 @@ On the stand, 2026-12-25 and 26, filmed and looked at frame by frame:
 | the action's lines, UA and EN | as in the table above |
 
 The owner, playing himself, 2026-12-26: the card's two, "the animations are fine"; the shuffle with
-the new left hand, "yes, that will do"; crouched, "everything is fine"; the sound, "it was normal".
+the new left hand, "yes, that will do"; crouched, "everything is fine"; the sound, "it was normal";
+the build that went out, "everything works".
 
 In the server's and the client's logs nothing of the mod. Not tried: several living players
-watching each other; the retail server.
+watching each other; the retail server; the card's new study lying down (its released clips were
+drawn frame by frame outside the game: right).
 
 **To try it by hand** (chat of the stand): `!ozg deck`, the deck in the hands, the wheel to "Shuffle
 the deck", a click; a click again ends it. A card out of the deck into the hands: a click twirls
 it, the button held studies it. `!ozg die`: the button held.
 
-The Workshop item is still 0.9, without this.
+## Published
+
+On the owner's word ("if everything is ready, it can go to git and to the Workshop", "let us bump
+it to 1.0" and, after playing the finished build on the stand, "release it"), on the morning of
+2026-12-26: `165d32b`, `46cc35f`, `dc2ee96` and the release commit `ea48764` pushed (from
+`8275e30`), this record after them; OpenZone Games 1.0 (Workshop 3845773524, 5 files, 25,770,580
+bytes, 09:03:21Z), read back as this upload. The four fixes of 2026-12-25
+(`2026-12-25-dice-points-and-next-deal-record.md`), on GitHub since that day, go out with it.
+
+Built from a clean checkout of `ea48764`, not from the working tree, which holds another session's
+body moves, not yet committed. Every one of the pbo's 538 entries is the same as in that commit
+(git blob hashes), the signature is good, and this very build is the one played on the stand.
+
+The page: "every sound is the mod's own" was no longer true and gave place to a line about the card
+and the deck in the hands; 7955 bytes, read back equal to the file. The change note, in English and
+Ukrainian, names what is new since 0.9: the dice's points, the pits of Thousand, the host's own
+chips, the flights, the next deal and the pause, the hands.
