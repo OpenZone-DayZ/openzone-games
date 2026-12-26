@@ -183,7 +183,7 @@ Record: `2026-12-26-hands-record.md`.
 
 | In the hands | What to do |
 |---|---|
-| a card | a click: "Twirl the card" (a click again ends it); the button held: "Study closely", five seconds (`Cheating` 1) |
+| a card | a click: "Twirl the card" (a click again ends it): it turns flat over the palm, the little finger pushes it on; the button held: "Study closely", five seconds (`Cheating` 1): held by its lower right corner, its face looked over, then its back |
 | a die | the button held: "Study closely" |
 | a deck of cards, not laid out | the wheel from "Choose placement" to "Shuffle the deck", a click; a click again ends it |
 
@@ -245,7 +245,7 @@ Every change of a game is heard by every client near the place, whether its wind
 is open or not: the deck put down when a game is laid out and gathered up when it is
 folded, the shuffle, the deal's quick run and the trump turned up, a card laid on the
 table and a card laid over it, the table taken or swept to the discards, cards drawn
-from the stock. The sounds are the mod's own, made from numbers by
+from the stock. These sounds are the mod's own, made from numbers by
 `tools/make_sounds.py`. With the core's debug switch on, a client's script log names
 every sound it plays (`dbg: sound lay on place <id>: started=1`).
 

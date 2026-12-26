@@ -9,10 +9,10 @@
 # piece taken, a piece crowned, check, dice thrown, a game over, the card
 # sharp's kit at work; and the dice tables' own (the canvas's boards of 2026-11-27),
 # played by the window with what it shows: the dice rattling in a can shaken, landing
-# on the felt, a die slipped into a can; and a deck shuffled in the hands (2026-12-26),
-# played by the clip's own events. Every sound is shaped noise and a few damped tones,
-# drawn with a fixed seed: the same files every run. No recording and nobody
-# else's sound is in them (art/sounds/SOURCES.md).
+# on the felt, a die slipped into a can. Each of these is shaped noise and a few damped
+# tones, drawn with a fixed seed: the same files every run.
+# The sounds of a deck shuffled in the hands (2026-12-26), played by the clip's own
+# events, are cut out of a recording (art/sounds/SOURCES.md says whose).
 #
 # Usage: python -I tools/make_sounds.py [--ffmpeg <ffmpeg.exe>] [--root <dir>]
 #
@@ -79,12 +79,27 @@ SOUNDS = [
     ("dieslip", "DieSlip", 1126, 0.30, "a sleight: a die slipped into a can"),
     # A deck shuffled in the hands for show: heard by everybody near, by the clip's own
     # events (config.cpp, the deck's AnimEvents), never through a number a thing carries.
-    ("chop", "Chop", 1127, 0.35, "a pack of the deck dropped onto the others in the hand"),
-    ("square", "Square", 1128, 0.35, "the last pack dropped and the deck knocked square in the hands"),
+    # Cut out of a recording, so without a seed.
+    ("chopa", "ChopA", None, 0.50, "a pack of the deck drawn out and dropped onto the others in the hand"),
+    ("chopb", "ChopB", None, 0.50, "the next one"),
+    ("chopc", "ChopC", None, 0.50, "and the one after it"),
+    ("square", "Square", None, 0.50, "the deck knocked square in the hands, twice"),
 ]
-# Sounds with more than one take, the game picking one each time: the others are drawn
-# with the seeds 100, 200, ... further on and named ozg_<name>2, ozg_<name>3, ...
-TAKES = {"chop": 3}
+
+# The recording and the pieces of it: (from, where the pack lands, to), in its seconds.
+# Of a sound's takes the game picks one each time, and packs one after another are given
+# different sounds (config.cpp), so that no take is heard twice running.
+RECORDING = "217502__vkproduktion__shuffling-cards-01.mp3"
+CHOPS = {
+    "chopa": ((0.470, 0.7885, 0.905), (1.961, 2.2145, 2.310)),
+    "chopb": ((0.985, 1.2812, 1.385), (2.440, 2.6927, 2.800)),
+    "chopc": ((1.492, 1.7702, 1.870), (3.285, 3.4287, 3.500)),
+}
+LEAD = 0.32         # in every take the pack lands so long after the beginning (make_hand_clips.py)
+KNOCKS = ((3.515, 3.5236, 3.625, 0.62), (3.888, 3.8944, 4.010, 0.50))   # the last: how loud
+KNOCKS_APART = 0.2  # seconds from the one to the other, as the clip's hands knock
+RUMBLE = "highpass=f=120:p=2,highpass=f=120:p=2"    # what the microphone's stand picked up
+STICKS_OUT = 11.4   # a click sharper than so many times a take's level is softened
 
 
 # ---------------------------------------------------------------- what sounds are made of
@@ -302,25 +317,6 @@ def pick(rng):
     return out
 
 
-def chop(rng):
-    out = np.zeros(n_of(320))
-    put(out, snap(rng, 900, 5000, rng.uniform(8.0, 10.0)), 0, 0.85)     # a pack lands on the others
-    put(out, knock(rng, rng.uniform(170, 200), 9), 0, 0.30)
-    put(out, snap(rng, 2500, 9000, 4.0), rng.uniform(9, 14), 0.35)      # its last cards after it
-    put(out, rub(rng, rng.uniform(100, 125), 2000, 8000, 0.35), 45, 0.28)   # the rest drawn up out of them
-    return out
-
-
-def square(rng):
-    out = np.zeros(n_of(700))
-    put(out, snap(rng, 900, 5000, 9.0), 0, 0.80)            # the last pack
-    put(out, knock(rng, 185, 9), 0, 0.30)
-    for at, gain in ((235.0, 0.55), (435.0, 0.45)):         # and the deck knocked square, twice
-        put(out, knock(rng, 165, 13), at, gain)
-        put(out, snap(rng, 1200, 6000, 7.0), at + 1, 0.8 * gain)
-    return out
-
-
 # ---------------------------------------------------------------- boards and dice
 #
 # The boards' and the dice's sounds (boards and dice design §15): the design canvas's
@@ -469,18 +465,77 @@ MAKERS = {"shuffle": shuffle, "deal": deal, "trump": trump, "lay": lay, "beat": 
           "slip": slip, "swap": swap, "toss": toss, "deckin": deckin, "deckout": deckout,
           "pick": pick, "piece": piece, "capture": capture, "crown": crown, "check": check,
           "roll": roll, "over": over, "click": click, "rattle": rattle, "land": land,
-          "dieslip": dieslip, "chop": chop, "square": square}
+          "dieslip": dieslip}
 
 
 def takes(name):
     """The files of a sound, without folder and ending: one, or its takes."""
-    return ["ozg_" + name] + ["ozg_%s%d" % (name, i) for i in range(2, TAKES.get(name, 1) + 1)]
+    return ["ozg_" + name] + ["ozg_%s%d" % (name, i) for i in range(2, len(CHOPS.get(name, ())) + 1)]
+
+
+# ---------------------------------------------------------------- out of a recording
+
+def through(ffmpeg, filters, path=None, x=None):
+    """A file, or samples, through ffmpeg's filters: mono samples."""
+    source = ["-i", path] if path else ["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-"]
+    out = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", *source, "-af", filters,
+                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         input=None if path else x.astype("<f4").tobytes(),
+                         stdout=subprocess.PIPE, check=True).stdout
+    return np.frombuffer(out, "<f4").astype(float)
+
+
+def piece_of(x, start, end, rise_ms, fall_ms):
+    """A piece of the recording with its edges faded."""
+    y = x[n_of(start * 1000.0):n_of(end * 1000.0)].copy()
+    a, b = n_of(rise_ms), n_of(fall_ms)
+    y[:a] *= np.sin(np.linspace(0.0, 0.5 * np.pi, a)) ** 2
+    y[-b:] *= np.cos(np.linspace(0.0, 0.5 * np.pi, b)) ** 2
+    return y
+
+
+def level(x, ms):
+    """How loud x is where it is loudest: the greatest RMS of so many milliseconds."""
+    n = n_of(ms)
+    return max(np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, max(1, len(x) - n), 441))
+
+
+def recorded(ffmpeg, path):
+    """{file: samples} of the shuffle in the hands. The takes are brought near one another
+    (to 1.5 dB of their middle), a pack lands at LEAD in each, the sharpest clicks are
+    softened, and all of them are written at one gain, the loudest at PEAK."""
+    x = through(ffmpeg, RUMBLE, path=path)
+    cuts, loud = {}, {}
+    for name, pieces in CHOPS.items():
+        for take, (start, lands, end) in zip(takes(name), pieces):
+            y = piece_of(x, start, end, 6.0, 45.0)
+            loud[take] = level(y, 60.0)
+            cuts[take] = np.concatenate([np.zeros(n_of((LEAD - (lands - start)) * 1000.0)), y])
+    middle = np.exp(np.mean(np.log(list(loud.values()))))
+    for take, value in loud.items():
+        cuts[take] *= np.clip(value / middle, 10.0 ** (-1.5 / 20.0), 10.0 ** (1.5 / 20.0)) * middle / value
+    square = np.zeros(n_of(400))
+    first = KNOCKS[0][1] - KNOCKS[0][0]
+    for i, (start, hits, end, gain) in enumerate(KNOCKS):
+        y = piece_of(x, start, end, 3.0, 50.0)
+        put(square, y, (first + i * KNOCKS_APART - (hits - start)) * 1000.0, gain * middle / level(y, 30.0))
+    cuts["ozg_square"] = square
+    # ffmpeg's limiter: 1.5 ms ahead of a click, 45 ms back after it
+    soft = "alimiter=limit=0.5:attack=1.5:release=45:level=disabled:latency=1"
+    for take, y in cuts.items():
+        y = np.concatenate([y * 0.5 / (STICKS_OUT * middle), np.zeros(n_of(100))])
+        cuts[take] = through(ffmpeg, soft, x=y)[:len(y)]
+    top = max(np.max(np.abs(y)) for y in cuts.values())
+    return {take: ended(y * PEAK / top) for take, y in cuts.items()}
 
 
 def finish(x):
-    """Brought to PEAK, ended where it falls under TAIL_DB (and 20 ms more),
-    the last 10 ms faded out: what is written."""
-    x = x / (np.max(np.abs(x)) + 1e-12) * PEAK
+    """Brought to PEAK and ended: what is written."""
+    return ended(x / (np.max(np.abs(x)) + 1e-12) * PEAK)
+
+
+def ended(x):
+    """Ended where it falls under TAIL_DB (and 20 ms more), the last 10 ms faded out."""
     floor = PEAK * 10.0 ** (TAIL_DB / 20.0)
     loud = np.nonzero(np.abs(x) > floor)[0]
     end = len(x)
@@ -597,11 +652,12 @@ def main():
     for folder in (wavs, oggs, os.path.dirname(code)):
         os.makedirs(folder, exist_ok=True)
 
+    cuts = recorded(args.ffmpeg, os.path.join(REPO, "art", "sounds", RECORDING))
     lengths = []
     for name, _part, seed, _volume, _what in SOUNDS:
         longest = 0
-        for i, take in enumerate(takes(name)):
-            x = finish(MAKERS[name](np.random.RandomState(seed + 100 * i)))
+        for take in takes(name):
+            x = cuts[take] if take in cuts else finish(MAKERS[name](np.random.RandomState(seed)))
             wav_path = os.path.join(wavs, take[len("ozg_"):] + ".wav")
             ogg_path = os.path.join(oggs, take + ".ogg")
             write_wav(wav_path, x)

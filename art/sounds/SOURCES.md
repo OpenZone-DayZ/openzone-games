@@ -1,6 +1,7 @@
 # Where the sounds come from
 
-`tools/make_sounds.py` makes every sound in `OpenZone_Games/sounds` from numbers:
+`tools/make_sounds.py` makes every sound in `OpenZone_Games/sounds`. All but those of
+a deck shuffled in the hands (the last section) it makes from numbers:
 white noise shaped into the bands a card makes, a few damped low tones for cards
 landing on cloth, envelopes and timings written in the script, and fixed seeds,
 so that every run gives the same files. Nothing was recorded for them and they
@@ -36,10 +37,20 @@ place of the place's `roll`, which that client then leaves unplayed; `dieslip` s
 the clients that see a die slipped in (the one who does it and those who noticed), as the
 die gets to the can.
 
-The two sounds of a deck shuffled in the hands (`chop`, `square`, added 2026-12-26) are made
-as the cards' are, out of the same bursts, knocks and rubs: `chop`, a pack dropped onto the
-others and the rest of the deck drawn up out of them, in three takes (`ozg_chop.ogg`,
-`ozg_chop2.ogg`, `ozg_chop3.ogg`) of which the game picks one each time; `square`, the last
-pack and the deck knocked square, twice. The clip of the shuffle calls them itself, by the
-number of its event (the deck's `AnimEvents` in `config.cpp`), so they sound on the client of
-everybody near enough, in time with the hands, and nothing of them goes over the network.
+## A deck shuffled in the hands: a recording
+
+The four sounds of a deck shuffled in the hands (`chopa`, `chopb`, `chopc`, `square`, added
+2026-12-26) are cut out of a recording: "Shuffling cards 01.WAV" by VKProduktion, published on
+2014-02-05 at <https://freesound.org/people/VKProduktion/sounds/217502/> under CC0 1.0 (the
+author gave up his rights to it: it may be changed and shipped, and nobody has to be named).
+`217502__vkproduktion__shuffling-cards-01.mp3` is the preview the page plays to everybody,
+taken on 2026-12-26.
+
+The script cuts it by the times written in it. `chopa`, `chopb` and `chopc` are six of its
+shuffling strokes, two takes to a sound, of which the game picks one each time: a pack drawn out
+of the deck and dropped onto the others, with the drop 0.32 s after the beginning in every take.
+`square` is its two knocks of the deck, 0.2 s apart. The low rumble is filtered out, the takes
+are brought to one loudness and the sharpest clicks are softened; `volume` is 0.50. The clip of
+the shuffle calls them itself, by the number of its event (the deck's `AnimEvents` in
+`config.cpp`), 0.32 s ahead of the hand, so they sound on the client of everybody near enough,
+in time with the hands, and nothing of them goes over the network.

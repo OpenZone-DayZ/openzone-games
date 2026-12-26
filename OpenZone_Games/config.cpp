@@ -281,18 +281,19 @@ class CfgVehicles
         // packs is shuffled whole.
         simpleHiddenSelections[] = {"pack1", "pack2", "pack3", "pack4", "pack5", "pack6"};
         // What the shuffle's clip sounds by its events (tools/make_hand_clips.py):
-        // a pack dropped onto the others in the left hand, and the last one with
-        // the deck knocked square after it.
+        // five times a pack drawn out and dropped onto the others, each sound
+        // begun so far ahead that its pack lands with the hand; then the deck
+        // knocked square.
         class AnimEvents
         {
             class SoundWeapon
             {
-                class OZG_Chop1 { soundSet = "OZG_Chop_SoundSet"; id = 790101; };
-                class OZG_Chop2 { soundSet = "OZG_Chop_SoundSet"; id = 790102; };
-                class OZG_Chop3 { soundSet = "OZG_Chop_SoundSet"; id = 790103; };
-                class OZG_Chop4 { soundSet = "OZG_Chop_SoundSet"; id = 790104; };
-                class OZG_Chop5 { soundSet = "OZG_Chop_SoundSet"; id = 790105; };
-                class OZG_Square { soundSet = "OZG_Square_SoundSet"; id = 790106; };
+                class OZG_Chop1 { soundSet = "OZG_ChopA_SoundSet"; id = 790111; };
+                class OZG_Chop2 { soundSet = "OZG_ChopB_SoundSet"; id = 790112; };
+                class OZG_Chop3 { soundSet = "OZG_ChopC_SoundSet"; id = 790113; };
+                class OZG_Chop4 { soundSet = "OZG_ChopA_SoundSet"; id = 790114; };
+                class OZG_Chop5 { soundSet = "OZG_ChopB_SoundSet"; id = 790115; };
+                class OZG_Square { soundSet = "OZG_Square_SoundSet"; id = 790116; };
             };
         };
         // What the hologram shows while the deck is being laid out.
@@ -1056,16 +1057,28 @@ class CfgSoundShaders
         volume = 0.30;
         range = 15;
     };
-    class OZG_Chop_SoundShader: baseCharacter_SoundShader
+    class OZG_ChopA_SoundShader: baseCharacter_SoundShader
     {
-        samples[] = {{"OpenZone_Games\sounds\ozg_chop", 1}, {"OpenZone_Games\sounds\ozg_chop2", 1}, {"OpenZone_Games\sounds\ozg_chop3", 1}};
-        volume = 0.35;
+        samples[] = {{"OpenZone_Games\sounds\ozg_chopa", 1}, {"OpenZone_Games\sounds\ozg_chopa2", 1}};
+        volume = 0.50;
+        range = 15;
+    };
+    class OZG_ChopB_SoundShader: baseCharacter_SoundShader
+    {
+        samples[] = {{"OpenZone_Games\sounds\ozg_chopb", 1}, {"OpenZone_Games\sounds\ozg_chopb2", 1}};
+        volume = 0.50;
+        range = 15;
+    };
+    class OZG_ChopC_SoundShader: baseCharacter_SoundShader
+    {
+        samples[] = {{"OpenZone_Games\sounds\ozg_chopc", 1}, {"OpenZone_Games\sounds\ozg_chopc2", 1}};
+        volume = 0.50;
         range = 15;
     };
     class OZG_Square_SoundShader: baseCharacter_SoundShader
     {
         samples[] = {{"OpenZone_Games\sounds\ozg_square", 1}};
-        volume = 0.35;
+        volume = 0.50;
         range = 15;
     };
 };
@@ -1176,9 +1189,17 @@ class CfgSoundSets
     {
         soundShaders[] = {"OZG_DieSlip_SoundShader"};
     };
-    class OZG_Chop_SoundSet: baseCharacter_SoundSet
+    class OZG_ChopA_SoundSet: baseCharacter_SoundSet
     {
-        soundShaders[] = {"OZG_Chop_SoundShader"};
+        soundShaders[] = {"OZG_ChopA_SoundShader"};
+    };
+    class OZG_ChopB_SoundSet: baseCharacter_SoundSet
+    {
+        soundShaders[] = {"OZG_ChopB_SoundShader"};
+    };
+    class OZG_ChopC_SoundSet: baseCharacter_SoundSet
+    {
+        soundShaders[] = {"OZG_ChopC_SoundShader"};
     };
     class OZG_Square_SoundSet: baseCharacter_SoundSet
     {

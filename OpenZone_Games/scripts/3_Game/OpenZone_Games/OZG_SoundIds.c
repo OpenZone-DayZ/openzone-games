@@ -32,9 +32,11 @@ class OZG_SoundIds
     static const int RATTLE = 24;    // dice rattling in a can shaken
     static const int LAND = 25;    // dice landing on the felt
     static const int DIESLIP = 26;    // a sleight: a die slipped into a can
-    static const int CHOP = 27;    // a pack of the deck dropped onto the others in the hand
-    static const int SQUARE = 28;    // the last pack dropped and the deck knocked square in the hands
-    static const int LAST = 28;
+    static const int CHOPA = 27;    // a pack of the deck drawn out and dropped onto the others in the hand
+    static const int CHOPB = 28;    // the next one
+    static const int CHOPC = 29;    // and the one after it
+    static const int SQUARE = 30;    // the deck knocked square in the hands, twice
+    static const int LAST = 30;
 
     // Beside every id from 0 (none): its name, its set and its length.
     static void Fill(array<string> names, array<string> sets, array<int> lengths)
@@ -120,11 +122,17 @@ class OZG_SoundIds
         names.Insert("dieslip");
         sets.Insert("OZG_DieSlip_SoundSet");
         lengths.Insert(60);
-        names.Insert("chop");
-        sets.Insert("OZG_Chop_SoundSet");
-        lengths.Insert(176);
+        names.Insert("chopa");
+        sets.Insert("OZG_ChopA_SoundSet");
+        lengths.Insert(444);
+        names.Insert("chopb");
+        sets.Insert("OZG_ChopB_SoundSet");
+        lengths.Insert(435);
+        names.Insert("chopc");
+        sets.Insert("OZG_ChopC_SoundSet");
+        lengths.Insert(428);
         names.Insert("square");
         sets.Insert("OZG_Square_SoundSet");
-        lengths.Insert(533);
+        lengths.Insert(333);
     }
 }

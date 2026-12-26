@@ -71,7 +71,7 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   passers-by: the deck put down and gathered up, the shuffle, the deal's quick run,
   the trump turned up, a card laid and a card laid over it, the table taken or swept
   to the discards, cards drawn; a piece set down, taken or crowned, check, dice thrown, a
-  game over. Every sound is the mod's own, made by a script from
+  game over. All these sounds are the mod's own, made by a script from
   numbers. In the window the cards fly: from the stock into the hands at a deal and a
   draw, from a hand onto the table, from the table to the discards or into the taker's
   hand.
@@ -169,12 +169,15 @@ The Workshop items: [OpenZone Games](https://steamcommunity.com/sharedfiles/file
   before the deal -- a player squats with the mod's own squat (the game has none), forearms on
   the knees; the other poses are then the game's.
 - **A card, a die and a deck handled in the hands** (2026-12-26): a card studied closely is
-  spun by its ends, its back and its face before the eyes in turn; a die, a quarter at a time
+  held by its lower right corner, rocked and brought nearer to the eyes, turned over slowly by
+  the wrist, and its back looked over the same way; a die, a quarter at a time
   until every face has stood forward. And two things just for show, each begun by a click and
-  ended by the next: a card is twirled in the fingers ("Twirl the card"), and a deck of cards
+  ended by the next: a card is twirled ("Twirl the card"), held by its middle and turning flat
+  over the palm, the little finger giving it a push now and then; and a deck of cards
   that is held and not laid out is shuffled ("Shuffle the deck"), pack after pack going from
-  hand to hand with its sound. Everybody near sees and hears it; the cards keep the order
-  they were in. The clips are the mod's own (`tools/make_hand_clips.py`,
+  hand to hand with its sound, cut out of a recording published under CC0
+  ([art/sounds/SOURCES.md](art/sounds/SOURCES.md)). Everybody near sees and hears it; the cards
+  keep the order they were in. The clips are the mod's own (`tools/make_hand_clips.py`,
   [docs/2026-12-26-hands-record.md](docs/2026-12-26-hands-record.md)).
 
 What was seen on the stand and what was not is in
@@ -213,8 +216,8 @@ laid out (they are seen in the window).
 | `ui/` | how the VPP pages are converted from the series' mockup (`ui/css2layout.json`, the converter's reports); the boards themselves live in `docs/specs/2026-11-12-openzone-vpp-mockup` beside the repositories |
 | `OpenZone_Games_Bridge/` | stand tool, server only: the `oz_games` verb, bots, the `!ozg` chat commands, `stage` (a table set out to be looked at), `gfuzz` and the known hands and scores |
 | `TableGamesProbe/`, `TableGamesProbe_Bridge/` | stand tool of the first measurements ([docs/probe.md](docs/probe.md)) |
-| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a speck on a face, a reader's label and pin), `make_sounds.py` (the table's sounds, made from numbers), `make_fan_clips.py` and `make_hand_clips.py` (the animations: the fan and the poses with it; a card, a die and a deck handled in the hands), `make_grips.py` (how the hand holds each thing), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
-| `art/` | sources of the cards, of the tables (`art/table`) and the fonts (Oswald, PT Mono; SIL Open Font License; their list in `art/fonts/fonts.json`); how the sounds are made (`art/sounds/SOURCES.md`) |
+| `tools/` | `make_cards.py` (the two decks' art), `make_marks.py` (the marks on the cards: a sign on a back, a speck on a face, a reader's label and pin), `make_sounds.py` (the table's sounds, made from numbers, and the shuffle's in the hands, cut out of a recording), `make_fan_clips.py` and `make_hand_clips.py` (the animations: the fan and the poses with it; a card, a die and a deck handled in the hands), `make_grips.py` (how the hand holds each thing), `make_card_items.py` (the card items, their slots and names), `make_table.py` (the window's tables, frames, plates, shadows; `steel.py` is the trade screen's steel), `build_fonts.py` (the window's own fonts), `make_layouts.py` (the window), `make_board_items.py` (the boards', pieces' and dice's items), `make_board_art.py` (their pictures), `make_board_win.py` and `make_dice_win.py` (the boards', the dice tables' and the kit's windows, with their textures), `stringtable.py`, `analyze.py` |
+| `art/` | sources of the cards, of the tables (`art/table`) and the fonts (Oswald, PT Mono; SIL Open Font License; their list in `art/fonts/fonts.json`); how the sounds are made and the recording the shuffle in the hands is cut out of (`art/sounds/SOURCES.md`) |
 | `models/` | sources of the models and how they are built ([models/README.md](models/README.md)) |
 | `docs/` | plans, records, measurements, an example for a server's economy |
 | `packaging/`, `package.ps1`, `keys/` | what a published `@OpenZone_Games` holds besides its pbo (below) |
@@ -305,7 +308,7 @@ OpenZone), колоду тримають у долоні, одну карту �
 поруч — гравцям, глядачам і перехожим: колоду кладуть на
 килимок і збирають, тасують, швидко роздають, відкривають козир, карту кладуть на стіл і
 б'ють іншою, стіл забирає той, хто відбивався, або його змітають у відбій, добирають
-карти з колоди. Кожен звук — власний: його робить скрипт моду з чисел, без жодного
+карти з колоди. Усі ці звуки власні: їх робить скрипт моду з чисел, без жодного
 запису. У вікні карти летять: з колоди в руки під час роздачі й добору, з руки на стіл,
 зі столу у відбій або в руку того, хто бере. З колодою в руках
 гравець обирає місце, голограма килимка показує, скільки там місць і яких, або чому місце
@@ -334,11 +337,14 @@ OpenZone), колоду тримають у долоні, одну карту �
 гри.
 
 З 2026-12-26 карта, кістка й колода в руках рухаються. Карту, яку детально роздивляються,
-гравець тримає за кінці й крутить: перед очима то сорочка, то лице; кістку повертає по чверті
+гравець тримає за нижній правий кут: похитує, підносить ближче до очей, повільно перевертає
+рухом кисті й так само розглядає сорочку; кістку повертає по чверті
 оберту, доки кожна грань не постане наперед. І дві речі просто для краси, кожна починається
-кліком і закінчується наступним: карту можна покрутити в пальцях («Покрутити карту»), а колоду
+кліком і закінчується наступним: карту можна покрутити («Покрутити карту») — вона лежить
+над долонею, затиснута посередині, і обертається, а мізинець час від часу її підганяє; а колоду
 карт, яку тримають і ще не розклали, — потасувати («Потасувати колоду»): стос за стосом
-переходить з руки в руку, і це чути. Бачать і чують це всі поруч; порядок карт у колоді не
+переходить з руки в руку, і це чути (звук вирізано із запису, виданого під CC0,
+`art/sounds/SOURCES.md`). Бачать і чують це всі поруч; порядок карт у колоді не
 змінюється. Анімації власні (`tools/make_hand_clips.py`).
 
 З 2026-11-25 є ще чотири гри: очко (з банком), техаський холдем без ліміту, преферанс за

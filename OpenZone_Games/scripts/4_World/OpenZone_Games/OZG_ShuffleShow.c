@@ -9,7 +9,8 @@ class OZG_ShuffleShow
 {
     static const int PACKS = 6;
     // The clip's events: EVENT + n, so many packs are in the left hand; EVENT alone, the
-    // deck is whole in the right one. The deck's config sounds them (AnimEvents).
+    // deck is whole in the right one. The sounds have events of their own, a little ahead
+    // of these (the deck's AnimEvents in config.cpp).
     static const int EVENT = 790100;
     // With no event for so long the shuffling is over, however it ended (ms).
     static const int SILENCE = 900;
